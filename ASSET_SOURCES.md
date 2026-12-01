@@ -93,7 +93,7 @@ Run `python scripts/prepare-sky.py` with Python, Pillow, NumPy, OpenCV with Open
 
 ## Attribution and use terms
 
-This audit records the source providers' terms; it does **not** add a license to the application or claim ownership of their images.
+The application's own code is licensed under the GNU AGPL v3 with additional attribution terms (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). That licence does **not** extend to the providers' images, models or catalogues, and no ownership of them is claimed; this audit records their terms.
 
 - NASA Earth products: NASA Goddard Space Flight Center, Reto Stöckli, Robert Simmon, MODIS teams; night lights: NASA Earth Observatory / NASA Goddard / Suomi NPP VIIRS. See [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). Credit is included; no agency endorsement is implied.
 - Moon products: NASA Scientific Visualization Studio / Ernie Wright / LROC / LOLA. Source page links NASA reproduction guidelines; retain NASA attribution and the distinction between measured elevations and the derived visualization map.

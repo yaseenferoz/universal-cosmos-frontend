@@ -12,6 +12,7 @@ Float through the ISS, walk on measured lunar terrain, then fly past 113,000 rea
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-r187-222222?logo=threedotjs&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 ![Earth from orbit in Universal Cosmos](docs/screenshots/earth-orbit.jpg)
 
@@ -245,7 +246,20 @@ Files derived from CC BY-SA sources are themselves CC BY-SA 4.0. These are the s
 
 ## License
 
-No licence has been chosen for the code yet, so it is not open source and all rights are reserved by the author. Third-party data and imagery keep their own licences and terms, listed above and in [ASSET_SOURCES.md](ASSET_SOURCES.md).
+Universal Cosmos is free and open-source software, © 2026 Yaseen Feroz. It is licensed under the [GNU Affero General Public License v3](LICENSE), with the additional terms in [NOTICE](NOTICE).
+
+**You can** use, study, copy, change and share it, including in commercial projects.
+
+**If you share or host a modified version, you must:**
+1. Keep the credit **"Universal Cosmos by Yaseen Feroz"** in the code and visible on the app's About page.
+2. Mark the version as modified. It must not present itself as the original Universal Cosmos, or use that name or logo as its own brand.
+3. Publish its complete source code under the same licence. This applies even if you only run it as a website.
+
+The licence covers this project's own code and documentation. Third-party data, imagery and 3D models keep their own terms:
+- The star catalogue and the galaxy, nebula and cluster names and shapes are derived from CC BY-SA 4.0 sources, so those files stay CC BY-SA 4.0.
+- NASA imagery and models follow NASA's media guidelines.
+
+Credit lines and usage terms for each are listed above and in [ASSET_SOURCES.md](ASSET_SOURCES.md).
 
 ## Author
 
