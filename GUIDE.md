@@ -175,10 +175,22 @@ See [PLANETARY_APPEARANCE_AUDIT.md](PLANETARY_APPEARANCE_AUDIT.md) for validatio
 
 **Leaving.** **Return to Earth** restores planetary exploration. Escape goes from the interior to the exterior, then back to Earth.
 
-**The orbit model.** A circular orbit at 400 km has a Kepler period of about 92.6 minutes and a 51.6° inclination. The ground track shifts west as Earth rotates, and the Sun moves relative to the station. The initial ascending node, Sun direction and station attitude are illustrative, and there is no dated orbital epoch. Russian modules, current visiting spacecraft, live TLE tracking, animated arrays and astronaut dynamics are not included.
+**Live orbit.** With the backend connected, the station is shown where the ISS really is:
+- The backend fetches the ISS's public orbital elements (NORAD 25544) from CelesTrak, at most every two hours.
+- The browser propagates them with SGP4 for the moment shown. Earth turns by sidereal time, and the Sun is placed for the date (±0.01°).
+- Altitude, the limb and sunrise/sunset timing use the real orbit (about 415–440 km above the ground, varying around each orbit).
+- A **LIVE** marker shows when you're seeing the present moment. Pausing, changing speed, scrubbing, skipping or jumping to a region leaves live mode; **Back to live** returns.
+- Positions match independent trackers to about a kilometre near the element epoch, and accuracy degrades with time from it. The panel shows the epoch's age, warns past three days, and stops using elements older than 14 days.
+- The station's attitude is simplified to face Earth.
+
+**Offline (illustrative) orbit.** Without the backend, a circular 400 km, 51.6° orbit is shown instead, with a Kepler period of about 92.6 minutes. Its starting point, Sun direction and attitude are illustrative, and there is no dated epoch.
+
+**Solar arrays.** The arrays turn to face the Sun as on the real station. The solar alpha rotary joints turn the outboard trusses, and a beta gimbal turns each of the eight wings. Tracking is ideal: there are no feathering or parking modes.
+
+**Not included:** Russian modules, current visiting spacecraft and astronaut dynamics.
 
 **Light and atmosphere:**
-- **The Sun** is a 0.53° white disk with limb darkening. Earth hides it below the limb, which from 400 km sits 19.8° below the horizontal.
+- **The Sun** is a 0.53° white disk with limb darkening. Earth hides it below the limb, which sits about 20° below the horizontal at the station's altitude (19.8° at 400 km).
 - **The atmosphere** is computed from single scattering by air and haze. The limb fades from white near the ground to deep blue, and haze softens the disk. At sunset the band reddens, and at night a green oxygen airglow line appears, shown brighter than the eye would see it.
 - **The station** casts real-time shadows in sunlight. It picks up light reflected from Earth, and is dark in Earth's shadow.
 - **The interior** uses physically based materials, with lamps near each module's overhead.
@@ -357,6 +369,7 @@ src/
 | `GET /api/v1/objects/:uuid` | Request an object's details by UUID; HTTP 404 maps to `null`. |
 | `GET /api/v1/datasets` | List imported catalogue datasets with versions and counts. |
 | `GET /api/v1/datasets/files/:group/:file` | Catalogue files (stars, exoplanets, galaxies, nebulae, clusters) rebuilt from stored records. |
+| `GET /api/v1/spacecraft/iss/elements` | The ISS's current SGP4 mean elements from CelesTrak, for the live station orbit. |
 
 **Ephemerides.** Body positions come from the offline ephemerides in `src/engine/ephemeris` ([EPHEMERIS.md](EPHEMERIS.md)). The backend's `/api/v1/ephemeris/:uuid` returns ICRF vector windows from Horizons. That playback isn't connected yet, so the HTTP service reports `status: "unavailable"` rather than sending an incompatible request.
 

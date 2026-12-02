@@ -31,16 +31,35 @@ const sunInertial = orbitNormal.clone().multiplyScalar(STATION_INITIAL_SUN_DIREC
   .addScaledVector(velocityStart, STATION_INITIAL_SUN_DIRECTION.z).normalize();
 
 export interface StationOrbitSnapshot {
+  /** Rotation from Earth-fixed axes (+X lon 0°, +Y north, -Z lon 90°E) to station-local axes. */
   readonly earthOrientation: Quaternion;
+  /** Unit vector toward the Sun in station-local axes (+Y up, +Z along track, +X orbit-normal). */
   readonly sunDirection: Vector3;
   latitudeDeg: number;
   longitudeDeg: number;
+  /** Fraction of the current revolution since the ascending node. */
   progress: number;
   elapsedSeconds: number;
+  /** Distance from Earth's centre, km (the backdrop draws Earth as a 6378.137 km sphere). */
+  radiusKm: number;
+  /** Height for display, km: geodetic (WGS 84) when live, nominal when illustrative. */
+  altitudeKm: number;
+  /** The moment this sample represents (UTC ms), or null for the undated illustrative orbit. */
+  utcMs: number | null;
+}
+
+/** An orbit the station visit can play: illustrative, or live from published elements. */
+export interface StationOrbit {
+  readonly kind: "illustrative" | "live";
+  readonly periodSeconds: number;
+  readonly snapshot: StationOrbitSnapshot;
+  sample(elapsedSeconds: number): StationOrbitSnapshot;
 }
 
 /** Reuses all scratch objects so the animation loop does not allocate per frame. */
-export class StationOrbitModel {
+export class StationOrbitModel implements StationOrbit {
+  readonly kind = "illustrative";
+  readonly periodSeconds = STATION_ORBIT_PERIOD_SECONDS;
   private readonly radial = new Vector3();
   private readonly velocity = new Vector3();
   private readonly earthFixed = new Vector3();
@@ -49,6 +68,7 @@ export class StationOrbitModel {
   readonly snapshot: StationOrbitSnapshot = {
     earthOrientation: new Quaternion(), sunDirection: new Vector3(),
     latitudeDeg: 0, longitudeDeg: 20, progress: 0, elapsedSeconds: 0,
+    radiusKm: EARTH_EQUATORIAL_RADIUS_KM + STATION_ALTITUDE_KM, altitudeKm: STATION_ALTITUDE_KM, utcMs: null,
   };
 
   sample(elapsedSeconds: number): StationOrbitSnapshot {
@@ -78,7 +98,7 @@ export class StationOrbitModel {
 /** Find the nearest sunlit pass in the next two modeled days. The result is a
  * simulated along-track position and may pass beside, rather than above, a region.
  */
-export function nearestDaylightPass(model: StationOrbitModel, startSeconds: number, region: StationRegion): number {
+export function nearestDaylightPass(model: StationOrbit, startSeconds: number, region: StationRegion): number {
   const latitude = region.latitudeDeg * Math.PI / 180;
   const longitude = region.longitudeDeg * Math.PI / 180;
   const target = new Vector3(Math.cos(latitude) * Math.cos(longitude), Math.sin(latitude), -Math.cos(latitude) * Math.sin(longitude));

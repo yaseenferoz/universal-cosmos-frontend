@@ -184,6 +184,41 @@ export interface RequestOptions {
 }
 
 /**
+ * CCSDS Orbit Mean-Elements Message fields used by SGP4, as CelesTrak publishes them:
+ * mean elements in the TEME frame with a UTC epoch (no zone designator), angles in degrees,
+ * mean motion in rev/day. Meaningful only when propagated with SGP4.
+ */
+export interface OrbitMeanElements {
+  OBJECT_NAME: string;
+  OBJECT_ID: string;
+  EPOCH: string;
+  MEAN_MOTION: number;
+  ECCENTRICITY: number;
+  INCLINATION: number;
+  RA_OF_ASC_NODE: number;
+  ARG_OF_PERICENTER: number;
+  MEAN_ANOMALY: number;
+  NORAD_CAT_ID: number;
+  ELEMENT_SET_NO: number;
+  REV_AT_EPOCH: number;
+  BSTAR: number;
+  MEAN_MOTION_DOT: number;
+  MEAN_MOTION_DDOT: number;
+}
+
+/** A spacecraft's current public orbital elements, with provenance. */
+export interface SpacecraftElements {
+  noradCatalogId: number;
+  objectName: string;
+  /** Element epoch, UTC milliseconds since 1970. */
+  epochMs: number;
+  omm: OrbitMeanElements;
+  /** True when the backend could not refresh them and served its last copy. */
+  stale: boolean;
+  source: { provider: string; url: string; retrievedAt: string };
+}
+
+/**
  * Prepared scientific catalogues in their compact formats (paths as published under
  * public/): stars, exoplanet systems, galaxies, nebulae and star clusters. Local mode reads
  * the bundled files; HTTP mode reads the backend's versions, rebuilt from its database.
@@ -209,4 +244,9 @@ export interface CelestialService {
   ): Promise<EphemerisResult>;
   /** Raw bytes of a prepared catalogue file (parsed and validated by the data layer). */
   getCatalogueFile(path: CatalogueFile, options?: RequestOptions): Promise<ArrayBuffer>;
+  /**
+   * Current public orbital elements (live tracking), or null when this data source has none.
+   * Local mode makes no network requests and always returns null.
+   */
+  getSpacecraftElements(id: "iss", options?: RequestOptions): Promise<SpacecraftElements | null>;
 }

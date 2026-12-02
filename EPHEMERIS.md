@@ -12,7 +12,7 @@ Universal Cosmos places Solar System bodies with offline analytic models in
 | Bennu | Two-body propagation of Horizons osculating elements (2026-07-01 TDB) | [JPL Horizons](https://ssd.jpl.nasa.gov/api/horizons.api) | ≲ 0.05° within about 6 months, grows with time (Earth encounters, Yarkovsky effect) | Epoch ± 5 years |
 | 458 natural satellites (all JPL-listed moons of Mars, Jupiter, Saturn, Uranus, Neptune and Pluto except two), dwarf planets, asteroids and comets | Osculating elements in each moon's JPL reference plane (ecliptic, or Laplace/equatorial with the JPL/IAU pole), fitted to Horizons in 2026–27 with secular node/apsis precession; **or** Horizons positions sampled 2024–2030 and interpolated (4-point Lagrange) for bodies whose fit misses held-out epochs by > 0.25° | [JPL SSD satellites](https://ssd.jpl.nasa.gov/sats/elem/), [Horizons](https://ssd.jpl.nasa.gov/api/horizons.api) | Per body: `holdoutErrorDeg` in `src/data/generated/solarSystemBodies.json`; sampled bodies < 0.01° | Fitted: 2023-07–2029-07; sampled: 2024–2030 |
 
-The ISS keeps its labeled circular model orbit.
+The ISS in the Solar System view keeps its labelled circular model orbit. The station visit uses the real orbit when the backend is connected: public SGP4 elements from CelesTrak, propagated in the browser with satellite.js (`src/engine/station/LiveIssOrbit.ts`).
 
 ## Generated bodies
 

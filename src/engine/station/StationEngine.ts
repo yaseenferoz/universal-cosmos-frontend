@@ -1,14 +1,16 @@
 import { ACESFilmicToneMapping, AmbientLight, DirectionalLight, Euler, Group, HemisphereLight, PCFShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Quaternion, Scene, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import type { Quality } from "../../types/celestial";
+import type { Quality, SpacecraftElements } from "../../types/celestial";
 import { disposeStationObject, loadStationExterior, loadStationInterior } from "./StationAssets";
 import { moduleLampPositions, moveInStation, stationModules, stationPoint, type StationModuleId } from "./StationLayout";
 import { StationBackdrop } from "./StationBackdrop";
-import { nearestDaylightPass, STATION_ORBIT_PERIOD_SECONDS, StationOrbitModel } from "./StationOrbit";
+import { nearestDaylightPass, StationOrbitModel, type StationOrbit } from "./StationOrbit";
+import { LiveIssOrbit, liveElementsUsable } from "./LiveIssOrbit";
+import { findSolarArrayJoints, pointSolarArrays, type SolarArrayJoints } from "./StationArrays";
 import { StationEnvironment } from "./StationEnvironment";
 import { STATION_SUNLIGHT_INTENSITY as SUNLIGHT_INTENSITY, stationSunlight } from "./StationSun";
-import { DEFAULT_STATION_ORBIT_SPEED, STATION_ORBIT_SPEEDS } from "./stationSpeeds";
+import { DEFAULT_STATION_ORBIT_SPEED, INITIAL_STATION_ORBIT, STATION_ORBIT_SPEEDS } from "./stationSpeeds";
 import { stationRegions } from "../../data/stationRegions";
 
 /**
@@ -50,7 +52,16 @@ export interface StationOrbitTelemetry {
   latitudeDeg: number;
   longitudeDeg: number;
   sunAltitudeDeg: number;
+  /** Real ISS orbit from published elements, or the undated illustrative one. */
+  source: "illustrative" | "live";
+  /** Showing the ISS where it is right now (live orbit, following real time). */
+  live: boolean;
+  /** The moment shown (UTC ms); null for the illustrative orbit. */
+  utcMs: number | null;
+  altitudeKm: number;
+  elements: { epochMs: number; stale: boolean; provider: string } | null;
 }
+const EARTH_RADIUS_KM = 6378.137;
 export type StationMotion = "forward" | "back" | "left" | "right" | "up" | "down";
 const keys: Record<string, StationMotion> = { KeyW: "forward", ArrowUp: "forward", KeyS: "back", ArrowDown: "back", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", KeyE: "up", KeyQ: "down" };
 
@@ -61,7 +72,9 @@ export class StationEngine {
   private readonly scene = new Scene();
   private readonly controls: OrbitControls;
   private readonly backdrop: StationBackdrop;
-  private readonly orbit = new StationOrbitModel();
+  private orbit: StationOrbit = new StationOrbitModel();
+  /** Live orbit only: keep the clock on real time (cleared by pausing, scrubbing, skipping or speeding up). */
+  private followingLive = false;
   private orbitSeconds = 0;
   private orbitSpeed: number = DEFAULT_STATION_ORBIT_SPEED;
   private orbitPlaying = true;
@@ -76,12 +89,12 @@ export class StationEngine {
   private readonly skyDirection = new Vector3();
   private readonly inverseCamera = new Quaternion();
   private exterior: Group | null = null;
+  /** The exterior model's solar alpha joints and array wings, turned toward the Sun each frame. */
+  private arrays: SolarArrayJoints | null = null;
   private interior: Group | null = null;
   private interiorRequest: Promise<Group> | null = null;
   private interiorEnvironment: WebGLRenderTarget | null = null;
-  private state: StationState = { mode: "exterior", status: "loading", message: "Loading NASA station model…", moduleId: "node_1", orbit: {
-    playing: true, speed: DEFAULT_STATION_ORBIT_SPEED, elapsedSeconds: 0, progress: 0, latitudeDeg: 0, longitudeDeg: 20, sunAltitudeDeg: 45,
-  } };
+  private state: StationState = { mode: "exterior", status: "loading", message: "Loading NASA station model…", moduleId: "node_1", orbit: INITIAL_STATION_ORBIT };
   private readonly held = new Set<StationMotion>();
   private readonly keyboard = new Set<StationMotion>();
   private yaw = -Math.PI / 2;
@@ -146,6 +159,8 @@ export class StationEngine {
     void loadStationExterior(this.abort.signal).then((model) => {
       if (this.disposed) { disposeStationObject(model); return; }
       this.exterior = model; this.scene.add(model);
+      this.arrays = findSolarArrayJoints(model);
+      this.syncOrbit();
       model.visible = this.state.mode === "exterior";
       if (this.state.mode === "exterior") this.publish({ status: "ready", message: "NASA exterior model · drag to orbit · scroll to approach" });
     }).catch((error: unknown) => { if (!this.disposed && this.state.mode === "exterior") this.fail(error); });
@@ -157,21 +172,52 @@ export class StationEngine {
   private fail(error: unknown): void { this.publish({ status: "error", message: error instanceof Error ? error.message : "Station model could not be loaded." }); }
   private orbitTelemetry(): StationOrbitTelemetry {
     const sample = this.orbit.snapshot;
+    const live = this.orbit instanceof LiveIssOrbit ? this.orbit : null;
     return {
       playing: this.orbitPlaying, speed: this.orbitSpeed, elapsedSeconds: this.orbitSeconds,
       progress: sample.progress, latitudeDeg: sample.latitudeDeg, longitudeDeg: sample.longitudeDeg,
       sunAltitudeDeg: Math.asin(sample.sunDirection.y) * 180 / Math.PI,
+      source: this.orbit.kind, live: live !== null && this.followingLive, utcMs: sample.utcMs, altitudeKm: sample.altitudeKm,
+      elements: live ? { epochMs: live.elements.epochMs, stale: live.elements.stale, provider: live.elements.source.provider } : null,
     };
+  }
+  /** Height of the station above the backdrop's spherical Earth, km. */
+  private renderAltitudeKm(): number {
+    return this.orbit.snapshot.radiusKm - EARTH_RADIUS_KM;
   }
   private syncOrbit(): void {
     const sample = this.orbit.sample(this.orbitSeconds);
     this.backdrop.setOrbit(sample);
+    // Like the real station, the arrays track the Sun (scene axes are station-local axes).
+    if (this.arrays) pointSolarArrays(this.arrays, sample.sunDirection);
     this.stationSunlight.position.copy(sample.sunDirection).multiplyScalar(180);
-    // Earth occults the Sun below its limb (19.8° below the horizontal at 400 km); grazing light reddens.
-    const sunlight = stationSunlight(sample.sunDirection);
+    // Earth occults the Sun below its limb (about 20° below the horizontal); grazing light reddens.
+    const altitude = this.renderAltitudeKm();
+    const sunlight = stationSunlight(sample.sunDirection, altitude);
     this.stationSunlight.color.setRGB(...sunlight.color);
     this.stationSunlight.intensity = SUNLIGHT_INTENSITY * sunlight.intensity;
-    if (this.environment.update(sample.sunDirection)) this.applyEnvironment();
+    if (this.environment.update(sample.sunDirection, performance.now(), false, altitude)) this.applyEnvironment();
+  }
+  /**
+   * Fly the real ISS orbit from public SGP4 elements, starting at the present moment.
+   * Returns false (keeping the illustrative orbit) if the elements are too old or unusable.
+   */
+  setLiveElements(elements: SpacecraftElements, now = Date.now()): boolean {
+    if (this.disposed || !liveElementsUsable(elements, now)) return false;
+    try { this.orbit = new LiveIssOrbit(elements, now); } catch { return false; }
+    this.orbitSeconds = 0; this.orbitSpeed = 1; this.orbitPlaying = true; this.followingLive = true;
+    this.syncOrbit();
+    // The real Sun may be elsewhere: re-aim the opening view at the lit side unless the visitor has moved.
+    if (this.state.mode === "exterior" && this.camera.position.distanceTo(this.defaultCamera) < 1) this.resetExterior();
+    this.publish({ orbit: this.orbitTelemetry() });
+    return true;
+  }
+  /** Return to where the ISS is right now, in real time. */
+  followLive(): void {
+    if (!(this.orbit instanceof LiveIssOrbit)) return;
+    this.orbitSeconds = this.orbit.secondsAt(Date.now());
+    this.orbitSpeed = 1; this.orbitPlaying = true; this.followingLive = true;
+    this.syncOrbit(); this.publish({ orbit: this.orbitTelemetry() });
   }
   /** Exterior: earthshine map that follows the Sun. Interior: a soft room map for cabin reflections. */
   private applyEnvironment(): void {
@@ -186,25 +232,40 @@ export class StationEngine {
     this.scene.environmentIntensity = inside ? INTERIOR_ENVIRONMENT_INTENSITY : 1;
     this.renderer.toneMappingExposure = inside ? INTERIOR_EXPOSURE : 1;
   }
-  setOrbitPlaying(playing: boolean): void { this.orbitPlaying = playing; this.publish({ orbit: this.orbitTelemetry() }); }
+  setOrbitPlaying(playing: boolean): void {
+    this.orbitPlaying = playing;
+    if (!playing) this.followingLive = false;
+    this.publish({ orbit: this.orbitTelemetry() });
+  }
   setOrbitSpeed(speed: number): void {
     if (!(STATION_ORBIT_SPEEDS as readonly number[]).includes(speed)) return;
-    this.orbitSpeed = speed; this.publish({ orbit: this.orbitTelemetry() });
+    this.orbitSpeed = speed;
+    if (speed !== 1) this.followingLive = false;
+    this.publish({ orbit: this.orbitTelemetry() });
   }
   setOrbitProgress(progress: number): void {
     if (!Number.isFinite(progress)) return;
-    const revolution = Math.floor(this.orbitSeconds / STATION_ORBIT_PERIOD_SECONDS);
-    this.orbitSeconds = (revolution + Math.max(0, Math.min(1, progress))) * STATION_ORBIT_PERIOD_SECONDS;
+    const target = Math.max(0, Math.min(1, progress));
+    const period = this.orbit.periodSeconds;
+    if (this.orbit.kind === "live") {
+      // Progress is measured from the ascending node; move within the current revolution.
+      this.orbitSeconds += (target - this.orbit.snapshot.progress) * period;
+    } else {
+      this.orbitSeconds = (Math.floor(this.orbitSeconds / period) + target) * period;
+    }
+    this.followingLive = false;
     this.syncOrbit(); this.publish({ orbit: this.orbitTelemetry() });
   }
   skipOrbit(count: number): void {
-    this.orbitSeconds += Math.sign(count) * STATION_ORBIT_PERIOD_SECONDS;
+    this.orbitSeconds += Math.sign(count) * this.orbit.periodSeconds;
+    this.followingLive = false;
     this.syncOrbit(); this.publish({ orbit: this.orbitTelemetry() });
   }
   jumpToRegion(id: string): void {
     const region = stationRegions.find((item) => item.id === id);
     if (!region) return;
     this.orbitSeconds = nearestDaylightPass(this.orbit, this.orbitSeconds, region);
+    this.followingLive = false;
     this.syncOrbit(); this.publish({ orbit: this.orbitTelemetry() });
   }
   async showInterior(id: StationModuleId = "node_1"): Promise<void> {
@@ -244,9 +305,17 @@ export class StationEngine {
     this.resetExterior();
     this.publish({ mode: "exterior", status: this.exterior ? "ready" : "loading", message: this.exterior ? "NASA exterior model · drag to orbit · scroll to approach" : "Loading NASA station model…" });
   }
+  /** The last default exterior position, to tell whether the visitor has moved the camera since. */
+  private readonly defaultCamera = new Vector3();
+  /** Mirror a preset across the station so it looks from the sunlit side, where the arrays face. */
+  private sunlit(x: number, y: number, z: number): Vector3 {
+    const sun = this.orbit.snapshot.sunDirection;
+    return new Vector3(sun.x < 0 ? -x : x, y, sun.z < 0 ? -z : z);
+  }
   resetExterior(): void {
     this.camera.fov = 55; this.camera.updateProjectionMatrix();
-    this.camera.position.set(115, 65, 115);
+    this.camera.position.copy(this.sunlit(115, 65, 115));
+    this.defaultCamera.copy(this.camera.position);
     this.controls.target.set(0, 0, 0); this.controls.update();
   }
   exteriorView(view: "front" | "arrays" | "earth" | "sun"): void {
@@ -260,7 +329,7 @@ export class StationEngine {
     else {
       const positions = { front: [0, 16, 125], arrays: [100, 120, 0], earth: [50, 90, 105] } as const;
       const point = positions[view];
-      this.camera.position.set(point[0], point[1], point[2]);
+      this.camera.position.copy(this.sunlit(point[0], point[1], point[2]));
     }
     this.controls.update();
   }
@@ -311,7 +380,11 @@ export class StationEngine {
     const dt = this.lastTime ? Math.min((time - this.lastTime) / 1000, 0.05) : 0;
     const orbitDt = this.lastTime ? Math.min((time - this.lastTime) / 1000, 1) : 0;
     this.lastTime = time;
-    if (this.orbitPlaying) this.orbitSeconds += orbitDt * this.orbitSpeed;
+    if (this.orbitPlaying) {
+      // Following live, the clock reads real time, so it never drifts (even after a hidden tab).
+      if (this.followingLive && this.orbit instanceof LiveIssOrbit) this.orbitSeconds = this.orbit.secondsAt(Date.now());
+      else this.orbitSeconds += orbitDt * this.orbitSpeed;
+    }
     this.syncOrbit();
     if (time - this.orbitReportTime > 500) { this.orbitReportTime = time; this.publish({ orbit: this.orbitTelemetry() }); }
     if (this.state.mode === "interior" && this.state.status === "ready") {
@@ -337,7 +410,7 @@ export class StationEngine {
     if (this.state.mode !== "exterior") { this.sunLabel.hidden = true; return; }
     this.inverseCamera.copy(this.camera.quaternion).invert();
     const sun = this.orbit.snapshot.sunDirection;
-    if (stationSunlight(sun).intensity <= 0) { this.sunLabel.hidden = true; return; }
+    if (stationSunlight(sun, this.renderAltitudeKm()).intensity <= 0) { this.sunLabel.hidden = true; return; }
     this.skyDirection.copy(sun).applyQuaternion(this.inverseCamera);
     const direction = this.skyDirection;
     if (direction.z >= 0) { this.sunLabel.hidden = true; return; }

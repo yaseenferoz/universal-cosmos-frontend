@@ -7,6 +7,7 @@ import {
   type ObjectId,
   type RequestOptions,
   type SolarSystem,
+  type SpacecraftElements,
 } from "../../types/celestial";
 import { assertActive, CelestialApiError, normalizeEpoch } from "./errors";
 import {
@@ -23,6 +24,7 @@ import { record } from "./validation";
 import { celestialObjects } from "../../data/catalog";
 import { searchCatalog } from "./searchCatalog";
 import { recordCatalogueOrigin } from "./catalogueOrigin";
+import { parseSpacecraftElements } from "./spacecraftElements";
 
 interface ApiPayload {
   data: unknown;
@@ -176,6 +178,17 @@ export class HttpCelestialService implements CelestialService {
     assertActive(options?.signal);
     this.catalog = catalog;
     return catalog;
+  }
+
+  /** Current SGP4 mean elements from the backend (CelesTrak); null if the backend has no such route. */
+  async getSpacecraftElements(id: "iss", options?: RequestOptions): Promise<SpacecraftElements | null> {
+    try {
+      const { data } = await this.request(`/spacecraft/${id}/elements`, options);
+      return parseSpacecraftElements(data);
+    } catch (error) {
+      if (error instanceof CelestialApiError && error.status === 404) return null;
+      throw error;
+    }
   }
 
   async getObjects(options?: RequestOptions): Promise<CelestialObject[]> {

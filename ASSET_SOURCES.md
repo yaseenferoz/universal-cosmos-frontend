@@ -28,6 +28,16 @@ The executable inventory is [`src/data/imagery.ts`](src/data/imagery.ts). It con
 - **Station interior:** physically based matte materials on the NASA/IGOAL textures. Lamps sit near each module's overhead, with inverse-square falloff, plus a dim fill and a soft generic room reflection map. Lamp positions and brightness are illustrative, not the ISS lighting layout.
 - **Orbit playback** starts at 1× (real time: one orbit in about 92 minutes).
 
+### Live ISS orbit and solar arrays (2 December 2026)
+
+- **Orbit data:** the backend serves the ISS's public SGP4 mean elements (NORAD 25544, CCSDS OMM from [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php); U.S. Space Force GP data). It caches them for at least two hours, as CelesTrak asks.
+- **Propagation:** the browser propagates them with [satellite.js](https://github.com/shashwatak/satellite-js) 7.2 (MIT), SGP4 in the TEME frame.
+  - Earth's rotation uses Greenwich mean sidereal time. Latitude, longitude and altitude are geodetic (WGS 84). The Sun is Vallado's low-precision position for the date (±0.01°).
+  - Polar motion, UT1−UTC and the small TEME/true-of-date offsets are ignored.
+  - Checked against an independent tracker (wheretheiss.at): positions agreed to 0.12 km on 2 December 2026.
+- **Attitude and arrays:** the station's attitude is simplified to face Earth. The arrays track the Sun ideally, through the model's solar alpha joints (S4, P4) and the beta gimbals of its eight wings.
+- **Offline:** without the backend, the illustrative orbit described above is used and labelled.
+
 ## Installed inventory
 
 Dimensions below are pixels. Variant sizes are widths; heights retain the source aspect ratio except the one-row ring profile. A repeated size means the source supplies no additional detail; nothing is upscaled.

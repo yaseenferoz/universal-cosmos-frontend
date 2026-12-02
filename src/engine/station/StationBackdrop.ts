@@ -6,7 +6,9 @@ import { STATION_INITIAL_SUN_DIRECTION, type StationOrbitSnapshot } from "./Stat
 import { STATION_SUNLIGHT_INTENSITY, StationSunVisual, SUN_COLOR } from "./StationSun";
 import { ATMOSPHERE_SHELL_RADIUS, atmosphereLimbMaterial, injectAerialPerspective, type AtmosphereUniforms } from "./StationAtmosphere";
 
-const EARTH_CENTER = new Vector3(0, -67.78137, 0);
+/** Earth's radius in backdrop units (100 km); the camera sits at the origin, the station's position. */
+const EARTH_RADIUS_UNITS = 63.78137;
+const UNIT_KM = 100;
 /** Cloud tops are bright but not perfectly white (visible albedo ~0.8-0.9). */
 const CLOUD_ALBEDO = "#eef1f4";
 /** Width of the blended border of the high-resolution Africa patch, as a fraction of its UV span. */
@@ -40,6 +42,9 @@ export class StationBackdrop {
   private readonly centerView = { value: new Vector3() };
   private readonly irradiance = { value: new Vector3(...SUN_COLOR).multiplyScalar(STATION_SUNLIGHT_INTENSITY) };
   private readonly surfaceAtmosphere: AtmosphereUniforms = { atmoCenter: this.centerView, atmoSun: this.sunView, atmoIrradiance: this.irradiance };
+  /** Earth's centre below the station (world space); follows the orbit's real altitude. */
+  private readonly earthCenter = new Vector3(0, -(EARTH_RADIUS_UNITS + 4), 0);
+  private readonly atmosphere: Mesh;
   private disposed = false;
   constructor(quality: Quality, maxTextureSize: number) {
     this.scene.background = new Color("#010205");
@@ -79,17 +84,17 @@ export class StationBackdrop {
       clouds.material.needsUpdate = true;
       clouds.visible = true;
     });
-    this.earthSurface.position.copy(EARTH_CENTER);
+    this.earthSurface.position.copy(this.earthCenter);
     this.earthSurface.quaternion.setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2)
       .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -0.35));
     this.earthSurface.add(earth, clouds);
     // Glow beyond the limb, from each line of sight's tangent altitude (see StationAtmosphere);
     // the haze over the disk is computed in the surface shaders above.
-    const atmosphere = new Mesh(new SphereGeometry(ATMOSPHERE_SHELL_RADIUS, 192, 96), atmosphereLimbMaterial({
-      atmoCenter: { value: EARTH_CENTER.clone() }, atmoSun: this.sunDirection, atmoIrradiance: this.irradiance,
+    this.atmosphere = new Mesh(new SphereGeometry(ATMOSPHERE_SHELL_RADIUS, 192, 96), atmosphereLimbMaterial({
+      atmoCenter: { value: this.earthCenter }, atmoSun: this.sunDirection, atmoIrradiance: this.irradiance,
     }));
-    atmosphere.position.copy(EARTH_CENTER);
-    this.group.add(this.earthSurface, atmosphere);
+    this.atmosphere.position.copy(this.earthCenter);
+    this.group.add(this.earthSurface, this.atmosphere);
     if (stationEarthDetailEnabled(quality, maxTextureSize, matchMedia("(max-width: 700px)").matches)) {
       // NASA BMNG July 2004, 10–30°E and 10°N–10°S. SphereGeometry's phi
       // starts at longitude -180°; UVs run west-east and north-south here.
@@ -148,10 +153,15 @@ export class StationBackdrop {
     });
   }
   setOrbit(sample: StationOrbitSnapshot): void {
+    // Earth sits the orbit's real distance below the station (it varies by ~±10 km per orbit).
+    this.earthCenter.set(0, -sample.radiusKm / UNIT_KM, 0);
+    this.earthSurface.position.copy(this.earthCenter);
+    this.atmosphere.position.copy(this.earthCenter);
     this.earthSurface.quaternion.copy(sample.earthOrientation);
     this.sunlight.position.copy(sample.sunDirection);
     this.sunDirection.value.copy(sample.sunDirection);
-    this.sun.update(this.sunPosition.copy(sample.sunDirection).multiplyScalar(STATION_SUN_SKY_DISTANCE), sample.sunDirection);
+    this.sun.update(this.sunPosition.copy(sample.sunDirection).multiplyScalar(STATION_SUN_SKY_DISTANCE), sample.sunDirection,
+      sample.radiusKm - EARTH_RADIUS_UNITS * UNIT_KM);
   }
   private readonly sunPosition = new Vector3();
   render(renderer: WebGLRenderer, camera: PerspectiveCamera): void {
@@ -161,7 +171,7 @@ export class StationBackdrop {
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     this.sunView.value.copy(this.sunDirection.value).transformDirection(this.camera.matrixWorldInverse);
-    this.centerView.value.copy(EARTH_CENTER).applyMatrix4(this.camera.matrixWorldInverse);
+    this.centerView.value.copy(this.earthCenter).applyMatrix4(this.camera.matrixWorldInverse);
     renderer.render(this.scene, this.camera);
     renderer.clearDepth();
   }

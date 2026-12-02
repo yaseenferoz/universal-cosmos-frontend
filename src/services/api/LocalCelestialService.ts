@@ -8,6 +8,7 @@ import {
   type ObjectId,
   type RequestOptions,
   type SolarSystem,
+  type SpacecraftElements,
 } from "../../types/celestial";
 import { assertActive, CelestialApiError, normalizeEpoch } from "./errors";
 import { searchCatalog } from "./searchCatalog";
@@ -35,6 +36,12 @@ export class LocalCelestialService implements CelestialService {
     if (!response.ok) throw new CelestialApiError(`The bundled catalogue ${path} is unavailable (HTTP ${response.status}).`, response.status);
     recordCatalogueOrigin(path, "bundled");
     return response.arrayBuffer();
+  }
+
+  /** Local mode makes no network requests, so there are no live orbital elements. */
+  async getSpacecraftElements(_id: "iss", options?: RequestOptions): Promise<SpacecraftElements | null> {
+    assertActive(options?.signal);
+    return null;
   }
 
   async getObjects(options?: RequestOptions): Promise<CelestialObject[]> {

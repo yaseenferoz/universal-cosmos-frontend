@@ -47,6 +47,9 @@ export const celestialService: CelestialService = {
   async getCatalogueFile(path, options) {
     return getService().getCatalogueFile(path, options);
   },
+  async getSpacecraftElements(id, options) {
+    return getService().getSpacecraftElements(id, options);
+  },
 };
 
 /** "local" (bundled files) or "http" (backend API), for provenance notes in the interface. */

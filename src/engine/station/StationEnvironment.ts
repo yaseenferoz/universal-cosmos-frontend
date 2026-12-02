@@ -58,10 +58,11 @@ export class StationEnvironment {
   }
 
   /** Rebuild when the Sun has moved enough (returns true when the texture changed). */
-  update(sunDirection: Vector3, now = performance.now(), force = false): boolean {
+  update(sunDirection: Vector3, now = performance.now(), force = false, altitudeKm: number = STATION_ALTITUDE_KM): boolean {
     if (!force && this.target && (this.lastDirection.angleTo(sunDirection) < REBUILD_ANGLE || now - this.lastBuild < REBUILD_INTERVAL_MS)) return false;
     this.lastDirection.copy(sunDirection);
     this.lastBuild = now;
+    this.material.uniforms.stationHeight.value = 1 + Math.max(0, altitudeKm) / EARTH_RADIUS_KM;
     this.material.uniforms.sunDirection.value.copy(sunDirection);
     // Earth's day side keeps shining after the Sun sets for the station: the ground sees the unoccluded Sun.
     this.material.uniforms.sunColor.value.setRGB(...SUN_COLOR);

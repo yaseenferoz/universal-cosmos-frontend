@@ -9,7 +9,7 @@ export const ISS_PERIOD_DAYS = 2 * Math.PI * Math.sqrt(ISS_ORBIT_RADIUS_KM ** 3 
 export const iss: CelestialObject = {
   id: "iss", name: "International Space Station (ISS)", category: "Orbital space station",
   parentId: "earth",
-  description: "An inhabited orbital laboratory. Approach the NASA exterior model or explore seven connected modules using NASA Astrobee interior models. The fixed 400 km orbit and station configuration are illustrative, not live tracking.",
+  description: "An inhabited orbital laboratory. Approach the NASA exterior model or explore seven connected modules using NASA Astrobee interior models. In this Solar System view the 400 km orbit is illustrative; the station visit shows the live position when tracking data is available.",
   radiusKm: 0.0545, // Half the published 109 m span, NOT a spherical physical radius.
   massKg: 419725, // NASA reference mass without visiting vehicles; configuration varies.
   gravityMs2: 0, // No standing surface gravity. Crew and station are in free fall.

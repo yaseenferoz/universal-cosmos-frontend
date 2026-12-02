@@ -72,7 +72,8 @@ Where no measurements exist, such as the ground on Venus, the look of an exoplan
 ### Visit the ISS
 - **NASA's 3D models:** the exterior, plus seven connected interior modules: Unity, Destiny, Harmony, Columbus, Kibo, Tranquility and the Cupola.
 - **Earth below:** its atmospheric glow and haze are computed from how air and haze scatter sunlight. The station passes through a sunset every 92 minutes, and at night you see city lights and a faint green airglow line.
-- **The orbit is a model:** it has the real altitude and inclination, but it isn't the ISS's live position.
+- **Where it really is, right now:** the station is placed from its current public orbital elements (CelesTrak), computed with SGP4. Earth below, the Sun and the day–night line follow the true time, and positions agree with independent trackers to within about a kilometre. You can still speed up, scrub or jump ahead, then return to live. Without the backend (offline mode), an illustrative orbit is shown and labelled.
+- **Solar arrays track the Sun,** as the real station's rotary joints and gimbals turn them.
 
 ### Stars and exoplanets
 - **113,331 stars** from the HYG v4.1 catalogue, in 3D at their measured distances. You can fly to any of them.
