@@ -1,6 +1,9 @@
+import { useMemo } from "react";
 import { Clock, Galaxy, Orbit, Search, Sparkles, Undo2 } from "lucide-react";
 import { deepDisplayName, MILKY_WAY_REF } from "../../data/deep/deepSky";
 import { starDisplayName } from "../../data/stars/starCatalog";
+import { systemCensus } from "../../data/stars/systemCensus";
+import { LY_PER_PC } from "../../engine/stars/stellarPhysics";
 import { useExplorationStore } from "../../stores/explorationStore";
 import { TIME_RATES, useStellarStore } from "../../stores/stellarStore";
 import { dateText, distanceText } from "./format";
@@ -31,6 +34,9 @@ export function StellarHud() {
       : (telemetry?.fromSunPc ?? 0) > 30_000 ? "INTERGALACTIC SPACE" : "STELLAR NEIGHBOURHOOD";
   const exposure = telemetry?.exposureMag ?? 0;
   const hostCount = catalog?.systems.size ?? 0;
+  const census = useMemo(() => (catalog ? systemCensus(catalog) : null), [catalog]);
+  // Matches the engine's GALAXY_HOSTS_FROM_PC: from here every known system is drawn.
+  const galaxyScale = !!telemetry && !telemetry.descending && telemetry.fromSunPc > 800;
   return (
     <>
       <div className="scene-caption">
@@ -60,10 +66,18 @@ export function StellarHud() {
                   : system
                     ? `${system.planets.length} confirmed planet${system.planets.length === 1 ? "" : "s"} (NASA Exoplanet Archive) · planet looks illustrative`
                     : "Real catalogue positions (HYG v4.1) · true 3D distances"}
-          {exposure > 0.3 && ` · exposure +${exposure.toFixed(1)} mag`}
+          {Math.abs(exposure) > 0.3 && ` · exposure ${exposure > 0 ? "+" : "−"}${Math.abs(exposure).toFixed(1)} mag`}
           {deepStatus === "error" && " · galaxies and nebulae unavailable"}
           {catalogueSourceMode() === "http" && bundledFallbacks().length > 0 && " · catalogues from bundled files (not yet imported into the backend)"}
         </p>
+        {status === "ready" && galaxyScale && census && census.systems > 0 && (
+          <p className="galaxy-systems">
+            Teal dots: the {census.systems.toLocaleString("en-US")} known planetary systems beyond ours
+            ({census.planets.toLocaleString("en-US")} planets). All are in our Galaxy, 9 in 10 within
+            {" "}{lightYears(census.p90Pc)} of the Sun; the streaks show where surveys looked (Kepler, microlensing towards the
+            centre). None is confirmed in another galaxy. Select one to see its planets.
+          </p>
+        )}
       </div>
       <div className="stellar-controls glass" role="group" aria-label="Star view controls">
         <label>
@@ -109,4 +123,9 @@ export function StellarHud() {
       </div>
     </>
   );
+}
+
+/** Light-years, to the nearest hundred: the census is a rough spread, not a measurement. */
+function lightYears(pc: number): string {
+  return `${(Math.round((pc * LY_PER_PC) / 100) * 100).toLocaleString("en-US")} light-years`;
 }

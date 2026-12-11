@@ -39,6 +39,8 @@ import {
 import { CelestialBody } from "../objects/CelestialBody";
 import { RendererManager } from "./RendererManager";
 import { qualityConfig } from "./quality";
+import { StripUploader } from "../loaders/StripUploader";
+import { scientificTextures, type TextureUploader } from "../loaders/ScientificTextureLoader";
 import { SolarScene } from "../solar/SolarScene";
 import { advanceSimulationDays } from "../../utils/simulationTime";
 import type { SolarTelemetry } from "../../types/solar";
@@ -46,6 +48,7 @@ import { LunarExploration } from "./LunarExploration";
 import { explorationProfile } from "../../data/explorationProfiles";
 import { loadBodySamples } from "../ephemeris/generatedEphemeris";
 import { environmentFor } from "../../data/planetaryEnvironments";
+import { CLOSE_RANGE_TEXTURE_SIZE, closeRangeWanted, hasCloseRangeSurface, neededTextureHeight } from "../../data/closeRangeImagery";
 import { initialLunarTelemetry, type LunarTelemetry } from "../../types/lunar";
 import {
   fromMoonFixedMeters,
@@ -98,6 +101,8 @@ const ORIGIN: Cartesian = { x: 0, y: 0, z: 0 };
 /** Exploration render units (10,000 km): minimum camera bound and base far plane. */
 const EXPLORATION_MIN_BOUND = 1_000_000;
 const EXPLORATION_FAR = 1_200_000;
+/** Upper bound for the fitted near plane, render units (10 km). */
+const MAX_FITTED_NEAR = 0.001;
 /** Generated Sun-orbiters at least this large (dwarf planets) get Overview labels and orbits. */
 const OVERVIEW_MINOR_MIN_RADIUS_KM = 400;
 
@@ -112,6 +117,9 @@ export class UniverseEngine {
   private readonly flight = new FlightController();
   private readonly look = new CameraLookController();
   private readonly renderManager: RendererManager;
+  /** Streams very large maps (Earth's close-range 8K) to the GPU a strip per frame. */
+  private readonly stripUploader: StripUploader;
+  private readonly uploadTexture: TextureUploader;
   private readonly controller: CameraController;
   private readonly stars = new Starfield();
   private readonly deepSky = new DeepSky();
@@ -176,6 +184,9 @@ export class UniverseEngine {
     private readonly options: EngineOptions,
   ) {
     this.renderManager = new RendererManager(container);
+    this.stripUploader = new StripUploader(this.renderManager.renderer);
+    this.uploadTexture = (texture) => this.stripUploader.upload(texture);
+    scientificTextures.setUploader(this.uploadTexture);
     this.controller = new CameraController(
       this.camera,
       this.renderManager.renderer.domElement,
@@ -206,6 +217,8 @@ export class UniverseEngine {
     void loadBodySamples();
     this.partitionBodies(options.objects);
     for (const body of this.bodies.values()) {
+      // Spacecraft models compile their shaders off the main thread before they appear.
+      body.prepareModel = (model) => this.renderManager.compileAsync(model, this.camera, this.scene);
       // Hierarchy is resolved in CPU kilometers; mesh scaling cannot alter child orbits.
       this.solarRoot.add(body.anchor);
       // Minor-body orbit lines join the scene only while shown (see applyRelativePositions).
@@ -542,6 +555,7 @@ export class UniverseEngine {
           .addScaledVector(direction, Math.max(0.01, radius) * 4);
       }
       this.controller.update(delta);
+      this.fitNearPlane();
     }
     this.boundAndRebase();
     this.applyRelativePositions();
@@ -588,6 +602,7 @@ export class UniverseEngine {
       body.anchor.visible = !(local && !this.lunar?.atmospheric);
       body.setAtmosphericInterior(local && !!this.lunar?.atmospheric);
     }
+    this.stripUploader.step();
     this.renderManager.beginFrame();
     try {
       this.renderManager.renderer.render(this.scene, this.camera);
@@ -609,19 +624,26 @@ export class UniverseEngine {
       const distance = Math.max(1e-9, this.camera.position.distanceTo(this.world));
       if (body.ensureShape((body.renderRadius / distance) * shapeScale, body.data.id === this.selected)) break;
     }
-    // Only the primary body receives a high resolution map. Other visible worlds
-    // use the small verified variant; loading is asynchronous, never pixel work per frame.
+    // The selected body, and any world filling much of the view (Earth behind Hubble), receive
+    // the preset's map; other visible worlds use the small verified variant. From low orbit,
+    // Earth's map switches to its native resolution where the device can hold it. Loading is
+    // asynchronous, never pixel work per frame.
+    const presetSize = this.currentTextureSize();
+    const closeRange = this.closeRangeTexturesAllowed();
     for (const body of this.bodies.values()) {
       if (body.culled) continue;
       body.anchor.getWorldPosition(this.world);
-      const textureSize =
-        body.data.id === this.selected && this.viewMode === "exploration"
-          ? this.currentTextureSize()
-          : 512;
+      const distance = Math.max(1e-9, this.camera.position.distanceTo(this.world));
+      let textureSize = 512;
+      if (this.viewMode === "exploration" && (body.data.id === this.selected || (body.renderRadius / distance) * shapeScale > this.height * 0.25)) {
+        textureSize = presetSize;
+        if (closeRange && hasCloseRangeSurface(body.data.id)) {
+          const needed = neededTextureHeight(body.renderRadius, distance - body.renderRadius, 1 / shapeScale);
+          if (closeRangeWanted(needed, body.requestedTextureSize >= CLOSE_RANGE_TEXTURE_SIZE)) textureSize = CLOSE_RANGE_TEXTURE_SIZE;
+        }
+      }
       if (
-        (this.viewMode === "overview" ||
-          this.camera.position.distanceTo(this.world) <
-            body.renderRadius * 1000) &&
+        (this.viewMode === "overview" || distance < body.renderRadius * 1000) &&
         body.needsTexture(textureSize)
       ) {
         void body.ensureTexture(textureSize);
@@ -703,6 +725,15 @@ export class UniverseEngine {
     ).textureSize;
   }
 
+  /** Native-resolution close-range maps: desktop High or Auto, as in the ISS view. */
+  private closeRangeTexturesAllowed(): boolean {
+    return (
+      (this.quality === "high" || this.quality === "auto") &&
+      !this.renderManager.mobile &&
+      this.renderManager.renderer.capabilities.maxTextureSize >= 8192
+    );
+  }
+
   private reportAssetStatus(): void {
     if (!this.selected) return;
     const status = this.bodies.get(this.selected)?.textureStatus;
@@ -711,6 +742,26 @@ export class UniverseEngine {
     if (signature === this.lastAssetStatus) return;
     this.lastAssetStatus = signature;
     this.options.onAssetStatus?.({ objectId: this.selected, ...status });
+  }
+
+  /**
+   * Keep the near plane as far out as the focused body allows. Close to a small object (a
+   * 13 m spacecraft) the flight sets a 1 m near plane, and against a 12-billion-km far plane
+   * that leaves ~13 km of depth precision at Earth 470 km away: its cloud layer (12 km up)
+   * then fights the ground in sawtooth stripes. Half the gap to the focus surface, capped at
+   * 10 km, restores precision; larger bodies keep their existing, larger near plane.
+   */
+  private fitNearPlane(): void {
+    if (this.viewMode !== "exploration" || this.lunar) return;
+    const body = this.bodies.get(this.referenceId);
+    if (!body) return;
+    const gap = this.origin.toGlobal(this.camera.position).distanceTo(this.getGlobalPosition(this.referenceId)) - body.outerRenderRadius;
+    const floor = Math.max(body.renderRadius * 0.005, 1e-7);
+    const near = Math.max(floor, Math.min(gap * 0.5, MAX_FITTED_NEAR));
+    if (Math.abs(near - this.camera.near) > this.camera.near * 0.05) {
+      this.camera.near = near;
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   private updateSunlight(): void {
@@ -1176,6 +1227,8 @@ export class UniverseEngine {
     this.controller.dispose();
     this.look.cancel();
     this.bodies.forEach((body) => body.dispose());
+    if (scientificTextures.uploader === this.uploadTexture) scientificTextures.setUploader(null);
+    this.stripUploader.dispose();
     this.stars.dispose();
     this.deepSky.dispose();
     this.brightStars.dispose();

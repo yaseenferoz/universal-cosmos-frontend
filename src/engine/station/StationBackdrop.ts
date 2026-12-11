@@ -129,10 +129,10 @@ export class StationBackdrop {
     this.sunlight.position.copy(STATION_SUN_DIRECTION); this.scene.add(this.sunlight);
     // A 0.53° solar disk at 1 AU. Position is a camera-centered sky proxy;
     // its angular size/direction are preserved, not its astronomical distance.
-    // The glare spans ~14° in radius, like a camera exposed for the station.
-    this.sun = new StationSunVisual(STATION_SUN_SKY_RADIUS, 2 * STATION_SUN_SKY_DISTANCE * Math.tan((14 * Math.PI) / 180));
+    // The camera's glare around it is drawn by StationSunGlare.
+    this.sun = new StationSunVisual(STATION_SUN_SKY_RADIUS);
     this.sun.update(STATION_SUN_DIRECTION.clone().multiplyScalar(STATION_SUN_SKY_DISTANCE), STATION_SUN_DIRECTION);
-    this.group.add(this.sun.disk, this.sun.glare);
+    this.group.add(this.sun.disk);
     const url = stationEarthTexturePath(quality, maxTextureSize, matchMedia("(max-width: 700px)").matches);
     const highDetail = url.includes("8192");
     if (url) new TextureLoader().load(url, (texture) => {
@@ -167,7 +167,6 @@ export class StationBackdrop {
   render(renderer: WebGLRenderer, camera: PerspectiveCamera): void {
     this.camera.fov = camera.fov; this.camera.aspect = camera.aspect;
     this.camera.quaternion.copy(camera.quaternion);
-    this.sun.glare.quaternion.copy(camera.quaternion);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     this.sunView.value.copy(this.sunDirection.value).transformDirection(this.camera.matrixWorldInverse);

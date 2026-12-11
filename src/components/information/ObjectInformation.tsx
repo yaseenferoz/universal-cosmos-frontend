@@ -7,6 +7,10 @@ import { ViewingActions } from "../controls/ViewingActions";
 import { useRenderingStore } from "../../stores/renderingStore";
 import type { CelestialObject } from "../../types/celestial";
 import { positionModelAt } from "../../engine/ephemeris/positionModel";
+import { liveElementsAt, liveGeodetic } from "../../engine/coordinates/liveSatellites";
+import { spacecraftProfileFor } from "../../data/spacecraft";
+
+const hemisphere = (degrees: number, positive: string, negative: string) => `${Math.abs(degrees).toFixed(1)}° ${degrees >= 0 ? positive : negative}`;
 
 const MOON_PREVIEW = 12;
 
@@ -59,7 +63,12 @@ export function ObjectInformation() {
       </button>
     );
   const parent = objects.find((item) => item.id === object.parentId);
-  const positionStatus = positionModelAt(object, Date.parse(epoch) + days * 86_400_000);
+  const utcMs = Date.parse(epoch) + days * 86_400_000;
+  const positionStatus = positionModelAt(object, utcMs);
+  // Spacecraft: live altitude, ground point, period and inclination when tracking data covers this moment.
+  const craft = spacecraftProfileFor(object.id);
+  const liveElements = craft ? liveElementsAt(object.id, utcMs) : null;
+  const liveFix = craft ? liveGeodetic(object.id, utcMs) : null;
   const moons = objects.filter((item) => item.parentId === object.id && item.category === "Natural satellite");
   return (
     <aside
@@ -98,17 +107,18 @@ export function ObjectInformation() {
         </div>
         <dl className="physical-grid">
           <div>
-            <dt>{object.id === "iss" ? "Reference span" : "Diameter"}</dt>
+            <dt>{craft ? craft.size.label : "Diameter"}</dt>
             <dd>
-              {object.unmeasured?.includes("radius")
+              {craft ? craft.size.value
+                : object.unmeasured?.includes("radius")
                 ? <span className="muted-value">Not measured</span>
-                : <>{formatNumber(object.radiusKm * 2 * (object.id === "iss" ? 1000 : 1))} <small>{object.id === "iss" ? "m" : "km"}</small></>}
+                : <>{formatNumber(object.radiusKm * 2)} <small>km</small></>}
             </dd>
           </div>
           <div>
-            <dt>{object.id === "iss" ? "Crew environment" : "Surface gravity"}</dt>
+            <dt>{craft ? (craft.crewed ? "Crew environment" : "Environment") : "Surface gravity"}</dt>
             <dd>
-              {object.id === "iss" ? "Orbital free fall"
+              {craft ? "Orbital free fall"
                 : object.unmeasured?.some((quantity) => quantity === "radius" || quantity === "mass")
                   ? <span className="muted-value">Not measured</span>
                   : <>{formatNumber(object.gravityMs2, 2)} <small>m/s²</small></>}
@@ -117,10 +127,15 @@ export function ObjectInformation() {
           <div>
             <dt>Orbital period</dt>
             <dd>
-              {object.orbitalPeriodDays ? (
+              {craft ? (
                 <>
-                  {formatNumber(object.orbitalPeriodDays * (object.id === "iss" ? 1440 : 1), 1)}{" "}
-                  <small>{object.id === "iss" ? "min (model)" : "days"}</small>
+                  {formatNumber(liveElements ? 1440 / liveElements.omm.MEAN_MOTION : object.orbitalPeriodDays * 1440, 1)}{" "}
+                  <small>{liveElements ? "min" : "min (model)"}</small>
+                </>
+              ) : object.orbitalPeriodDays ? (
+                <>
+                  {formatNumber(object.orbitalPeriodDays, 1)}{" "}
+                  <small>days</small>
                 </>
               ) : (
                 <span className="muted-value">Not modeled</span>
@@ -128,9 +143,9 @@ export function ObjectInformation() {
             </dd>
           </div>
           <div>
-            <dt>{object.id === "iss" ? "Equatorial inclination" : "Axial tilt"}</dt>
+            <dt>{craft ? "Orbital inclination" : "Axial tilt"}</dt>
             <dd>
-              {formatNumber(object.id === "iss" ? 51.6 : object.axialTiltDeg, 2)}
+              {formatNumber(craft ? liveElements?.omm.INCLINATION ?? craft.inclinationDeg : object.axialTiltDeg, 2)}
               <small> °</small>
             </dd>
           </div>
@@ -138,13 +153,14 @@ export function ObjectInformation() {
         {parent && (
           <div className="distance-block">
             <div>
-              <span>{object.id === "iss" ? "MODELED ALTITUDE ABOVE EARTH" : `MEAN DISTANCE FROM ${parent.name.toUpperCase()}`}</span>
+              <span>{craft ? (liveFix ? "LIVE ALTITUDE ABOVE EARTH" : "NOMINAL ALTITUDE ABOVE EARTH") : `MEAN DISTANCE FROM ${parent.name.toUpperCase()}`}</span>
               <ArrowUpRight size={14} />
             </div>
             <strong>
-              {formatNumber(object.id === "iss" ? 400 : object.semiMajorAxisKm / 1_000_000, 3)}{" "}
-              <span>{object.id === "iss" ? "km" : "million km"}</span>
+              {formatNumber(craft ? liveFix?.altitudeKm ?? craft.nominalAltitudeKm : object.semiMajorAxisKm / 1_000_000, craft ? 0 : 3)}{" "}
+              <span>{craft ? "km" : "million km"}</span>
             </strong>
+            {liveFix && <span className="live-ground-point">Above {hemisphere(liveFix.latitudeDeg, "N", "S")}, {hemisphere(liveFix.longitudeDeg, "E", "W")}</span>}
             <span className="distance-line">
               <i />
               <i />

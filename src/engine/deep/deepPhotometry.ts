@@ -17,6 +17,20 @@ export const DEEP_SKY_GAIN = 10 ** (0.4 * DEEP_SKY_GAIN_MAG);
  */
 export const REFERENCE_PIXEL_SR = ((2 * Math.tan((25 * Math.PI) / 180)) / 1080) ** 2;
 
+/**
+ * Exposure change (magnitudes, ≤ 0) close to or inside a galaxy, like a camera stopping down.
+ * The long-exposure gain suits galaxies seen from outside; from within a disk every line of
+ * sight runs through it and the view saturates to white. Nothing beyond 1.6 radii, −3 mag at
+ * half a radius, and the whole gain (−5 mag, the eye's view) deep in the bulge at 0.02 radii.
+ */
+export function insideGalaxyExposureMag(distanceInRadii: number): number {
+  if (!(distanceInRadii < 1.6)) return 0;
+  const t = Math.min(1, Math.max(0, (1.6 - distanceInRadii) / 1.1));
+  const approach = t * t * (3 - 2 * t);
+  const inside = Math.min(1, Math.max(0, Math.log10(0.5 / distanceInRadii) / Math.log10(25)));
+  return -3 * approach - (DEEP_SKY_GAIN_MAG - 3) * inside;
+}
+
 /** Total display flux of a source of absolute magnitude M seen from 10 pc, times pc² (∝ luminosity). */
 export function displayLuminosity(absoluteMag: number, magnitudeLimit: number): number {
   return DEEP_SKY_GAIN * 0.05 * 10 ** (0.4 * (magnitudeLimit - absoluteMag)) * 100;

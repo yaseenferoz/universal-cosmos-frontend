@@ -1,4 +1,5 @@
 import type { CelestialObject, CoreObjectId, ObjectId } from "../types/celestial";
+import { isSpacecraft } from "./spacecraft";
 import { objectById } from "./catalog";
 import { bodyAppearance } from "./bodyAppearance";
 import { generatedOrbits } from "./generatedBodies";
@@ -106,7 +107,7 @@ function synthesizedEnvironment(id: ObjectId): PlanetaryEnvironment | undefined 
   const object = objectById[id];
   let environment: PlanetaryEnvironment | undefined;
   // The Moon keeps its measured LOLA terrain path; stations and stars are not landable.
-  if (object && id !== "moon" && id !== "iss" && !PLANET_CATEGORIES.includes(object.category)) {
+  if (object && id !== "moon" && !isSpacecraft(id) && !PLANET_CATEGORIES.includes(object.category)) {
     const appearance = bodyAppearance(object, { irregularOrbit: generatedOrbits.get(id)?.referencePlane === "ecliptic" });
     const { reliefM, featureScaleM } = reliefScaleFor(object.radiusKm);
     const parent = object.parentId && object.parentId !== "sun" ? objectById[object.parentId]?.name : undefined;

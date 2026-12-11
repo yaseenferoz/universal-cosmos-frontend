@@ -8,6 +8,7 @@ import {
   type RequestOptions,
   type SolarSystem,
   type SpacecraftElements,
+  type SpacecraftId,
 } from "../../types/celestial";
 import { assertActive, CelestialApiError, normalizeEpoch } from "./errors";
 import {
@@ -181,7 +182,7 @@ export class HttpCelestialService implements CelestialService {
   }
 
   /** Current SGP4 mean elements from the backend (CelesTrak); null if the backend has no such route. */
-  async getSpacecraftElements(id: "iss", options?: RequestOptions): Promise<SpacecraftElements | null> {
+  async getSpacecraftElements(id: SpacecraftId, options?: RequestOptions): Promise<SpacecraftElements | null> {
     try {
       const { data } = await this.request(`/spacecraft/${id}/elements`, options);
       return parseSpacecraftElements(data);

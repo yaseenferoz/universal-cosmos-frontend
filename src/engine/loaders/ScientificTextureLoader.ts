@@ -19,6 +19,10 @@ interface TextureEntry {
   promise: Promise<Texture>;
 }
 export type TextureFetcher = (url: string) => Promise<Texture>;
+/** Moves a decoded texture to the GPU without blocking a frame; resolves with the texture to use. */
+export type TextureUploader = (texture: Texture) => Promise<Texture>;
+/** Decoded images at least this wide go through the uploader when one is set. */
+export const STREAMED_TEXTURE_WIDTH = 8192;
 
 /** Bound network waits; decode/upload orientation is explicit for ImageBitmap textures. */
 export async function fetchImageTexture(
@@ -67,6 +71,11 @@ function disposeTexture(texture: Texture): void {
     source.close();
 }
 
+/** Surfaces seen at grazing angles (Earth from low orbit) stay sharp towards the limb on higher tiers. */
+export function anisotropyFor(tier: TextureTier): number {
+  return tier === "low" ? 2 : tier === "medium" ? 4 : 8;
+}
+
 /** Existing engine texture budgets are expressed as image height, not globe radius. */
 export function textureTierForHeight(height: number): TextureTier {
   return height >= 2048 ? "high" : height >= 1024 ? "medium" : "low";
@@ -79,9 +88,19 @@ export function textureTierForHeight(height: number): TextureTier {
 export class ScientificTextureLoader {
   private readonly entries = new Map<string, TextureEntry>();
   private readonly fetchTexture: TextureFetcher;
+  private currentUploader: TextureUploader | null = null;
 
   constructor(fetchTexture?: TextureFetcher) {
     this.fetchTexture = fetchTexture ?? fetchImageTexture;
+  }
+
+  /** Set (or clear, with null) the engine's incremental uploader for very large maps. */
+  setUploader(uploader: TextureUploader | null): void {
+    this.currentUploader = uploader;
+  }
+
+  get uploader(): TextureUploader | null {
+    return this.currentUploader;
   }
 
   async acquire(asset: TextureAsset, tier: TextureTier): Promise<TextureLease> {
@@ -94,7 +113,7 @@ export class ScientificTextureLoader {
         promise: Promise.resolve().then(() => this.fetchTexture(url)),
       };
       created.promise = created.promise.then(
-        (texture) => {
+        async (texture) => {
           texture.colorSpace =
             asset.colorSpace === "srgb" ? SRGBColorSpace : NoColorSpace;
           texture.wrapS = asset.radialRangeKm
@@ -103,11 +122,13 @@ export class ScientificTextureLoader {
           texture.wrapT = ClampToEdgeWrapping;
           texture.minFilter = LinearMipmapLinearFilter;
           texture.generateMipmaps = true;
-          texture.anisotropy = tier === "low" ? 2 : 4;
+          texture.anisotropy = anisotropyFor(tier);
           texture.name = asset.title;
           texture.needsUpdate = true;
-          created.texture = texture;
-          return texture;
+          const width = (texture.image as { width?: number } | null)?.width ?? 0;
+          const uploaded = width >= STREAMED_TEXTURE_WIDTH && this.currentUploader ? await this.currentUploader(texture) : texture;
+          created.texture = uploaded;
+          return uploaded;
         },
         (error: unknown) => {
           if (this.entries.get(key) === created) this.entries.delete(key);
@@ -120,6 +141,11 @@ export class ScientificTextureLoader {
     entry.references++;
     try {
       const texture = await entry.promise;
+      // Variants can share a file (e.g. one cloud map for medium and high): filter for the higher tier.
+      if (texture.anisotropy < anisotropyFor(tier)) {
+        texture.anisotropy = anisotropyFor(tier);
+        texture.needsUpdate = true;
+      }
       let released = false;
       return {
         texture,

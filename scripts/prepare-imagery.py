@@ -26,14 +26,14 @@ ASSETS = [
          assetUrl='https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57730/land_ocean_ice_8192.png',
          sourceUrl='https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/',
          attribution='NASA Goddard Space Flight Center / Reto Stockli / Robert Simmon / MODIS teams',
-         notes='Satellite-derived 2002 Blue Marble composite, not a single exposure or current weather. Ocean color is enhanced in the published source. Resampled without added features. The globe uses a smooth surface and uniform roughness for lighting.',
+         notes='Satellite-derived 2002 Blue Marble composite, not a single exposure or current weather. Ocean color is enhanced in the published source. Resampled without added features; from low orbit on desktop High/Auto the native 8192 x 4096 source is shown. The globe uses a smooth surface and uniform roughness for lighting.',
          kind='observational', colorSpace='srgb', maximum=4096),
     dict(body='earth', slot='clouds', id='earth-clouds', filename='earth-clouds.jpg',
          title='Blue Marble cloud composite',
          assetUrl='https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg',
          sourceUrl='https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/',
          attribution='NASA Goddard Space Flight Center / Reto Stockli / MODIS Atmosphere Group',
-         notes='Historical visible-light cloud composite with infrared polar data. Grayscale brightness is used as an approximate opacity mask, not calibrated cloud optical depth or live weather.',
+         notes='Historical visible-light cloud composite with infrared polar data. Grayscale brightness is used as an approximate opacity mask, not calibrated cloud optical depth or live weather. From low orbit, where its ~20 km texels are magnified, cloud edges and tops get illustrative procedural texture that keeps the observed cover on average; that fine structure is not observed.',
          kind='observational', colorSpace='linear', maximum=2048),
     dict(body='earth', slot='night', id='earth-night', filename='earth-night.jpg',
          title='Black Marble 2016 night lights',
@@ -198,6 +198,8 @@ for asset in ASSETS:
     if asset['slot'] == 'surface': catalog[asset['body']]['missing'] = []
 
 catalog['iss'] = {'missing': ['Lightweight station marker in the Solar System; Visit ISS loads NASA exterior and interior models. Configuration and attitude are illustrative.']}
+catalog['hubble'] = {'missing': ['Hubble is NASA's simplified 3D model (DigitalSpace Corporation, via NASA 3D Resources), loaded when the telescope is selected; its pointing is illustrative, not the current attitude. Its position is live when tracking data is available.']}
+catalog['tiangong'] = {'missing': ['Illustrative marker for the Tiangong space station; no 3D model or imagery of the station is installed. Its position is live when tracking data is available.']}
 
 catalog['sun']['missing'] = ['The white-light photosphere, granulation and corona are modeled approximations, not an observed solar activity map. No prominence dataset is installed.']
 catalog['venus']['missing'] = ['Cream-colored, low-contrast visible-light clouds are a procedural reconstruction. No verified global visible-light Venus cloud mosaic is installed; Magellan radar is not a visible-light cloud map.']

@@ -1,6 +1,9 @@
 import type { CelestialObject, ObjectId } from "../../types/celestial";
-import { Vector3 } from "three";
+import { Quaternion, Vector3 } from "three";
 import { earthOrientationAt } from "./EarthOrientation";
+import { liveEarthFixedKm } from "./liveSatellites";
+// A small, dependency-free data module (spacecraft profiles), not the catalogue.
+import { isSpacecraft } from "../../data/spacecraft";
 import { analyticParentOf, analyticRelativePositionKm } from "../ephemeris/analyticEphemeris";
 import { compressedSolarDistance, usesTrueOverviewShape } from "../../data/generatedBodies";
 
@@ -17,6 +20,9 @@ export interface ScientificCoordinate {
 }
 
 export const KM_PER_AU = 149_597_870.7;
+const NORTH = new Vector3(0, 1, 0);
+const scratchFixed = new Vector3();
+const scratchSpin = new Quaternion();
 /** A uniform scale used only by exploration; overview deliberately uses another mapping. */
 export const KM_PER_EXPLORATION_UNIT = 10_000;
 export type ViewMode = "exploration" | "overview";
@@ -129,8 +135,8 @@ export function modeledRelativePositionKm(
   const phase =
     object.display.initialPhase +
     ((days % object.orbitalPeriodDays) / object.orbitalPeriodDays) * TAU;
-  // +X equinox, -Z east: ISS is prograde relative to Earth's +Y pole.
-  const z = Math.sin(phase) * object.semiMajorAxisKm * (object.id === "iss" ? -1 : 1);
+  // +X equinox, -Z east: spacecraft orbit prograde relative to Earth's +Y pole.
+  const z = Math.sin(phase) * object.semiMajorAxisKm * (isSpacecraft(object.id) ? -1 : 1);
   return {
     x: Math.cos(phase) * object.semiMajorAxisKm,
     y: z * Math.sin(object.display.inclination),
@@ -178,15 +184,23 @@ export function modeledPositionsKm(
 ): Map<ObjectId, Cartesian> {
   const earth = objects.find(({ id }) => id === "earth");
   return resolveHierarchy(objects, (object) => {
-    const offset = modeledRelativePositionKm(object, days, epoch);
-    if (object.id !== "iss" || !earth) return offset;
-    // ISS's 51.6° is equatorial, unlike the other illustrative ecliptic planes.
-    // Share the rendered Earth's pole correction so the displayed orbit stays inclined
-    // to that equator. Epoch matches the bundled visualization clock, not a TLE epoch.
+    if (!isSpacecraft(object.id) || !earth) return modeledRelativePositionKm(object, days, epoch);
+    // Spacecraft orbits are inclined to Earth's equator, unlike the illustrative ecliptic planes.
+    // Use the rendered Earth's own orientation (same UTC instant and Sun direction as the globe).
+    const utcMs = Date.parse(epoch) + days * MS_PER_DAY;
     const earthOffset = modeledRelativePositionKm(earth, days, epoch);
     const sun = new Vector3(-earthOffset.x, -earthOffset.y, -earthOffset.z);
-    const pole = earthOrientationAt(Date.parse(epoch) + days * 86400000, sun).poleRotation;
-    return new Vector3(offset.x, offset.y, offset.z).applyQuaternion(pole);
+    const orientation = earthOrientationAt(utcMs, sun);
+    // Live: the SGP4 position in Earth-fixed axes, turned exactly as the globe is drawn,
+    // so the spacecraft is over its true ground point.
+    const fixed = liveEarthFixedKm(object.id, utcMs, scratchFixed);
+    if (fixed) {
+      return fixed.applyQuaternion(scratchSpin.setFromAxisAngle(NORTH, orientation.spinRadians))
+        .applyQuaternion(orientation.poleRotation).clone();
+    }
+    // Otherwise the illustrative circular orbit, inclined to the equator.
+    const offset = modeledRelativePositionKm(object, days, epoch);
+    return new Vector3(offset.x, offset.y, offset.z).applyQuaternion(orientation.poleRotation);
   });
 }
 

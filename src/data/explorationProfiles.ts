@@ -19,7 +19,7 @@ const unsupported = {
 } as const;
 
 type PlanetId = "sun" | "mercury" | "venus" | "earth" | "moon" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
-type AdditionalObjectId = Exclude<CoreObjectId, PlanetId | "iss">;
+type AdditionalObjectId = Exclude<CoreObjectId, PlanetId | "iss" | "hubble" | "tiangong">;
 const additionalProfiles = Object.fromEntries(additionalBodies.map((body) => [body.id, {
   objectId: body.id,
   classification: body.id === "titan" || body.id === "triton" ? "ATMOSPHERIC_SOLID" : body.parentId === "sun" ? "SMALL_BODY" : "AIRLESS_SOLID",
@@ -35,7 +35,19 @@ export const explorationProfiles: Record<CoreObjectId, PlanetaryExplorationProfi
     objectId: "iss", classification: "SPACECRAFT",
     modes: { orbital: "available", surface: "not-supported", atmospheric: "not-supported" },
     terrain: unsupported, sky: unsupported,
-    notice: "Use Visit ISS for the exterior fly-around and seven-module interior walkthrough. Model configuration and orbit are illustrative.",
+    notice: "Use Visit ISS for the exterior fly-around and seven-module interior walkthrough. Model configuration is historical; the orbit is live when tracking data is available.",
+  },
+  hubble: {
+    objectId: "hubble", classification: "SPACECRAFT",
+    modes: { orbital: "available", surface: "not-supported", atmospheric: "not-supported" },
+    terrain: unsupported, sky: unsupported,
+    notice: "Hubble can be followed in orbit. Selecting it loads NASA's simplified 3D model; its pointing is illustrative, not the telescope's current attitude.",
+  },
+  tiangong: {
+    objectId: "tiangong", classification: "SPACECRAFT",
+    modes: { orbital: "available", surface: "not-supported", atmospheric: "not-supported" },
+    terrain: unsupported, sky: unsupported,
+    notice: "Tiangong can be followed in orbit; no detailed model or interior of the station is installed.",
   },
   sun: {
     objectId: "sun", classification: "STAR",

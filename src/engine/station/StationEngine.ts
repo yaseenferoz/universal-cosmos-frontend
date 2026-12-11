@@ -10,6 +10,7 @@ import { LiveIssOrbit, liveElementsUsable } from "./LiveIssOrbit";
 import { findSolarArrayJoints, pointSolarArrays, type SolarArrayJoints } from "./StationArrays";
 import { StationEnvironment } from "./StationEnvironment";
 import { STATION_SUNLIGHT_INTENSITY as SUNLIGHT_INTENSITY, stationSunlight } from "./StationSun";
+import { StationSunGlare } from "./StationSunGlare";
 import { DEFAULT_STATION_ORBIT_SPEED, INITIAL_STATION_ORBIT, STATION_ORBIT_SPEEDS } from "./stationSpeeds";
 import { stationRegions } from "../../data/stationRegions";
 
@@ -72,6 +73,7 @@ export class StationEngine {
   private readonly scene = new Scene();
   private readonly controls: OrbitControls;
   private readonly backdrop: StationBackdrop;
+  private readonly sunGlare = new StationSunGlare();
   private orbit: StationOrbit = new StationOrbitModel();
   /** Live orbit only: keep the clock on real time (cleared by pausing, scrubbing, skipping or speeding up). */
   private followingLive = false;
@@ -404,8 +406,18 @@ export class StationEngine {
     this.updateSunLabel();
     this.renderer.clear();
     this.backdrop.render(this.renderer, this.camera);
+    // Camera glare forms in the lens, over the station (dimmed where hardware hides the Sun).
+    // Inside, it is drawn first: the cabin covers it except through the windows.
+    const outside = this.state.mode === "exterior";
+    if (!outside) this.renderSunGlare(null);
     this.renderer.render(this.scene, this.camera);
+    if (outside) this.renderSunGlare(this.scene);
   };
+  private renderSunGlare(occluders: Scene | null): void {
+    const sun = this.orbit.snapshot.sunDirection;
+    const sunlight = stationSunlight(sun, this.renderAltitudeKm());
+    this.sunGlare.render(this.renderer, this.camera, sun, sunlight.intensity, sunlight.color, occluders);
+  }
   private updateSunLabel(): void {
     if (this.state.mode !== "exterior") { this.sunLabel.hidden = true; return; }
     this.inverseCamera.copy(this.camera.quaternion).invert();
@@ -437,6 +449,6 @@ export class StationEngine {
     document.removeEventListener("visibilitychange", this.visibilityChanged);
     if (this.exterior) disposeStationObject(this.exterior);
     if (this.interior) disposeStationObject(this.interior);
-    this.backdrop.dispose(); this.environment.dispose(); this.interiorEnvironment?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); canvas.remove(); this.sunLabel.remove();
+    this.backdrop.dispose(); this.sunGlare.dispose(); this.environment.dispose(); this.interiorEnvironment?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); canvas.remove(); this.sunLabel.remove();
   }
 }

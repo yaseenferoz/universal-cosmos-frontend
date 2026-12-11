@@ -10,6 +10,7 @@ import { SearchDialog } from "../components/search/SearchDialog";
 import { SettingsDialog } from "../components/panels/SettingsDialog";
 import { HelpDialog } from "../components/panels/HelpDialog";
 import { useExplorationShortcuts } from "../hooks/useExplorationShortcuts";
+import { useLiveSpacecraft } from "../hooks/useLiveSpacecraft";
 import { LunarSurfaceControls } from "../components/controls/LunarSurfaceControls";
 import { PlanetaryDescentControls } from "../components/controls/PlanetaryDescentControls";
 import { SolarObservationControls } from "../components/controls/SolarObservationControls";
@@ -39,6 +40,7 @@ export function App() {
   const hasExplorationControls = viewMode === "exploration" && selectedId !== null &&
     (selectedId === "moon" || environmentFor(selectedId) !== undefined);
   useExplorationShortcuts(!stationActive);
+  useLiveSpacecraft();
   const starDescent = useStellarStore((state) => !!state.telemetry?.descending);
   if (stationActive) return <StationExperience />;
   // Star mode hands the screen to the descent panel while exploring an exoplanet.

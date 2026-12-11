@@ -3,6 +3,9 @@ import {
   PCFShadowMap,
   SRGBColorSpace,
   WebGLRenderer,
+  type Camera,
+  type Object3D,
+  type Scene,
 } from "three";
 import type { Quality } from "../../types/celestial";
 import { initialAdaptiveResolution, nextAdaptiveResolution, qualityConfig } from "./quality";
@@ -73,6 +76,20 @@ export class RendererManager {
   get pipelineStatus(): string { return this.pipeline.status; }
   get hdrEnabled(): boolean { return this.pipeline.enabled; }
   beginFrame(): void { this.pipeline.beginFrame(); }
+  /**
+   * Compile an object's shaders without blocking frames (KHR_parallel_shader_compile where
+   * available), for the same output as scene frames: three picks its tone-mapping and colour
+   * variants from the bound render target when compiling, so the HDR target is bound meanwhile.
+   */
+  compileAsync(object: Object3D, camera: Camera, scene: Scene): Promise<void> {
+    const previous = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.pipeline.sceneTarget);
+    try {
+      return this.renderer.compileAsync(object, camera, scene).then(() => undefined);
+    } finally {
+      this.renderer.setRenderTarget(previous);
+    }
+  }
   endFrame(): void { this.pipeline.endFrame(); }
   private applyPixelRatio(): void {
     this.pixelRatio = boundedRenderPixelRatio(

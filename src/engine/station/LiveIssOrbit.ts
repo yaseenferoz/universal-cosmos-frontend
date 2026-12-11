@@ -17,21 +17,8 @@ import type { StationOrbit, StationOrbitSnapshot } from "./StationOrbit";
  */
 const EARTH_RADIUS_KM = 6378.137;
 const TWO_PI = 2 * Math.PI;
-/** Elements older than this are not used: their predictions can be hundreds of kilometres off. */
-export const MAX_LIVE_ELEMENT_AGE_DAYS = 14;
-/** Past this age the interface warns that the live position is approximate. */
-export const ELEMENT_AGE_WARNING_DAYS = 3;
 const DAY_MS = 86_400_000;
-
-/** Days between the element epoch and a moment (negative before the epoch). */
-export function elementAgeDays(elements: SpacecraftElements, utcMs: number): number {
-  return (utcMs - elements.epochMs) / DAY_MS;
-}
-
-/** Whether these elements are recent enough to stand for the live position at `utcMs`. */
-export function liveElementsUsable(elements: SpacecraftElements, utcMs: number): boolean {
-  return Math.abs(elementAgeDays(elements, utcMs)) <= MAX_LIVE_ELEMENT_AGE_DAYS;
-}
+export { elementAgeDays, ELEMENT_AGE_WARNING_DAYS, liveElementsUsable, MAX_LIVE_ELEMENT_AGE_DAYS } from "../coordinates/orbitElements";
 
 /** TEME → engine inertial axes: (x, y, z) → (x, z, −y). */
 function toEngine(target: Vector3, x: number, y: number, z: number): Vector3 {

@@ -55,12 +55,19 @@ This guide describes each part of the explorer in detail, along with its scales,
 
 ## The Solar System
 
-The catalogue contains 507 real objects:
+The catalogue contains 509 real objects:
 - the Sun, the eight planets and Earth's Moon;
 - 458 natural satellites: every moon JPL lists for Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, except Daphnis and S/2025 U 1;
 - dwarf planets: Pluto, Eris, Haumea, Makemake, Gonggong, Quaoar, Orcus and Sedna;
 - notable asteroids: Ceres, Vesta, Pallas, Hygiea, Psyche, Eros, Itokawa, Ryugu, Bennu, Didymos, Apophis and others;
-- Arrokoth, seven periodic comets and the International Space Station.
+- Arrokoth and seven periodic comets;
+- three spacecraft: the International Space Station, the Hubble Space Telescope and the Tiangong space station.
+
+**Spacecraft positions.** With the backend connected, each spacecraft is placed from its current public orbital elements (CelesTrak; NORAD 25544, 20580 and 48274), propagated with SGP4 for the displayed moment.
+- The position is turned with exactly the rotation used to draw Earth (sidereal spin and pole), so the craft sits over its true ground point.
+- The information panel shows the live altitude, the ground point, and the period and inclination from the elements. The position caption says "Live orbit (SGP4)", with the elements' epoch.
+- Elements are refreshed every few hours and are not used more than 14 days from their epoch, for example when you speed time far ahead. Then, and in offline mode, each craft follows an illustrative circular orbit at its nominal altitude and inclination, labelled "Modeled circular orbit".
+- Hubble uses NASA's simplified 3D model, loaded when you select it; its pointing is illustrative. Tiangong is a simple illustrative marker. Only the ISS has an interior (Visit ISS).
 
 **Where the data comes from.** The 474 JPL-generated bodies come from `scripts/prepare-solar-system-bodies.py` ([EPHEMERIS.md](EPHEMERIS.md)). Most of them have no surface map, so they are drawn as plain spheres. Sizes without a published measurement are labelled "Not measured".
 
@@ -191,6 +198,7 @@ See [PLANETARY_APPEARANCE_AUDIT.md](PLANETARY_APPEARANCE_AUDIT.md) for validatio
 
 **Light and atmosphere:**
 - **The Sun** is a 0.53° white disk with limb darkening. Earth hides it below the limb, which sits about 20° below the horizontal at the station's altitude (19.8° at 400 km).
+- **Its glare** is what a camera exposed for the sunlit station records: a blown-out core about a degree across, a halo, 18 diffraction rays and faint lens reflections. It is drawn over the station, as glare forms in the lens, and fades as station hardware covers the disk. Inside, it shows through the windows only.
 - **The atmosphere** is computed from single scattering by air and haze. The limb fades from white near the ground to deep blue, and haze softens the disk. At sunset the band reddens, and at night a green oxygen airglow line appears, shown brighter than the eye would see it.
 - **The station** casts real-time shadows in sunlight. It picks up light reflected from Earth, and is dark in Earth's shadow.
 - **The interior** uses physically based materials, with lamps near each module's overhead.
@@ -214,6 +222,12 @@ Sources, revisions, hashes and the full lighting notes are in [ASSET_SOURCES.md]
 | Galaxies | Updated Nearby Galaxy Catalog; 2MASS Redshift Survey with Cosmicflows-4 distances | 44,200 |
 | Nebulae | Planetary nebulae (Chornay & Walton 2021), HII regions (WISE), supernova remnants (Green 2025), named OpenNGC objects | 1,671 |
 | Star clusters | Hunt & Reffert 2023 (Gaia DR3 open clusters), Harris catalogue (globular clusters) | 4,143 |
+
+**Planetary systems from afar.** Near the Sun, **Stars with planets** rings each host star. Once you are more than about 800 pc (2,600 light-years) from the Sun, beyond where the catalogue's stars show, every known system appears on its own as a teal dot.
+- Labels name the systems with the most planets, the farthest and the nearest, wherever there is room. Select one to see its planets, then fly there.
+- A legend counts them: all 4,837 are inside the Milky Way, 9 in 10 within about 4,700 light-years of the Sun, and none is confirmed in another galaxy.
+- The streaks in the dots are survey selection, not structure: the Kepler field towards Cygnus, and microlensing towards the Galactic centre, out to about 28,000 light-years.
+- The dots are a navigation overlay at each catalogue position, not a rendering of the stars.
 
 **What's illustrative:**
 - Exoplanet surfaces and colours, and the exoplanet descents.
@@ -276,11 +290,15 @@ These values keep the size ordering recognizable and small bodies visible. They 
 - No verified full-sphere visible-light Venus cloud map or solar photosphere texture exists, so Venus uses an identified cream, low-contrast cloud reconstruction.
 - Mercury's map is monochrome, and some Hubble composites are not calibrated natural colour.
 
+**Earth from low orbit.** NASA's cloud composite has ~20 km texels (the 1 km data is no longer served), so near Hubble or the ISS each texel spans many pixels. There the clouds are interpolated bicubically and given illustrative fractal texture: each texel shows crisp cloud over the share of it the map says is cloudy, so clear sky stays clear and overcast stays overcast, but the structure below 20 km is invented. Further out the clouds are the map alone.
+
 **Planet lighting.** Planets use lit, non-metallic materials, directional sunlight and a dark night hemisphere. Earth has a separate cloud layer, night-side-only city lights and a sunlight-aware atmospheric limb. Medium and High quality enable shadow maps, including cloud and ring shadows.
 
 ## Rendering quality
 
-**Textures.** Local WebP textures load progressively: a small map first, then the selected body's quality tier. Source resolution is never invented by upscaling.
+**Textures.** Local WebP textures load progressively: a small map first, then the quality tier for the selected body and for any world filling much of the view (Earth behind Hubble). Source resolution is never invented by upscaling.
+- From low orbit (Hubble, the ISS, Tiangong) on desktop High or Auto, Earth switches to its native 8192 × 4096 Blue Marble map once the 4096 map would be magnified, and back once a 1024 map would do. That map is 128 MB on the GPU, so it is uploaded a strip per frame (about 6 ms each) instead of in one ~300 ms stall, while the previous map stays on screen.
+- Spacecraft models compile their shaders in the background before they appear.
 
 | Preset | Maximum pixel ratio | Base star count | Maximum surface width | Shadow map |
 | --- | ---: | ---: | ---: | ---: |
@@ -289,6 +307,12 @@ These values keep the size ordering recognizable and small bodies visible. They 
 | High | 2 | 2,400 | 4,096 px | 2,048 px |
 
 **Auto** starts at Low on touch devices and Medium otherwise, then lowers the pixel ratio if the frame rate drops.
+
+**Galaxy and nebula volumes.** Ray-marched volumes cost their step count for every pixel they cover. From inside a galaxy's disk that is about 100 steps over the whole screen, enough to stall an integrated GPU.
+- So volumes draw into a separate, lower-resolution buffer that is blended over the scene. Stars, planets and labels stay at full resolution.
+- The buffer is sized to a per-frame budget of ray steps for each preset. Below its minimum size (a fifth of the screen in each direction), the step count drops to no less than half.
+- The budget halves when frames drop. It grows again only while it limits the resolution and frames stay fast, and not straight back to a level that just dropped frames.
+- Without floating-point render targets, volumes draw at full resolution as before.
 
 **Resource lifecycle:**
 - Shared texture leases prevent duplicate loads and free GPU textures when they are no longer used.
@@ -369,7 +393,7 @@ src/
 | `GET /api/v1/objects/:uuid` | Request an object's details by UUID; HTTP 404 maps to `null`. |
 | `GET /api/v1/datasets` | List imported catalogue datasets with versions and counts. |
 | `GET /api/v1/datasets/files/:group/:file` | Catalogue files (stars, exoplanets, galaxies, nebulae, clusters) rebuilt from stored records. |
-| `GET /api/v1/spacecraft/iss/elements` | The ISS's current SGP4 mean elements from CelesTrak, for the live station orbit. |
+| `GET /api/v1/spacecraft/:id/elements` | Current SGP4 mean elements from CelesTrak for `iss`, `hubble` and `tiangong`: the station's live orbit and the spacecraft in the Solar System view. |
 
 **Ephemerides.** Body positions come from the offline ephemerides in `src/engine/ephemeris` ([EPHEMERIS.md](EPHEMERIS.md)). The backend's `/api/v1/ephemeris/:uuid` returns ICRF vector windows from Horizons. That playback isn't connected yet, so the HTTP service reports `status: "unavailable"` rather than sending an incompatible request.
 

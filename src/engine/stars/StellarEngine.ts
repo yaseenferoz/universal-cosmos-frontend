@@ -5,22 +5,30 @@ import {
 import type { Quality } from "../../types/celestial";
 import { initialLunarTelemetry, type LunarTelemetry } from "../../types/lunar";
 import { starDisplayName, type StarCatalog } from "../../data/stars/starCatalog";
-import type { DeepRef, DeepSkyCatalog } from "../../data/deep/deepSky";
+import { notableSystems, type NotableSystem } from "../../data/stars/systemCensus";
+import { MILKY_WAY_REF, type DeepRef, type DeepSkyCatalog } from "../../data/deep/deepSky";
 import { RendererManager } from "../core/RendererManager";
 import { DeepSkyLayer, photographicSkyWeight } from "../deep/DeepSkyLayer";
 import { DeepSky } from "../effects/DeepSky";
 import { ExoplanetDescent } from "./ExoplanetDescent";
 import { HostMarkers } from "./HostMarkers";
 import { julianDate } from "./keplerOrbit";
-import { LabelPool } from "./LabelPool";
+import { LabelPool, type LabelItem } from "./LabelPool";
 import { PlanetarySystemView } from "./PlanetarySystemView";
 import { StarCloud, starVisibility } from "./StarCloud";
 import { StellarCamera } from "./StellarCamera";
-import { apparentMagnitude, blackbodyLinearRgb } from "./stellarPhysics";
+import { apparentMagnitude, blackbodyLinearRgb, LY_PER_PC } from "./stellarPhysics";
 
 export { LY_PER_PC } from "./stellarPhysics";
 const STAR_LABELS = 22;
 const PLANET_LABELS = 12;
+/**
+ * Beyond the catalogue's stars (a few hundred parsecs), every known planetary system is shown
+ * so the zoomed-out Galaxy still says where planets are known: fading in from 800 pc from the
+ * Sun, fully shown from 3 kpc.
+ */
+const GALAXY_HOSTS_FROM_PC = 800;
+const GALAXY_HOSTS_FULL_PC = 3000;
 /** Simulated days per real second when time runs at its natural rate. */
 export const REAL_TIME_RATE = 1 / 86400;
 
@@ -134,6 +142,9 @@ export class StellarEngine {
   private quality: Quality;
   private eyeHeightM = 1.7;
   private hostMarkersWanted = false;
+  /** 0 among the stars, 1 at galaxy scale (see GALAXY_HOSTS_FROM_PC). */
+  private hostGalaxyMix = 0;
+  private readonly notable: NotableSystem[];
   private jd = julianDate(Date.now());
   private timeRate = REAL_TIME_RATE;
   private disposed = false;
@@ -149,6 +160,7 @@ export class StellarEngine {
     canvas.setAttribute("aria-label", "Interactive 3D map of nearby stars and their planets. Drag to orbit, scroll or pinch to zoom, select a star or planet; double-click to fly to it.");
     this.cloud = new StarCloud(options.catalog);
     this.markers = new HostMarkers(options.catalog);
+    this.notable = notableSystems(options.catalog);
     // Listen on the container so wheel/drag over star labels still moves the camera.
     this.controls = new StellarCamera(this.camera, container);
     this.deepSky.setQuality(options.quality, this.renderManager.mobile);
@@ -269,8 +281,20 @@ export class StellarEngine {
 
   setHostMarkers(visible: boolean): void {
     this.hostMarkersWanted = visible;
-    this.markers.points.visible = visible && !this.descent;
+    this.applyHostMarkers();
     this.lastLabels = 0;
+  }
+
+  /** Planet hosts are marked (and count as bright for labels and picking). */
+  private get hostsMarked(): boolean {
+    return !this.descent && (this.hostMarkersWanted || this.hostGalaxyMix > 0.25);
+  }
+
+  private applyHostMarkers(): void {
+    const uniforms = this.markers.points.material.uniforms;
+    uniforms.galaxyMix.value = this.hostGalaxyMix;
+    uniforms.opacity.value = this.hostMarkersWanted ? 1 : this.hostGalaxyMix;
+    this.markers.points.visible = !this.descent && (this.hostMarkersWanted || this.hostGalaxyMix > 0.001);
   }
 
   select(index: number | null, planet: number | null = null): void {
@@ -398,7 +422,7 @@ export class StellarEngine {
         quality: this.quality, mobile: this.renderManager.mobile, eyeHeightM: this.eyeHeightM,
         onTelemetry: (telemetry) => this.options.onDescentTelemetry?.(telemetry),
       });
-    this.markers.points.visible = false;
+    this.applyHostMarkers();
     this.starLabels.assign([]);
     this.planetLabels.assign([]);
     this.deep.hideLabels();
@@ -439,7 +463,7 @@ export class StellarEngine {
     this.renderManager.restartAdaptiveGrace();
     this.camera.fov = 50;
     this.camera.updateProjectionMatrix();
-    this.markers.points.visible = this.hostMarkersWanted;
+    this.applyHostMarkers();
     this.cloud.setSkyVisibility(1);
     this.controls.enabled = true;
     const planet = this.systems.get(descent.star)?.planets[descent.planetIndex];
@@ -575,6 +599,13 @@ export class StellarEngine {
     this.markers.points.material.uniforms.pixelRatio.value = pixelRatio;
     this.cloud.setSkyVisibility(skyVisibility * skyAdaptation);
     const sun = this.cloud.localPosition(0, this.projected);
+    const galaxyMix = MathUtils.smoothstep(this.camera.position.distanceTo(sun), GALAXY_HOSTS_FROM_PC, GALAXY_HOSTS_FULL_PC);
+    if (galaxyMix !== this.hostGalaxyMix) {
+      // Switching between star and galaxy labels should not wait for the next label pass.
+      if ((galaxyMix >= 0.5) !== (this.hostGalaxyMix >= 0.5)) this.lastLabels = 0;
+      this.hostGalaxyMix = galaxyMix;
+      this.applyHostMarkers();
+    }
     // The photographic sky is the view from the Sun; the Milky Way model takes over further out.
     this.deepSky.update(this.camera.position, skyVisibility * photographicSkyWeight(this.camera.position.distanceTo(sun)), 1, skyAdaptation);
     this.deep.setSkyVisibility(skyVisibility * skyAdaptation);
@@ -595,6 +626,7 @@ export class StellarEngine {
       this.positionLabels();
       this.deep.positionLabels(this.camera, this.width, this.height);
     }
+    this.deep.renderVolumes(this.renderManager.renderer, this.camera);
     this.renderManager.beginFrame();
     try {
       this.renderManager.renderer.render(this.scene, this.camera);
@@ -608,6 +640,7 @@ export class StellarEngine {
       this.frames = 0;
       this.lastTelemetry = now;
       this.renderManager.adapt(this.fps);
+      this.deep.adaptVolumes(this.fps);
       if (descent?.exploration.onSurface) descent.exploration.adapt(this.fps);
       descent?.exploration.report();
       this.options.onTelemetry({
@@ -745,11 +778,64 @@ export class StellarEngine {
     return apparentMagnitude(this.catalog.absMag[index], p.distanceTo(eye));
   }
 
-  /** Brightest named stars in view (planet hosts first when marked), plus the selection and focus; and the focused system's planets. */
+  /** Star labels (by brightness among the stars, notable systems at galaxy scale) and the focused system's planets. */
   private chooseLabels(): void {
     const limit = this.cloud.points.material.uniforms.magnitudeLimit.value as number;
     const eye = this.camera.position;
-    const markHosts = this.markers.points.visible;
+    const markHosts = this.hostsMarked;
+    const view = this.systems.get(this.focused);
+    if (this.hostGalaxyMix >= 0.5) this.chooseGalaxyLabels();
+    else this.chooseStarLabels(limit, eye, markHosts, view);
+    const focalPx = this.focalPx();
+    this.planetLabelKeys = view ? view.planets.map((_, i) => i).filter((i) =>
+      i === this.focusedPlanet || (i === this.selectedPlanet && this.selected === this.focused) || view.isSpread(i, this.camera, focalPx, 14)) : [];
+    this.planetLabels.assign(this.planetLabelKeys.map((i) => ({
+      key: i, text: view!.planets[i].planet.name,
+      selected: this.selected === this.focused && this.selectedPlanet === i,
+    })));
+  }
+
+  /**
+   * From galaxy scale: the Sun, the selection and the focus, then the notable known systems
+   * (most planets, farthest, nearest) wherever their labels do not overlap.
+   */
+  private chooseGalaxyLabels(): void {
+    const boxes: { left: number; right: number; y: number }[] = [];
+    const items: LabelItem[] = [];
+    const local = new Vector3();
+    const add = (index: number, text: string, force: boolean) => {
+      if (items.length >= STAR_LABELS || items.some((item) => item.key === index)) return;
+      const at = this.screen(this.cloud.localPosition(index, local));
+      if (!at) return;
+      // Labels sit 10 px right of their point; about 6.6 px per character at label size.
+      const box = { left: at.x + 4, right: at.x + 26 + text.length * 6.6, y: at.y };
+      if (!force && boxes.some((other) => Math.abs(other.y - box.y) < 20 && box.left < other.right && other.left < box.right)) return;
+      boxes.push(box);
+      items.push({
+        key: index, text, selected: index === this.selected && this.selectedPlanet === null,
+        variant: this.catalog.systems.has(index) ? "has-planets" : undefined,
+      });
+    };
+    // Keep clear of the galaxy labels (the Milky Way's and the focused one's) drawn by the deep layer.
+    for (const ref of this.focusedDeep ? [MILKY_WAY_REF, this.focusedDeep] : [MILKY_WAY_REF]) {
+      const at = this.deep.localPosition(ref, local) && this.screen(local);
+      if (at) boxes.push({ left: at.x - 10, right: at.x + 140, y: at.y });
+    }
+    add(0, starDisplayName(this.catalog, 0), true);
+    if (this.selected !== null) add(this.selected, starDisplayName(this.catalog, this.selected), true);
+    if (!this.focusedDeep) add(this.focused, starDisplayName(this.catalog, this.focused), true);
+    for (const entry of this.notable) {
+      const name = starDisplayName(this.catalog, entry.star);
+      const ly = entry.distancePc * LY_PER_PC;
+      const detail = entry.reason === "planets" ? `${entry.planets} planets`
+        : `${ly < 100 ? ly.toFixed(1) : Math.round(ly).toLocaleString("en-US")} ly`;
+      add(entry.star, `${name} · ${detail}`, false);
+    }
+    this.starLabels.assign(items);
+  }
+
+  /** Brightest named stars in view (planet hosts first when marked), plus the selection and focus. */
+  private chooseStarLabels(limit: number, eye: Vector3, markHosts: boolean, view: PlanetarySystemView | undefined): void {
     const candidates: { index: number; rank: number }[] = [];
     for (const [index] of this.catalog.names) {
       const magnitude = this.apparent(index, eye);
@@ -761,7 +847,6 @@ export class StellarEngine {
     }
     candidates.sort((a, b) => a.rank - b.rank);
     // Inside a planetary system on screen, background star names would bury the planet labels.
-    const view = this.systems.get(this.focused);
     const system = view?.group.visible ? this.screen(this.cloud.localPosition(this.focused)) : null;
     const systemPx = system ? (view!.extentPc / Math.max(eye.distanceTo(this.cloud.localPosition(this.focused)), 1e-15)) * this.focalPx() + 24 : 0;
     const clear = candidates.filter((c) => {
@@ -776,13 +861,6 @@ export class StellarEngine {
     this.starLabels.assign([...chosen].map((index) => ({
       key: index, text: starDisplayName(this.catalog, index), selected: index === this.selected && this.selectedPlanet === null,
       variant: this.catalog.systems.has(index) ? "has-planets" : undefined,
-    })));
-    const focalPx = this.focalPx();
-    this.planetLabelKeys = view ? view.planets.map((_, i) => i).filter((i) =>
-      i === this.focusedPlanet || (i === this.selectedPlanet && this.selected === this.focused) || view.isSpread(i, this.camera, focalPx, 14)) : [];
-    this.planetLabels.assign(this.planetLabelKeys.map((i) => ({
-      key: i, text: view!.planets[i].planet.name,
-      selected: this.selected === this.focused && this.selectedPlanet === i,
     })));
   }
 
@@ -861,7 +939,7 @@ export class StellarEngine {
     const bounds = this.renderManager.renderer.domElement.getBoundingClientRect();
     const x = clientX - bounds.left, y = clientY - bounds.top;
     const limit = this.cloud.points.material.uniforms.magnitudeLimit.value as number;
-    const markHosts = this.markers.points.visible;
+    const markHosts = this.hostsMarked;
     const eye = this.camera.position;
     const forward = this.camera.getWorldDirection(new Vector3());
     const local = new Vector3();

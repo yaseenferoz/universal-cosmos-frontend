@@ -1,9 +1,9 @@
-import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial, SphereGeometry, type Vector3 } from "three";
+import { Color, Mesh, ShaderMaterial, SphereGeometry, type Vector3 } from "three";
 import { STATION_ALTITUDE_KM } from "./StationOrbit";
 
 /**
  * The Sun seen from the ISS. No atmosphere lies between them, so the Sun is white (5772 K),
- * 0.53° across and far brighter than anything else in view; cameras show it with glare.
+ * 0.53° across and far brighter than anything else in view; cameras show it with glare (StationSunGlare).
  * Earth hides it below its limb, which from 400 km sits 19.8° below the local horizontal.
  * Close to the limb the light grazes the atmosphere and is reddened and dimmed.
  */
@@ -52,13 +52,12 @@ export function stationSunlight(direction: Vector3, stationAltitudeKm: number = 
   return { color: [SUN_COLOR[0] * tint[0], SUN_COLOR[1] * tint[1], SUN_COLOR[2] * tint[2]], intensity: sunVisibleFraction(altitude, stationAltitudeKm) };
 }
 
-/** Limb-darkened solar disk plus camera glare and diffraction spikes, as sky-proxy meshes. */
+/** Limb-darkened solar disk, as a sky-proxy mesh. The camera's glare around it is StationSunGlare. */
 export class StationSunVisual {
   readonly disk: Mesh<SphereGeometry, ShaderMaterial>;
-  readonly glare: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly color = new Color();
 
-  constructor(diskRadius: number, glareSize: number) {
+  constructor(diskRadius: number) {
     this.disk = new Mesh(new SphereGeometry(diskRadius, 48, 24), new ShaderMaterial({
       uniforms: { sunColor: { value: new Color(...SUN_COLOR) } },
       vertexShader: `varying vec3 vNormalView; varying vec3 vView;
@@ -70,45 +69,17 @@ export class StationSunVisual {
           gl_FragColor = vec4(sunColor * 8.0 * (1.0 - 0.6 * (1.0 - mu)), 1.0);
         }`,
     }));
-    this.glare = new Mesh(new PlaneGeometry(glareSize, glareSize), new ShaderMaterial({
-      uniforms: { sunColor: { value: new Color(...SUN_COLOR) }, intensity: { value: 1 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform vec3 sunColor; uniform float intensity; varying vec2 vUv;
-        void main() {
-          vec2 p = (vUv - 0.5) * 2.0;
-          float r = length(p);
-          if (r > 1.0) discard;
-          // Glare from a camera looking near the Sun (scatter in the optics): a blinding core,
-          // a bright inner glow, a wide faint halo and six faint diffraction spikes.
-          float core = exp(-r * r * 2500.0) * 4.0;
-          float glow = exp(-r * 16.0) * 0.9;
-          float halo = exp(-r * 3.5) * 0.14;
-          float angle = atan(p.y, p.x);
-          float spikes = pow(abs(cos(3.0 * angle)), 600.0) * exp(-r * 5.0) * 0.35;
-          float a = (core + glow + halo + spikes) * (1.0 - smoothstep(0.75, 1.0, r)) * intensity;
-          gl_FragColor = vec4(sunColor * a, 1.0);
-        }`,
-      transparent: true, blending: AdditiveBlending, depthWrite: false, depthTest: false,
-    }));
-    this.glare.renderOrder = 10;
   }
 
-  /** Place both at `position` (sky proxy) and colour/fade them for the Sun's altitude. */
+  /** Place the disk at `position` (sky proxy) and colour it for the Sun's altitude; Earth hides it through the depth test. */
   update(position: Vector3, direction: Vector3, stationAltitudeKm: number = STATION_ALTITUDE_KM): void {
     this.disk.position.copy(position);
-    this.glare.position.copy(position);
-    const { color, intensity } = stationSunlight(direction, stationAltitudeKm);
-    this.color.setRGB(...color);
+    this.color.setRGB(...stationSunlight(direction, stationAltitudeKm).color);
     this.disk.material.uniforms.sunColor.value.copy(this.color);
-    this.glare.material.uniforms.sunColor.value.copy(this.color);
-    // The disk is hidden by Earth through the depth test; the glare (drawn on top) fades with the visible fraction.
-    this.glare.material.uniforms.intensity.value = intensity;
   }
 
   dispose(): void {
     this.disk.geometry.dispose();
     this.disk.material.dispose();
-    this.glare.geometry.dispose();
-    this.glare.material.dispose();
   }
 }

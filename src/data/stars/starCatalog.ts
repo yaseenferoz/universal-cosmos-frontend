@@ -242,7 +242,7 @@ export function starDesignations(catalog: StarCatalog, index: number): string[] 
   ].filter((value, position, list): value is string => !!value && list.indexOf(value) === position);
 }
 
-export function starDistancePc(catalog: StarCatalog, index: number, x = 0, y = 0, z = 0): number {
+export function starDistancePc(catalog: Pick<StarCatalog, "positions">, index: number, x = 0, y = 0, z = 0): number {
   return Math.hypot(catalog.positions[index * 3] - x, catalog.positions[index * 3 + 1] - y, catalog.positions[index * 3 + 2] - z);
 }
 

@@ -53,12 +53,14 @@ Where no measurements exist, such as the ground on Venus, the look of an exoplan
 ## Features
 
 ### The Solar System
-- **507 real objects:** the Sun, 8 planets, 458 moons, dwarf planets, asteroids, comets and the ISS.
+- **509 real objects:** the Sun, 8 planets, 458 moons, dwarf planets, asteroids, comets, and three spacecraft: the ISS, the Hubble Space Telescope (NASA's 3D model) and China's Tiangong station.
+- **Spacecraft in their real positions:** with the backend connected, the three spacecraft are placed live from their public orbital elements (CelesTrak, SGP4), over the right spot on the turning Earth. Their panels show the live altitude, the ground point below, and the period and inclination from the elements.
 - **Positions for the current date and time,** computed in the browser and checked against NASA JPL's Horizons system. Details are in [EPHEMERIS.md](EPHEMERIS.md).
 - **Two scales:**
   - *Exploration* uses one true scale for both distances and sizes.
   - *Overview* enlarges the planets and compresses distances so the whole system fits on screen, and says so.
 - **The Sun** can be observed close up with automatic or manual exposure, and eclipses follow from the modelled geometry.
+- **Earth from low orbit:** near Hubble or the ISS, Earth switches to NASA's full 8192-pixel Blue Marble map, streamed to the GPU without stalling the page. Below the cloud map's 20 km resolution, cloud texture is illustrative and keeps the observed cover.
 
 ### Land on the Moon
 - Descend to Taurus–Littrow, the Apollo 17 landing site, and walk around.
@@ -74,10 +76,12 @@ Where no measurements exist, such as the ground on Venus, the look of an exoplan
 - **Earth below:** its atmospheric glow and haze are computed from how air and haze scatter sunlight. The station passes through a sunset every 92 minutes, and at night you see city lights and a faint green airglow line.
 - **Where it really is, right now:** the station is placed from its current public orbital elements (CelesTrak), computed with SGP4. Earth below, the Sun and the day–night line follow the true time, and positions agree with independent trackers to within about a kilometre. You can still speed up, scrub or jump ahead, then return to live. Without the backend (offline mode), an illustrative orbit is shown and labelled.
 - **Solar arrays track the Sun,** as the real station's rotary joints and gimbals turn them.
+- **The Sun as a camera sees it:** a blown-out disk with diffraction rays and glare that washes over the station, fading when hardware covers it.
 
 ### Stars and exoplanets
 - **113,331 stars** from the HYG v4.1 catalogue, in 3D at their measured distances. You can fly to any of them.
 - **6,447 confirmed planets** in 4,837 systems, from the NASA Exoplanet Archive. Planet surfaces and colours are illustrative.
+- **Planetary systems from galaxy scale:** zoom out and every known system stays marked, so you can see that they all crowd around the Sun inside the Milky Way. Select one to fly to it.
 
 ### Galaxies, nebulae and star clusters
 - **44,200 galaxies** from the *Updated Nearby Galaxy Catalog* and the *2MASS Redshift Survey*, with Cosmicflows-4 distances.

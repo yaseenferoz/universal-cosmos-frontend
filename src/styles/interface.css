@@ -457,6 +457,14 @@ p {
   letter-spacing: 0;
   color: #8491a4;
 }
+/* A tracked spacecraft's ground point under its live altitude. */
+.live-ground-point {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #9fb4c9;
+  font-variant-numeric: tabular-nums;
+}
 .distance-line {
   height: 13px;
   display: flex;

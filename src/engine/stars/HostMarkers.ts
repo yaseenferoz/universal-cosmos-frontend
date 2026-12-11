@@ -1,9 +1,11 @@
-import { BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector3 } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector3 } from "three";
 import type { StarCatalog } from "../../data/stars/starCatalog";
 
 /**
- * Optional rings around stars with confirmed planets, so faint hosts (most are invisible to
- * the eye) can be found. A navigation overlay, not a rendering of anything physical.
+ * Rings around stars with confirmed planets, so faint hosts (most are invisible to the eye)
+ * can be found: optional near the Sun, always shown from galaxy scale, where they turn into
+ * small dots whose overlap shows how the known systems crowd around the Sun.
+ * A navigation overlay, not a rendering of anything physical.
  */
 export class HostMarkers {
   readonly points: Points<BufferGeometry, ShaderMaterial>;
@@ -19,25 +21,30 @@ export class HostMarkers {
     geometry.setAttribute("position", new BufferAttribute(this.positions, 3));
     geometry.setAttribute("planets", new BufferAttribute(counts, 1));
     this.points = new Points(geometry, new ShaderMaterial({
-      uniforms: { pixelRatio: { value: 1 } },
-      vertexShader: `attribute float planets; uniform float pixelRatio; varying float vAlpha;
+      // galaxyMix: 0 = rings among the stars, 1 = dots at galaxy scale. opacity fades them in.
+      uniforms: { pixelRatio: { value: 1 }, galaxyMix: { value: 0 }, opacity: { value: 1 } },
+      vertexShader: `attribute float planets; uniform float pixelRatio; uniform float galaxyMix; varying float vAlpha;
         void main() {
           vec4 view = modelViewMatrix * vec4(position, 1.0);
           float d = length(view.xyz);
           if (view.z > 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
           // Nearer systems stand out; multi-planet systems get slightly larger rings.
-          vAlpha = clamp(1.3 - log(max(d, 1.0)) / log(10.0) * 0.45, 0.18, 1.0);
-          gl_PointSize = (6.0 + min(planets, 6.0) * 0.6) * pixelRatio;
+          float ringAlpha = clamp(1.3 - log(max(d, 1.0)) / log(10.0) * 0.45, 0.18, 1.0);
+          vAlpha = mix(ringAlpha, 0.5, galaxyMix);
+          gl_PointSize = mix(6.0 + min(planets, 6.0) * 0.6, 3.0 + min(planets, 6.0) * 0.4, galaxyMix) * pixelRatio;
           gl_Position = projectionMatrix * view;
         }`,
-      fragmentShader: `varying float vAlpha;
+      fragmentShader: `uniform float galaxyMix; uniform float opacity; varying float vAlpha;
         void main() {
           float r = length(gl_PointCoord - 0.5) * 2.0;
           float ring = smoothstep(0.62, 0.74, r) * (1.0 - smoothstep(0.86, 1.0, r));
-          if (ring < 0.01) discard;
-          gl_FragColor = vec4(vec3(0.35, 0.85, 0.75) * ring * vAlpha * 0.8, 1.0);
+          float disc = 1.0 - smoothstep(0.35, 1.0, r);
+          float shape = mix(ring, disc, galaxyMix);
+          if (shape < 0.01) discard;
+          gl_FragColor = vec4(vec3(0.35, 0.85, 0.75) * shape * vAlpha * opacity * 0.8, 1.0);
         }`,
-      transparent: true, depthTest: false, depthWrite: false,
+      // Additive, so overlapping systems build up instead of hiding one another.
+      transparent: true, blending: AdditiveBlending, depthTest: false, depthWrite: false,
     }));
     this.points.renderOrder = -900;
     this.points.frustumCulled = false;

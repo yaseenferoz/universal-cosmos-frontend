@@ -6,7 +6,7 @@ import type {
 } from "../types/celestial";
 import { additionalBodies } from "./additionalBodies";
 import { generatedCelestialObjects } from "./generatedBodies";
-import { iss } from "./spacecraft";
+import { spacecraftObjects } from "./spacecraft";
 
 /** Chosen visualization origin. Initial phases are NOT observed positions on this date. */
 export const SIMULATION_EPOCH = "2026-01-01T00:00:00.000Z";
@@ -294,7 +294,7 @@ const handCuratedObjects: CelestialObject[] = [
     ],
   },
   ...additionalBodies,
-  iss,
+  ...spacecraftObjects,
 ];
 
 /** Hand-curated objects first, then every JPL-generated moon, dwarf planet, asteroid and comet. */

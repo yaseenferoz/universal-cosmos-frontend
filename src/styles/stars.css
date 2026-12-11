@@ -31,7 +31,8 @@
   min-height: 32px;
 }
 .stellar-controls button:hover, .stellar-controls button:focus-visible { background: #ffffff1f; }
-.star-label { font-size: 10px; color: #b8c4d6; white-space: nowrap; }
+/* A tight dark halo keeps names legible over the bright bulge and the Milky Way band. */
+.star-label { font-size: 10px; color: #b8c4d6; white-space: nowrap; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 8px #000; }
 .star-label.is-selected { color: #fff; font-weight: 600; }
 .star-information h2 { margin: 6px 0 2px; font-size: 22px; font-weight: 300; color: #e5eaf1; }
 .star-designations { margin: 0 0 6px; font-size: 11px; color: #7f8ea2; }
@@ -114,6 +115,12 @@
 .star-label.has-planets::before {
   content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%;
   box-shadow: inset 0 0 0 1.2px #5fc9b3; vertical-align: 0;
+}
+/* Galaxy-scale legend for the dots HostMarkers draws (same teal). */
+.view-stars .scene-caption > p.galaxy-systems { color: #8fa3b3; line-height: 1.45; }
+.galaxy-systems::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  background: #59d9bf; box-shadow: 0 0 6px #59d9bf99; vertical-align: 1px;
 }
 .planet-label { color: #b9cdea; font-size: 10px; }
 .planet-label.is-selected { color: #fff; }

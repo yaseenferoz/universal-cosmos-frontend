@@ -21,4 +21,6 @@ export default tseslint.config(
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  // Node build scripts (asset preparation).
+  { files: ["scripts/**/*.mjs"], languageOptions: { globals: globals.node } },
 );

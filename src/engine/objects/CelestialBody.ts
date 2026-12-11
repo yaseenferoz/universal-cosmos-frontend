@@ -19,7 +19,8 @@ import {
   Vector3,
   Quaternion,
 } from "three";
-import { hasCuratedImagery, imageryById, imageryFor, type TextureAsset } from "../../data/imagery";
+import { hasCuratedImagery, imageryFor, type TextureAsset } from "../../data/imagery";
+import { CLOSE_RANGE_TEXTURE_SIZE, closeRangeSurface } from "../../data/closeRangeImagery";
 import { atmosphereLimbs } from "../../data/atmosphereLimbs";
 import { compressedSolarDistance, generatedOrbits, usesTrueOverviewShape, type GeneratedOrbit } from "../../data/generatedBodies";
 import { eclipticToEngine, keplerianToEcliptic } from "../ephemeris/kepler";
@@ -38,6 +39,7 @@ import {
 import { SunRenderer } from "../solar/SunRenderer";
 import { SolarMaterialLighting } from "../solar/PlanetSolarLighting";
 import { configureVenusClouds } from "./VenusClouds";
+import { configureCloudFiltering } from "./cloudFiltering";
 import { loadShapeModel, type LoadedShapeModel } from "./ShapeModel";
 import { shapeModelFor, type ShapeModelAsset } from "../../data/shapeModels";
 import { SIMULATION_EPOCH } from "../../data/catalog";
@@ -46,7 +48,9 @@ import { earthOrientationAt } from "../coordinates/EarthOrientation";
 import { iauPoleQuaternion, iauRotationAngles, iauSpinRadians } from "../ephemeris/orientation";
 import { utcToTdbMs } from "../ephemeris/time";
 import { configureSaturnClouds, configureSaturnLighting, SATURN_POLAR_RATIO } from "./SaturnAppearance";
-import { createStationMarker } from "../station/StationMarker";
+import { createSpacecraftMarker } from "../station/StationMarker";
+import { isSpacecraft } from "../../data/spacecraft";
+import { disposeSpacecraftModel, hasSpacecraftModel, loadSpacecraftModel } from "./spacecraftModels";
 import { bodyAppearance, displayAlbedo, measuredAppearance } from "../../data/bodyAppearance";
 import {
   buildIrregularShape,
@@ -143,6 +147,12 @@ export class CelestialBody {
   private textureRequest: Promise<void> = Promise.resolve();
   private loading = false;
   private disposed = false;
+  /** Spacecraft only: the illustrative marker, and a NASA model that replaces it once selected. */
+  private spacecraftMarker: Group | null = null;
+  private spacecraftModel: Group | null = null;
+  private spacecraftModelRequested = false;
+  /** Optional step before a loaded model is shown (the engine compiles its shaders asynchronously). */
+  prepareModel: ((model: Group) => Promise<void>) | null = null;
   private radius: number;
   private readonly saturnInverse = new Matrix4();
 
@@ -171,9 +181,10 @@ export class CelestialBody {
       this.orbitLine = null;
       return;
     }
-    if (data.id === "iss") {
+    if (isSpacecraft(data.id)) {
       this.material = null;
-      const marker = createStationMarker(data.display.radius);
+      const marker = createSpacecraftMarker(data.id, data.display.radius);
+      this.spacecraftMarker = marker;
       marker.traverse((node) => { if (node instanceof Mesh) this.pickables.push(node); });
       this.surface.addLevel(marker, 0);
       this.orbitLine = this.createOrbit();
@@ -265,6 +276,7 @@ export class CelestialBody {
         alphaTest: 0.015,
         depthWrite: false,
       });
+      configureCloudFiltering(cloudMaterial, data.radiusKm + 12);
       this.clouds = new Mesh(
         new SphereGeometry(
           data.display.radius * (1 + 12 / data.radiusKm),
@@ -387,7 +399,7 @@ export class CelestialBody {
       this.towardSun.copy(sunDirection).normalize();
   }
   get textureStatus(): BodyTextureStatus {
-    if (this.data.id === "iss") return { state: "partial", messages: imageryById.iss.missing };
+    if (isSpacecraft(this.data.id)) return { state: "partial", messages: imageryFor(this.data.id).missing };
     const missing = imageryFor(this.data.id).missing;
     const messages = [...missing, ...this.failures.values()];
     if (this.loading) return { state: "loading", messages };
@@ -464,6 +476,10 @@ export class CelestialBody {
     this.tilted.add(this.rings);
     this.pickables.push(this.rings);
   }
+  /** Texture height last requested through ensureTexture (0 before the first request). */
+  get requestedTextureSize(): number {
+    return this.textureSize;
+  }
   needsTexture(size: number): boolean {
     return !this.disposed && this.textureSize !== size;
   }
@@ -474,13 +490,16 @@ export class CelestialBody {
     this.loading = true;
     const imagery = imageryFor(this.data.id);
     const tier = textureTierForHeight(size);
+    // From low orbit the surface uses the source map at its native resolution (other layers keep theirs).
+    const closeRange = size >= CLOSE_RANGE_TEXTURE_SIZE ? closeRangeSurface(this.data.id) : null;
     const tasks = (
       ["surface", "clouds", "night", "normal", "roughness", "rings"] as Layer[]
-    ).flatMap((layer) =>
-      imagery[layer] && !(this.shapeModelAsset && layer === "surface")
-        ? [this.loadLayer(layer, imagery[layer], tier, generation)]
-        : [],
-    );
+    ).flatMap((layer) => {
+      const asset = layer === "surface" ? closeRange ?? imagery.surface : imagery[layer];
+      return asset && !(this.shapeModelAsset && layer === "surface")
+        ? [this.loadLayer(layer, asset, tier, generation)]
+        : [];
+    });
     if (this.shapeModelAsset && !this.shapeModel && !this.failures.has("shape"))
       tasks.push(this.loadModel(this.shapeModelAsset, generation, tier));
     this.textureRequest = Promise.all(tasks).then(() => {
@@ -670,6 +689,28 @@ export class CelestialBody {
   setSelected(selected: boolean): void {
     this.selectedState = selected;
     if (this.orbitLine) this.orbitLine.material.opacity = selected ? 0.3 : 0.12;
+    if (selected) this.loadSpacecraftModel();
+  }
+  /** Swap the illustrative marker for the spacecraft's NASA model the first time it is selected. */
+  private loadSpacecraftModel(): void {
+    const marker = this.spacecraftMarker;
+    if (!marker || this.spacecraftModelRequested || !hasSpacecraftModel(this.data.id)) return;
+    this.spacecraftModelRequested = true;
+    loadSpacecraftModel(this.data.id).then(async (model) => {
+      if (!model) return;
+      // A failed warm-up only means the shaders compile on first draw instead.
+      if (this.prepareModel && !this.disposed) await this.prepareModel(model).catch(() => undefined);
+      if (this.disposed) { disposeSpacecraftModel(model); return; }
+      // The marker group is already scaled from metres to display units; the model is in metres.
+      marker.children.forEach((child) => { child.visible = false; });
+      model.traverse((node) => {
+        if (!(node instanceof Mesh)) return;
+        node.userData.objectId = this.data.id;
+        this.pickables.push(node);
+      });
+      marker.add(model);
+      this.spacecraftModel = model;
+    }).catch(() => { this.spacecraftModelRequested = false; });
   }
   dispose(): void {
     if (this.disposed) return;
@@ -678,6 +719,12 @@ export class CelestialBody {
     if (this.sunRenderer) {
       this.tilted.remove(this.sunRenderer.surface, this.sunRenderer.corona);
       this.sunRenderer.dispose();
+    }
+    if (this.spacecraftModel) {
+      // Detached first so the traversal below does not dispose its resources a second time.
+      this.spacecraftModel.removeFromParent();
+      disposeSpacecraftModel(this.spacecraftModel);
+      this.spacecraftModel = null;
     }
     const materials = new Set<Material>();
     const geometries = new Set<BufferGeometry>();

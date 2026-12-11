@@ -9,6 +9,8 @@ import { GENERATED_EPOCH_TDB_MS } from "../../data/generatedBodies";
 import { analyticParentOf, ephemerisCoverage } from "./analyticEphemeris";
 import { hasSampledPositions, isSampled, SAMPLES_START_TDB_MS, SAMPLES_STOP_TDB_MS } from "./generatedEphemeris";
 import { STANDISH_VALID_FROM_MS, STANDISH_VALID_UNTIL_MS } from "./planets";
+import { liveElementsAt } from "../coordinates/liveSatellites";
+import { isSpacecraft } from "../../data/spacecraft";
 
 export type PositionModelKind = "reference" | "ephemeris" | "fallback" | "extrapolated" | "modeled";
 
@@ -31,6 +33,12 @@ export function withinPlanetaryEphemeris(utcMs: number): boolean {
 export function positionModelAt(object: CelestialObject, utcMs: number): PositionModelStatus {
   if (!object.parentId)
     return { kind: "reference", caption: "Solar System reference body", detail: "The Sun is the origin of the Solar System view." };
+  if (isSpacecraft(object.id)) {
+    const live = liveElementsAt(object.id, utcMs);
+    return live
+      ? { kind: "ephemeris", caption: "Live orbit (SGP4)", detail: `Propagated with SGP4 from public orbital elements (${live.source.provider}, epoch ${new Date(live.epochMs).toISOString().slice(0, 16).replace("T", " ")} UTC).` }
+      : { kind: "modeled", caption: "Modeled circular orbit", detail: "No live orbital elements cover this moment: the circular path uses a nominal altitude and inclination with an illustrative phase, not the real position." };
+  }
   const coverage = ephemerisCoverage(object.id);
   if (!coverage || object.parentId !== analyticParentOf(object.id))
     return {

@@ -1,6 +1,7 @@
 import {
-  BackSide, BoxGeometry, CustomBlending, Group, Matrix3, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial,
-  Vector3, type Data3DTexture, type PerspectiveCamera, type Texture,
+  BackSide, BoxGeometry, Color, CustomBlending, Group, HalfFloatType, LinearFilter, LinearSRGBColorSpace, MathUtils, Matrix3,
+  Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget,
+  type Data3DTexture, type PerspectiveCamera, type Texture, type WebGLRenderer,
 } from "three";
 import type { Quality } from "../../types/celestial";
 import { NEBULA_SURFACE_BRIGHTNESS } from "./deepPhotometry";
@@ -170,10 +171,110 @@ export interface NebulaVolumeSpec {
 
 const STEPS: Record<Quality, [number, number]> = { low: [24, 32], medium: [36, 48], high: [52, 72], auto: [36, 48] };
 const POOL: Record<Quality, [number, number]> = { low: [2, 1], medium: [4, 2], high: [6, 3], auto: [4, 2] };
+/**
+ * Ray steps the volumes may take per frame (steps × target pixels covered), before the
+ * adaptive factor. A volume filling the screen from inside costs about 100 steps per pixel, which
+ * at full resolution stalls integrated GPUs for 50+ ms a frame; the budget lowers the volume
+ * target's resolution instead. Diffuse galaxy light survives the upscale; stars and labels stay sharp.
+ */
+const STEP_BUDGET: Record<Quality, number> = { low: 2e6, medium: 5e6, high: 10e6, auto: 5e6 };
+/** Volume target size relative to the drawing buffer. */
+export const MIN_VOLUME_SCALE = 0.2;
+const MIN_BUDGET_FACTOR = 0.25;
+const MAX_BUDGET_FACTOR = 24;
+/** On a 60 Hz display, under ~40 fps frames are already being dropped. */
+const SLOW_FPS = 40;
+const FAST_FPS = 57;
+/** How long a budget that dropped frames stays off limits. */
+const RETRY_AFTER_MS = 10_000;
+
+/** Fraction of the screen a volume's bounding sphere covers (1 from inside it). */
+export function screenCoverage(distance: number, radius: number, focalPx: number, screenPixels: number): number {
+  if (distance <= radius) return 1;
+  const sin = radius / distance;
+  const projected = (sin / Math.sqrt(1 - sin * sin)) * focalPx;
+  return Math.min(1, (Math.PI * projected * projected) / Math.max(1, screenPixels));
+}
+
+/**
+ * Volume target size relative to the drawing buffer that keeps ray steps within `budget`,
+ * rounded down to 1/20 so the target is not resized on every small camera move.
+ */
+export function volumeScale(budget: number, screenPixels: number, stepsPerScreenPixel: number): number {
+  const ideal = Math.sqrt(budget / Math.max(1, screenPixels * stepsPerScreenPixel));
+  return MathUtils.clamp(Math.floor(ideal * 20) / 20, MIN_VOLUME_SCALE, 1);
+}
+
+/**
+ * Below the smallest target, fewer ray segments (down to half) keep the budget. The segment
+ * integrals are exact, so brightness holds; only detail along the ray coarsens.
+ */
+export function volumeStepFactor(budget: number, screenPixels: number, stepsPerScreenPixel: number): number {
+  const steps = screenPixels * MIN_VOLUME_SCALE * MIN_VOLUME_SCALE * stepsPerScreenPixel;
+  return MathUtils.clamp(budget / Math.max(1, steps), 0.5, 1);
+}
+
+export interface VolumeBudget {
+  /** Multiplier on the quality's step budget. */
+  factor: number;
+  fastTicks: number;
+  /** A factor that recently dropped frames, and when. */
+  failedFactor: number;
+  failedAt: number;
+}
+
+export const initialVolumeBudget = (): VolumeBudget => ({ factor: 1, fastTicks: 0, failedFactor: Infinity, failedAt: -Infinity });
+
+/**
+ * Next budget from the measured frame rate (a few times a second, while volumes are drawn):
+ * cut it when frames drop; raise it only while it limits the resolution, frames stay fast for
+ * three readings, and it stays clear of a factor that recently dropped frames (no see-sawing
+ * between 60 and 30 fps).
+ */
+export function nextVolumeBudget(state: VolumeBudget, fps: number, budgetLimited: boolean, now: number): VolumeBudget {
+  if (!Number.isFinite(fps)) return { ...state, fastTicks: 0 };
+  if (fps < SLOW_FPS)
+    return { factor: Math.max(MIN_BUDGET_FACTOR, state.factor * 0.6), fastTicks: 0, failedFactor: state.factor, failedAt: now };
+  if (fps < FAST_FPS || !budgetLimited) return { ...state, fastTicks: 0 };
+  if (state.fastTicks + 1 < 3) return { ...state, fastTicks: state.fastTicks + 1 };
+  const ceiling = now - state.failedAt < RETRY_AFTER_MS ? state.failedFactor * 0.85 : MAX_BUDGET_FACTOR;
+  return { ...state, fastTicks: 0, factor: Math.max(state.factor, Math.min(ceiling, MAX_BUDGET_FACTOR, state.factor * 1.4)) };
+}
+
+/** Premultiplied volume light, upscaled over the scene; tone mapped only when drawn straight to the screen. */
+function compositeMaterial(texture: Texture): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { volumes: { value: texture } },
+    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D volumes;
+      varying vec2 vUv;
+      void main() {
+        gl_FragColor = texture2D(volumes, vUv);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthTest: false, depthWrite: false,
+    blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
+  });
+}
 
 /** A small pool of ray-marched volumes for the galaxies and nebulae that are large on screen. */
 export class DeepVolumes {
+  /** In the scene: the composite quad (or, without float targets, the volumes themselves). */
   readonly group = new Group();
+  /** The volume meshes, drawn into `target` before the scene. */
+  private readonly volumes = new Group();
+  private target: WebGLRenderTarget | null = null;
+  private offscreen: boolean | null = null;
+  private readonly composite: Mesh<PlaneGeometry, ShaderMaterial>;
+  private budget = initialVolumeBudget();
+  private budgetLimited = false;
+  private scale = 0.5;
+  private readonly bufferSize = new Vector2();
+  private readonly clearColor = new Color();
+  private readonly center = new Vector3();
+  private readonly halfSize = new Vector3();
   private readonly box = new BoxGeometry(2, 2, 2);
   private readonly galaxies: Mesh<BoxGeometry, ShaderMaterial>[] = [];
   private readonly nebulae: Mesh<BoxGeometry, ShaderMaterial>[] = [];
@@ -186,6 +287,12 @@ export class DeepVolumes {
   constructor(private readonly atlas: Texture, private readonly milkyWayMap: Texture, private readonly mapTexels: [number, number],
     private readonly noise: Data3DTexture) {
     this.group.name = "deep-sky-volumes";
+    this.composite = new Mesh(new PlaneGeometry(2, 2), compositeMaterial(this.atlas));
+    this.composite.frustumCulled = false;
+    this.composite.visible = false;
+    // Where the farthest volume drew before, just under the planet-host markers (-900).
+    this.composite.renderOrder = -901;
+    this.group.add(this.volumes, this.composite);
   }
 
   get galaxyCapacity(): number {
@@ -198,6 +305,84 @@ export class DeepVolumes {
 
   setQuality(quality: Quality): void {
     this.quality = quality;
+    this.budget = initialVolumeBudget();
+  }
+
+  /**
+   * Draw the visible volumes into the reduced-resolution target; call after `setGalaxies` /
+   * `setNebulae` and before rendering the scene. Without float render targets the volumes
+   * stay in the scene and draw at full resolution, as they always did.
+   */
+  renderOffscreen(renderer: WebGLRenderer, camera: PerspectiveCamera): void {
+    const visible = [...this.galaxies, ...this.nebulae].filter((mesh) => mesh.visible);
+    this.offscreen ??= renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float");
+    if (!visible.length || !this.offscreen) {
+      this.volumes.visible = !this.offscreen;
+      this.composite.visible = false;
+      this.budgetLimited = false;
+      return;
+    }
+    renderer.getDrawingBufferSize(this.bufferSize);
+    const pixels = this.bufferSize.x * this.bufferSize.y;
+    const focal = this.bufferSize.y / (2 * Math.tan(MathUtils.degToRad(camera.fov) / 2));
+    let stepsPerPixel = 0;
+    for (const mesh of visible) {
+      this.center.setFromMatrixPosition(mesh.matrix);
+      this.halfSize.setFromMatrixScale(mesh.matrix);
+      stepsPerPixel += (mesh.material.uniforms.steps.value as number)
+        * screenCoverage(this.center.distanceTo(camera.position), this.halfSize.length(), focal, pixels);
+    }
+    const budget = STEP_BUDGET[this.quality] * this.budget.factor;
+    const scale = volumeScale(budget, pixels, stepsPerPixel);
+    this.budgetLimited = scale < 1;
+    // Steps are reset from the quality each frame by setGalaxies / setNebulae, so this never compounds.
+    const stepFactor = volumeStepFactor(budget, pixels, stepsPerPixel);
+    if (stepFactor < 1)
+      for (const mesh of visible) mesh.material.uniforms.steps.value = Math.max(12, Math.round((mesh.material.uniforms.steps.value as number) * stepFactor));
+    // Shrink at once (protects the frame rate); grow only by a clear margin (fewer reallocations).
+    if (scale < this.scale || scale >= this.scale + 0.1 || scale === 1) this.scale = scale;
+    const width = Math.max(1, Math.round(this.bufferSize.x * this.scale));
+    const height = Math.max(1, Math.round(this.bufferSize.y * this.scale));
+    if (!this.target) {
+      this.target = new WebGLRenderTarget(width, height, {
+        type: HalfFloatType, colorSpace: LinearSRGBColorSpace, minFilter: LinearFilter, magFilter: LinearFilter,
+        depthBuffer: false, stencilBuffer: false, generateMipmaps: false,
+      });
+      this.target.texture.name = "Deep-sky volumes (reduced resolution)";
+      this.composite.material.uniforms.volumes.value = this.target.texture;
+    } else if (this.target.width !== width || this.target.height !== height) this.target.setSize(width, height);
+    // Map detail (mip level) follows the target's own pixel size.
+    const pixelAngle = (2 * Math.tan(MathUtils.degToRad(camera.fov) / 2)) / height;
+    for (const mesh of this.galaxies) mesh.material.uniforms.pixelAngle.value = pixelAngle;
+
+    const previousTarget = renderer.getRenderTarget();
+    const previousAutoClear = renderer.autoClear;
+    const previousAlpha = renderer.getClearAlpha();
+    renderer.getClearColor(this.clearColor);
+    try {
+      renderer.setRenderTarget(this.target);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear(true, false, false);
+      renderer.autoClear = false;
+      this.volumes.visible = true;
+      renderer.render(this.volumes, camera);
+    } finally {
+      this.volumes.visible = false;
+      renderer.autoClear = previousAutoClear;
+      renderer.setClearColor(this.clearColor, previousAlpha);
+      renderer.setRenderTarget(previousTarget);
+    }
+    this.composite.visible = true;
+  }
+
+  /** Measured frame rate, a few times a second; only frames that draw volumes count. */
+  adapt(fps: number, now = performance.now()): void {
+    this.budget = this.composite.visible ? nextVolumeBudget(this.budget, fps, this.budgetLimited, now) : { ...this.budget, fastTicks: 0 };
+  }
+
+  /** Current step-budget multiplier (diagnostics). */
+  get budgetScale(): number {
+    return this.budget.factor;
   }
 
   private mesh(list: Mesh<BoxGeometry, ShaderMaterial>[], index: number, create: () => ShaderMaterial): Mesh<BoxGeometry, ShaderMaterial> {
@@ -205,7 +390,7 @@ export class DeepVolumes {
       const mesh = new Mesh(this.box, create());
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
-      this.group.add(mesh);
+      this.volumes.add(mesh);
       list.push(mesh);
     }
     return list[index];
@@ -304,6 +489,11 @@ export class DeepVolumes {
   dispose(): void {
     for (const mesh of [...this.galaxies, ...this.nebulae]) mesh.material.dispose();
     this.box.dispose();
+    this.composite.geometry.dispose();
+    this.composite.material.dispose();
+    this.target?.dispose();
+    this.target = null;
+    this.volumes.clear();
     this.group.clear();
   }
 }

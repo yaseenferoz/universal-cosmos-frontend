@@ -4,7 +4,7 @@ import { MILKY_WAY, milkyWayFrame } from "../../data/deep/milkyWay";
 import type { Quality } from "../../types/celestial";
 import { LabelPool } from "../stars/LabelPool";
 import { DeepVolumes, type GalaxyVolumeSpec, type NebulaVolumeSpec } from "./DeepVolumes";
-import { displayLuminosity, NEBULA_SURFACE_BRIGHTNESS, REFERENCE_PIXEL_SR } from "./deepPhotometry";
+import { displayLuminosity, insideGalaxyExposureMag, NEBULA_SURFACE_BRIGHTNESS, REFERENCE_PIXEL_SR } from "./deepPhotometry";
 import { ClusterField } from "./ClusterField";
 import { GalaxyField, galaxyShapes, MAX_DETAILED } from "./GalaxyField";
 import { ARCHETYPE, GalaxyMaps } from "./galaxyMaps";
@@ -108,7 +108,7 @@ export class DeepSkyLayer {
     return this.catalog !== null;
   }
 
-  /** Brightening (magnitudes) far from any large galaxy, like a camera's auto-exposure. */
+  /** Auto-exposure, magnitudes: brighter far from any large galaxy, darker close to or inside one. */
   get exposureMag(): number {
     return this.exposure;
   }
@@ -241,6 +241,16 @@ export class DeepSkyLayer {
   }
 
   /** Far plane needed so no volume is clipped (0 when none is shown). */
+  /** Draw the ray-marched volumes at their budgeted resolution; call before rendering the scene. */
+  renderVolumes(renderer: WebGLRenderer, camera: PerspectiveCamera): void {
+    this.volumes.renderOffscreen(renderer, camera);
+  }
+
+  /** Measured frame rate, so the volume step budget follows what the GPU sustains. */
+  adaptVolumes(fps: number): void {
+    this.volumes.adapt(fps);
+  }
+
   volumeReach(eye: Vector3): number {
     return this.volumes.reach(eye);
   }
@@ -255,13 +265,17 @@ export class DeepSkyLayer {
     const local = this.scratch;
     const galaxyCandidates: { index: number; rho: number }[] = [];
     let largest = 0;
+    // Distance to the nearest galaxy, in its radii (for stopping the exposure down inside one).
+    let closest = Infinity;
     const count = this.catalog?.galaxies.count ?? 0;
     const positions = this.catalog?.galaxies.positions;
     const radii = this.catalog?.galaxies.radiusPc;
     for (let i = 0; i < count; i++) {
       local.set(positions![i * 3] - this.origin.x, positions![i * 3 + 1] - this.origin.y, positions![i * 3 + 2] - this.origin.z);
-      const rho = this.apparentRadius(local, radii![i], eye, focalPx);
+      const distance = local.distanceTo(eye);
+      const rho = distance < radii![i] * 1.5 ? Infinity : (radii![i] / distance) * focalPx;
       largest = Math.max(largest, rho);
+      closest = Math.min(closest, distance / radii![i]);
       if (rho > VOLUME_FROM_PX) galaxyCandidates.push({ index: i, rho });
     }
     const milkyWay = this.galaxies.milkyWayIndex;
@@ -271,8 +285,11 @@ export class DeepSkyLayer {
     if (milkyWayRho > VOLUME_FROM_PX && this.milkyWayFade > 0) galaxyCandidates.push({ index: milkyWay, rho: milkyWayRho });
     galaxyCandidates.sort((a, b) => b.rho - a.rho);
     this.chosenGalaxies = galaxyCandidates.slice(0, this.volumes.galaxyCapacity).map((c) => c.index);
-    // Far from every large galaxy the view brightens, up to nine magnitudes.
-    this.exposureGoal = MathUtils.clamp(2.5 * Math.log10(60 / Math.max(largest, 1e-3)), 0, 9);
+    // Far from every large galaxy the view brightens, up to nine magnitudes; close to or inside
+    // one it darkens. The Milky Way counts only where its model is shown (not near the Sun).
+    const milkyWayDimming = insideGalaxyExposureMag(local.distanceTo(eye) / MILKY_WAY.displayRadiusPc) * this.milkyWayFade;
+    this.exposureGoal = MathUtils.clamp(2.5 * Math.log10(60 / Math.max(largest, 1e-3)), 0, 9)
+      + Math.min(insideGalaxyExposureMag(closest), milkyWayDimming);
     const nebulaCandidates: { index: number; rho: number }[] = [];
     this.catalog?.nebulae.nebulae.forEach((nebula, i) => {
       if (nebula.kind === "dark" && !sameDeep(this.focused, { kind: "nebula", index: i })) return;

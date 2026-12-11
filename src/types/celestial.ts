@@ -6,6 +6,8 @@ export type CoreObjectId =
   | "earth"
   | "moon"
   | "iss"
+  | "hubble"
+  | "tiangong"
   | "mars"
   | "jupiter"
   | "saturn"
@@ -206,6 +208,9 @@ export interface OrbitMeanElements {
   MEAN_MOTION_DDOT: number;
 }
 
+/** Spacecraft with live public orbital elements at the backend (`/spacecraft/:id/elements`). */
+export type SpacecraftId = "iss" | "hubble" | "tiangong";
+
 /** A spacecraft's current public orbital elements, with provenance. */
 export interface SpacecraftElements {
   noradCatalogId: number;
@@ -248,5 +253,5 @@ export interface CelestialService {
    * Current public orbital elements (live tracking), or null when this data source has none.
    * Local mode makes no network requests and always returns null.
    */
-  getSpacecraftElements(id: "iss", options?: RequestOptions): Promise<SpacecraftElements | null>;
+  getSpacecraftElements(id: SpacecraftId, options?: RequestOptions): Promise<SpacecraftElements | null>;
 }

@@ -1,0 +1,10 @@
+{
+  "source": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/hubble-space-telescope-(a)/Hubble%20Space%20Telescope%20(A).glb",
+  "page": "https://science.nasa.gov/3d-resources/hubble-space-telescope-a/",
+  "credit": "NASA 3D Resources; model source: DigitalSpace Corporation",
+  "usage": "NASA images and media usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "retrieved": "2026-12-11",
+  "sourceSha256": "e5ba4de15c7d359ac8fa1ab7e286aff42dec09c0fadae3db99252587f39fa384",
+  "outputSha256": "fe771b6052a0ac2b8f8935f8dcab28bacca72985e5c2351fca2b29a0bc3b4f9b",
+  "processing": "scripts/prepare-hubble.mjs: Draco geometry decoded (no decoder needed at runtime); duplicate PNG fallbacks of the WebP textures removed. Geometry, materials and 512-1024 px WebP textures unchanged. Configuration is NASA's model, not a live attitude."
+}

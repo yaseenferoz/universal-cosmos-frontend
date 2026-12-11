@@ -9,6 +9,7 @@ import {
   type RequestOptions,
   type SolarSystem,
   type SpacecraftElements,
+  type SpacecraftId,
 } from "../../types/celestial";
 import { assertActive, CelestialApiError, normalizeEpoch } from "./errors";
 import { searchCatalog } from "./searchCatalog";
@@ -39,7 +40,7 @@ export class LocalCelestialService implements CelestialService {
   }
 
   /** Local mode makes no network requests, so there are no live orbital elements. */
-  async getSpacecraftElements(_id: "iss", options?: RequestOptions): Promise<SpacecraftElements | null> {
+  async getSpacecraftElements(_id: SpacecraftId, options?: RequestOptions): Promise<SpacecraftElements | null> {
     assertActive(options?.signal);
     return null;
   }

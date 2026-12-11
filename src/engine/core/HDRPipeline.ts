@@ -53,6 +53,8 @@ export class HDRPipeline {
   }
 
   get enabled(): boolean { return this.target !== null && !this.disposed; }
+  /** Where scene frames are drawn (null: straight to the screen). Shader variants depend on it. */
+  get sceneTarget(): WebGLRenderTarget | null { return this.enabled ? this.target : null; }
   get status(): string {
     return this.enabled ? "Linear HDR · one ACES/sRGB output" : `Direct output · ${this.reason || "disposed"}`;
   }
