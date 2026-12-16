@@ -18,6 +18,8 @@ import { LabelPool, type LabelItem } from "./LabelPool";
 import { HudShelter } from "./hudShelter";
 import type { DayPhaseTarget } from "./dayPhase";
 import { PlanetarySystemView } from "./PlanetarySystemView";
+import { planetShaderWarmup } from "./planetMaterial";
+import { createNoiseVolume } from "../deep/noiseVolume";
 import { StarCloud, starVisibility } from "./StarCloud";
 import { StellarCamera } from "./StellarCamera";
 import { apparentMagnitude, blackbodyLinearRgb, LY_PER_PC } from "./stellarPhysics";
@@ -138,6 +140,9 @@ export class StellarEngine {
   private readonly body: Mesh<SphereGeometry, ShaderMaterial>;
   private readonly glare: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly planetSphere = new SphereGeometry(1, 64, 32);
+  /** Lattice for the planets' procedural surfaces (one fetch per noise octave). */
+  private readonly planetNoise = createNoiseVolume(64, 7);
+  private readonly planetWarmup = planetShaderWarmup(this.planetSphere, this.planetNoise);
   private readonly systems = new Map<number, PlanetarySystemView>();
   private readonly labelRoot = document.createElement("div");
   /** Interface panels the sky labels keep out from under (measured, see hudShelter). */
@@ -253,7 +258,7 @@ export class StellarEngine {
     this.glare.renderOrder = 50;
     this.glare.visible = false;
     this.glare.frustumCulled = false;
-    this.scene.add(this.deepSky.mesh, this.cloud.points, this.cloud.streaks.lines, this.markers.points, this.body, this.glare);
+    this.scene.add(this.deepSky.mesh, this.cloud.points, this.cloud.streaks.lines, this.markers.points, this.body, this.glare, this.planetWarmup.group);
     this.labelRoot.className = "celestial-labels star-labels";
     this.shelter = new HudShelter(container);
     container.appendChild(this.labelRoot);
@@ -672,8 +677,9 @@ export class StellarEngine {
     if (existing) return existing;
     const system = this.catalog.systems.get(index);
     if (!system) return undefined;
-    const color = new Color(...blackbodyLinearRgb(this.cloud.temperatureK[index]));
-    const view = new PlanetarySystemView(system, this.starPosition(index), color, this.planetSphere);
+    const temperatureK = this.cloud.temperatureK[index];
+    const view = new PlanetarySystemView(system, this.starPosition(index), new Color(...blackbodyLinearRgb(temperatureK)), this.planetSphere, temperatureK,
+      this.planetNoise);
     this.systems.set(index, view);
     this.scene.add(view.group);
     view.place(this.jd, this.cloud.localPosition(index));
@@ -978,11 +984,16 @@ export class StellarEngine {
   /** Spheres are drawn back to front (no depth test across 20 orders of magnitude). */
   private paintOrder(): void {
     const eye = this.camera.position;
-    const bodies: { distance: number; mesh: Mesh }[] = [];
+    const bodies: { distance: number; mesh: Mesh; halo?: Mesh | null }[] = [];
     if (this.body.visible) bodies.push({ distance: eye.distanceTo(this.body.position), mesh: this.body });
     for (const view of this.systems.values())
-      for (const entry of view.planets) if (entry.mesh.visible) bodies.push({ distance: eye.distanceTo(entry.local), mesh: entry.mesh });
-    bodies.sort((a, b) => b.distance - a.distance).forEach((body, rank) => { body.mesh.renderOrder = 10 + rank; });
+      for (const entry of view.planets)
+        if (entry.mesh.visible) bodies.push({ distance: eye.distanceTo(entry.local), mesh: entry.mesh, halo: entry.atmosphere });
+    bodies.sort((a, b) => b.distance - a.distance).forEach((body, rank) => {
+      body.mesh.renderOrder = 10 + rank;
+      // A planet's haze beyond its limb goes over it, under anything nearer.
+      if (body.halo) body.halo.renderOrder = 10.5 + rank;
+    });
   }
 
   private apparent(index: number, eye: Vector3): number {
@@ -1235,7 +1246,9 @@ export class StellarEngine {
     this.markers.dispose();
     for (const view of this.systems.values()) view.dispose();
     this.systems.clear();
+    this.planetWarmup.dispose();
     this.planetSphere.dispose();
+    this.planetNoise.dispose();
     this.deepSky.dispose();
     this.deep.dispose();
     this.body.geometry.dispose();

@@ -3,7 +3,7 @@ import type { PlanetarySystem } from "../../data/stars/exoplanets";
 import type { StarCatalog } from "../../data/stars/starCatalog";
 import { starDisplayName } from "../../data/stars/starCatalog";
 import { resolveOrbit } from "../../engine/stars/keplerOrbit";
-import { describePlanet } from "../../engine/stars/planetAppearance";
+import { describePlanet, hasSurface } from "../../engine/stars/planetAppearance";
 import { expectedTidallyLocked } from "../../engine/stars/exoplanetLanding";
 import { useLunarStore } from "../../stores/lunarStore";
 import { useStellarStore } from "../../stores/stellarStore";
@@ -41,7 +41,7 @@ export function PlanetInformation({ catalog, system, index }: { catalog: StarCat
     { label: "Facility", value: planet.facility ?? "—" },
   ];
   const back = () => useStellarStore.getState().select(system.star);
-  const solid = look.kind === "rocky" || look.kind === "hot-rocky" || look.kind === "cold-rocky";
+  const solid = hasSurface(look.kind);
   const land = () => {
     const telemetry = useStellarStore.getState().telemetry;
     const here = telemetry?.focused === system.star && telemetry.focusedPlanet === index;

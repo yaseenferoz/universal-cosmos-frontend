@@ -300,6 +300,35 @@ Planet surfaces outside the Solar System are illustrative. Every exoplanet of on
 
 `npm run typecheck`, `npm run lint`, `npm test` (589/589 in 104 files) and `npm run build` passed. The main chunk is 817 kB, against 811 kB for 102da6f built the same way.
 
+## 16 December 2026 (evening): exoplanet appearance
+
+Planets in the star map previously shared one look per class, and hot planets glowed evenly over the whole disk, most strongly on the night side. Kepler-21 b, for example, was a uniform orange ball with no terminator. The appearance is still illustrative, but now:
+
+- **Classes.** Lava worlds (rocky, T_eq ≥ 1000 K, so the substellar point exceeds basalt's 1300–1700 K melting range), hot rock, rock, cold rock, sub-Neptunes, Neptune-like planets and Sudarsky giant classes.
+- **Variation.** Palette, brightness, craters, frost, belt count and contrast, eddies and storms vary with a seed from the planet's name. The same planet looks the same everywhere.
+- **Thermal glow.** Computed rather than painted: Planck emission at the local temperature, T⁴ = T_ss⁴ [(1 − ε) μ + ε/4]. ε is 0 for airless rock. For giants it falls from 0.8 to 0.2 as they get hotter (after Komacek & Showman 2016). The glow is in the same units as reflected light, using (R★/a)² = 4 (T_eq/T★)⁴. Three Planck samples (627, 532 and 424 nm) reproduce the CIE blackbody colour within 3% (red), 14% (green) and 9% (blue, above 2300 K). Kepler-21 b's dayside now outshines its reflected light, its night side is dark, and a 1000 K hot Jupiter glows at under 1% of its reflected light. Unit tests cover these.
+- **Surfaces.** Craters with relief, polar frost below about 280 K, and lava seas with drifting crust plates. Gas giants have irregular belts, eddies and ovals.
+- **Haze.** Hazy planets get a limb halo. Its scale height is 1% of the radius: about right for warm sub-Neptunes, far thicker than real for giants.
+
+Solar System planets in the star map keep their measured colours; only Mercury shows craters.
+
+**Shader compile time.** The first version was one program with uniform branches. ANGLE/D3D11 took 28.7 s to link it, and the first flight to a planet froze for 18 s. It is now three programs (rock, lava, cloud deck), selected by a define. Noise comes from a 64³ lattice texture, one fetch per octave, and crater relief uses an analytic slope instead of a screen-space derivative of a loop's result. In a fresh browser profile, the variants link in 287–598 ms and the halo in 56–106 ms; the previous planet shader (121684b) took 1,027 ms. All four programs are now pre-compiled at startup; the old one compiled during the first planet view.
+
+**Performance.** Production builds against 121684b, headless Chrome, high-performance GPU forced:
+
+- Flying to Kepler-21 b immediately after opening the star map: the longest task was 167–303 ms against 254–496 ms (3 interleaved runs each). Total blocking time varied too widely to compare.
+- Flying after the star map had settled: no long tasks.
+- With TRAPPIST-1 e or eps Eri b filling a 1600 × 900 view: 2.1–5.1 ms of GPU time per frame against 2.7–3.6 ms (2 runs each, noisy).
+
+**Visual check.** Screenshots of Kepler-21 b, 55 Cnc e, TRAPPIST-1 e, K2-18 b, GJ 436 b, GJ 1132 b, GJ 1214 b, LHS 3844 b, Proxima Cen b, TOI-700 d, HD 209458 b, 51 Peg b, KELT-9 b, 47 UMa c, eps Eri b, Jupiter, Earth and Mars, with no page errors. Fixed along the way:
+
+- Blocky relief at crater edges: each crater now adds its own continuous profile.
+- Beads along hazy limbs: the halo fades in over two pixels from the exact limb, and the globe's view direction now interpolates exactly.
+
+**Limits.** Surfaces under red dwarfs look orange because they are lit by an orange star. The descent globe and ground come from the shared exploration renderer: on a lava world they are dark basalt without the glow. Rings are not drawn; none has been observed around these planets.
+
+`npm run typecheck`, `npm run lint` and `npm run build` passed. `npm test` passed 593/593 in 104 files with four workers. With the default worker count, the CPU-heavy GranulationTexture and PlanetTerrainRenderer tests hit their 5-second timeouts; both pass alone, and no timeout was changed. The main chunk is 820 kB.
+
 ## Dependency review
 
 The locked runtime dependencies have no reported audit findings. Twelve moderate development-tool entries stem from the same minimatch glob-pattern advisory; they are not browser-runtime code. The current ESLint toolchain requires an older major than the patched minimatch major. This is documented in README; no force downgrade or unverified transitive override was applied.

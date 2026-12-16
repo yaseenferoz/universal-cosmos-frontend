@@ -1,11 +1,12 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, LineBasicMaterial, LineLoop, Mesh, PerspectiveCamera, Points,
-  Quaternion, ShaderMaterial, SphereGeometry, Vector3,
+  Quaternion, ShaderMaterial, SphereGeometry, Vector3, type Data3DTexture, type Matrix4,
 } from "three";
 import type { Exoplanet, PlanetarySystem } from "../../data/stars/exoplanets";
 import { J2000_JD, orbitFrame, PC_PER_AU, PC_PER_EARTH_RADIUS, resolveOrbit, type OrbitElements, type OrbitFrame } from "./keplerOrbit";
 import { keplerTrack, solarPlanetTrack, type OrbitTrack } from "./orbitTrack";
-import { describePlanet, type PlanetLook, type PlanetSize } from "./planetAppearance";
+import { describePlanet, thermalModel, type PlanetLook, type PlanetSize } from "./planetAppearance";
+import { ATMOSPHERE_SHELL, atmosphereMaterial, planetMaterial } from "./planetMaterial";
 
 export interface SystemPlanet {
   planet: Exoplanet;
@@ -18,62 +19,16 @@ export interface SystemPlanet {
   equilibriumK: number | undefined;
   radiusPc: number;
   mesh: Mesh<SphereGeometry, ShaderMaterial>;
+  /** Haze beyond the limb (a child of mesh), for planets with an atmosphere; drawn just after mesh. */
+  atmosphere: Mesh<SphereGeometry, ShaderMaterial> | null;
+  /** System axes → the globe's object axes (its lighting is computed there). */
+  readonly toObject: Quaternion;
   line: LineLoop<BufferGeometry, LineBasicMaterial> | null;
   /** Position relative to the floating origin (parsecs), updated every frame. */
   readonly local: Vector3;
 }
 
 const UP = new Vector3(0, 1, 0);
-
-/** Procedural, illustrative planet surface lit by its star (see planetAppearance.ts). */
-function planetMaterial(look: PlanetLook, seed: number, starColor: Color): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: {
-      baseColor: { value: new Color(...look.base) },
-      bandColor: { value: new Color(...look.band) },
-      emission: { value: new Color(...look.emission) },
-      lightColor: { value: starColor.clone() },
-      lightDirView: { value: new Vector3(0, 0, 1) },
-      banded: { value: look.banded },
-      haze: { value: look.haze },
-      seed: { value: seed },
-    },
-    vertexShader: `varying vec3 vNormalView; varying vec3 vViewPosition; varying vec3 vObject;
-      void main() {
-        vec4 view = modelViewMatrix * vec4(position, 1.0);
-        vViewPosition = view.xyz; vNormalView = normalize(normalMatrix * normal); vObject = position;
-        gl_Position = projectionMatrix * view;
-      }`,
-    fragmentShader: `uniform vec3 baseColor, bandColor, emission, lightColor, lightDirView;
-      uniform float banded, haze, seed;
-      varying vec3 vNormalView; varying vec3 vViewPosition; varying vec3 vObject;
-      float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-      float noise(vec3 x) {
-        vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-                   mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-      }
-      float fbm(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
-      void main() {
-        vec3 n = normalize(vNormalView), v = normalize(-vViewPosition), o = normalize(vObject);
-        float turbulence = fbm(o * 4.0 + seed);
-        float bands = 0.5 + 0.5 * sin(o.y * 22.0 + turbulence * 3.2 + seed);
-        float mottle = fbm(o * 6.0 + seed * 1.7);
-        vec3 albedo = mix(mix(baseColor, bandColor, smoothstep(0.35, 0.7, mottle)), mix(baseColor, bandColor, bands), banded);
-        float ndl = dot(n, normalize(lightDirView));
-        // Hazy worlds scatter light past the terminator; bare rock has a sharp one.
-        float lit = mix(max(ndl, 0.0), smoothstep(-0.18, 0.65, ndl), haze * 0.6);
-        float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * haze * smoothstep(-0.3, 0.4, ndl);
-        vec3 night = emission * mix(0.55, 1.45, mottle) * (1.0 - 0.6 * smoothstep(-0.2, 0.4, ndl));
-        vec3 color = albedo * lightColor * lit * 1.6 + rim * lightColor * vec3(0.55, 0.7, 1.0) * 0.5 + night;
-        gl_FragColor = vec4(color, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    // Drawn painter-style (renderOrder by distance): depth precision cannot span planets and kiloparsecs.
-    transparent: true, depthTest: false, depthWrite: false,
-  });
-}
 
 /**
  * One planetary system around its host, drawn relative to the host's floating-origin position.
@@ -90,18 +45,31 @@ export class PlanetarySystemView {
   private readonly markerFade: Float32Array;
   private readonly temp = new Vector3();
 
-  constructor(readonly system: PlanetarySystem, hostHeliocentricPc: Vector3, starColor: Color, sphere: SphereGeometry) {
+  /**
+   * `starColor`: the host's light (largest channel 1). `starTemperatureK`: its temperature where
+   * the archive lists none, for the planets' thermal glow. `noise`: the surfaces' noise volume.
+   */
+  constructor(readonly system: PlanetarySystem, hostHeliocentricPc: Vector3, starColor: Color, sphere: SphereGeometry, starTemperatureK: number,
+    noise: Data3DTexture) {
     this.frame = orbitFrame(hostHeliocentricPc);
-    this.planets = system.planets.map((planet, index) => {
+    this.planets = system.planets.map((planet) => {
       const orbit = system.solarSystem ? null : resolveOrbit(planet, system.massSolar);
       const track = system.solarSystem && planet.objectId ? solarPlanetTrack(planet.objectId, planet.periodDays ?? 0, J2000_JD)
         : orbit ? keplerTrack(orbit, this.frame) : null;
       const { size, equilibriumK, look } = describePlanet(planet, system, track?.semiMajorAxisAu);
-      const mesh = new Mesh(sphere, planetMaterial(look, 3.1 + index * 7.7, starColor));
+      const thermal = thermalModel(equilibriumK, system.temperatureK ?? starTemperatureK);
+      const mesh = new Mesh(sphere, planetMaterial(look, thermal, starColor, noise));
       const radiusPc = size.radiusEarth * PC_PER_EARTH_RADIUS;
       mesh.scale.setScalar(radiusPc);
       mesh.visible = false;
       mesh.frustumCulled = false;
+      let atmosphere: SystemPlanet["atmosphere"] = null;
+      if (look.haze > 0) {
+        atmosphere = new Mesh(sphere, atmosphereMaterial(look, starColor));
+        atmosphere.scale.setScalar(1 + ATMOSPHERE_SHELL);
+        atmosphere.frustumCulled = false;
+        mesh.add(atmosphere);
+      }
       let line: SystemPlanet["line"] = null;
       if (track) {
         mesh.quaternion.copy(new Quaternion().setFromUnitVectors(UP, track.normal(new Vector3())));
@@ -116,7 +84,8 @@ export class PlanetarySystemView {
         this.group.add(line);
       }
       this.group.add(mesh);
-      return { planet, orbit, track, size, look, equilibriumK, radiusPc, mesh, line, local: new Vector3() };
+      const toObject = mesh.quaternion.clone().invert();
+      return { planet, orbit, track, size, look, equilibriumK, radiusPc, mesh, atmosphere, toObject, line, local: new Vector3() };
     });
     this.extentPc = Math.max(1e-12, ...this.planets.map((p) => (p.track ? p.track.semiMajorAxisAu * (1 + p.track.eccentricity) * PC_PER_AU : 0)));
     this.markerPositions = new Float32Array(this.planets.length * 3);
@@ -205,11 +174,7 @@ export class PlanetarySystemView {
       entry.mesh.visible = this.group.visible && diskPx > 0.6;
       // Markers stand in for unresolved planets: they fade as the disk grows, and while the system is tiny.
       this.markerFade[index] = hidden[index] ? 0 : (1 - smoothStep(2, 6, diskPx)) * smoothStep(8, 30, extentPx) * (highlight === index ? 1 : 0.75);
-      if (entry.mesh.visible) {
-        // Light travels from the host (group origin) to the planet; the shader wants the view-space direction to the star.
-        const toStar = this.temp.copy(entry.mesh.position).negate().normalize().transformDirection(viewMatrix);
-        entry.mesh.material.uniforms.lightDirView.value.copy(toStar);
-      }
+      if (entry.mesh.visible) this.light(entry, viewMatrix, diskPx);
       if (entry.line) {
         const orbitPx = ((entry.track.semiMajorAxisAu * PC_PER_AU) / hostDistance) * focalPx;
         entry.line.material.opacity = (highlight === index ? 0.85 : 0.38) * smoothStep(4, 18, orbitPx);
@@ -245,10 +210,7 @@ export class PlanetarySystemView {
       const distance = Math.max(eye.distanceTo(entry.local), 1e-18);
       const diskPx = (entry.radiusPc / distance) * focalPx;
       entry.mesh.visible = diskPx > 0.6;
-      if (entry.mesh.visible) {
-        const toStar = this.temp.copy(entry.mesh.position).negate().normalize().transformDirection(viewMatrix);
-        entry.mesh.material.uniforms.lightDirView.value.copy(toStar);
-      }
+      if (entry.mesh.visible) this.light(entry, viewMatrix, diskPx);
       if (index === observer) {
         this.markerFade[index] = 0;
         return;
@@ -268,6 +230,16 @@ export class PlanetarySystemView {
     this.markers.geometry.getAttribute("fade").needsUpdate = true;
   }
 
+  /** Direction to the star for the globe (object axes) and its haze (view axes); haze only once it spans pixels. */
+  private light(entry: SystemPlanet, viewMatrix: Matrix4, diskPx: number): void {
+    // Light travels from the host (group origin) to the planet.
+    const toStar = this.temp.copy(entry.mesh.position).negate().normalize();
+    entry.mesh.material.uniforms.lightDirObject.value.copy(toStar).applyQuaternion(entry.toObject);
+    if (!entry.atmosphere) return;
+    entry.atmosphere.visible = diskPx > 2;
+    entry.atmosphere.material.uniforms.lightDirView.value.copy(toStar).transformDirection(viewMatrix);
+  }
+
   /** Planets on screen at least `minPx` from the star (labels would pile up on it otherwise). */
   isSpread(index: number, camera: PerspectiveCamera, focalPx: number, minPx: number): boolean {
     const entry = this.planets[index];
@@ -285,6 +257,7 @@ export class PlanetarySystemView {
   dispose(): void {
     for (const entry of this.planets) {
       entry.mesh.material.dispose();
+      entry.atmosphere?.material.dispose();
       entry.line?.geometry.dispose();
       entry.line?.material.dispose();
     }

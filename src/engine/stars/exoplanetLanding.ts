@@ -5,7 +5,7 @@ import { hexToLinear, surfaceClassProfile } from "../../data/surfaceProfiles";
 import type { GiantAtmosphereProfile } from "../effects/GiantPlanetAtmosphere";
 import type { CelestialObject } from "../../types/celestial";
 import { resolveOrbit } from "./keplerOrbit";
-import { describePlanet, type PlanetLook } from "./planetAppearance";
+import { describePlanet, hasSurface, type PlanetLook } from "./planetAppearance";
 import { blackbodyLinearRgb, SOLAR_TEMPERATURE_K } from "./stellarPhysics";
 
 /**
@@ -141,7 +141,7 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   const gravityMs2 = (EARTH_GRAVITY * massEarth) / size.radiusEarth ** 2;
   const tint = starlightTint(system.temperatureK);
   const tidallyLocked = orbit ? expectedTidallyLocked(orbit.semiMajorAxisAu, system.massSolar) : false;
-  const solid = look.kind === "rocky" || look.kind === "hot-rocky" || look.kind === "cold-rocky";
+  const solid = hasSurface(look.kind);
   const rotationHours = tidallyLocked && orbit ? orbit.periodDays * 24 : solid ? 24 : 10;
   const id = landingId(planet.name);
   const assumptions: string[] = [];
@@ -157,12 +157,14 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   let scale: number | undefined;
   if (solid) {
     const { reliefM, featureScaleM } = reliefScaleFor(radiusKm);
-    const surface = look.kind === "hot-rocky"
+    const surface = look.kind === "lava"
       ? surfaceClassProfile("volcanic", "#4d4540", 0, {
         ground: { slopeColor: "+20%", patchColor: "-35%", patchAmount: 0.55, patchCoverage: 0.35, accentColor: "#120f0e", gloss: 0.1 },
         summary: "Dark basalt plains and lava channels; at this temperature the dayside may be partly molten.",
       })
-      : look.kind === "cold-rocky"
+      : look.kind === "hot-rocky"
+        ? surfaceClassProfile("regolith", "#5e5650", 0.5, { summary: "Scorched dark rock and dust with craters." })
+        : look.kind === "cold-rocky"
         ? surfaceClassProfile("ice-cratered", "#aeb3ba", 0.7, { summary: "Cold, frost-covered rocky plains with craters." })
         : surfaceClassProfile("regolith", "#6c6259", 0.6, { summary: "Bare rocky plains with craters and scattered blocks." });
     const environment: PlanetaryEnvironment = {

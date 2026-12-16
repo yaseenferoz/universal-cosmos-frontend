@@ -141,7 +141,8 @@
 .planet-list strong { display: block; font-size: 12px; font-weight: 500; }
 .planet-list small { display: block; font-size: 10px; color: #8392a6; }
 .planet-swatch { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #8a7a6a; }
-.planet-swatch.kind-hot-rocky { background: radial-gradient(circle at 35% 35%, #ff7a2a, #2a1a14 70%); }
+.planet-swatch.kind-lava { background: radial-gradient(circle at 35% 35%, #ff7a2a, #2a1a14 70%); }
+.planet-swatch.kind-hot-rocky { background: #5e5148; }
 .planet-swatch.kind-cold-rocky { background: #b9bcc4; }
 .planet-swatch.kind-rocky { background: #8b7461; }
 .planet-swatch.kind-sub-neptune { background: #9fb2c2; }
