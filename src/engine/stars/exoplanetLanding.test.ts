@@ -7,7 +7,7 @@ import { environmentFor } from "../../data/planetaryEnvironments";
 import { localAtmosphereModel } from "../../data/localAtmosphereModels";
 import { surfaceProfileFor } from "../../data/surfaceProfiles";
 import { giantAtmosphereFor } from "../effects/GiantPlanetAtmosphere";
-import { expectedTidallyLocked, exoplanetLanding, ironMassLimit, scaleHeightKm, starlightTint } from "./exoplanetLanding";
+import { descentStarRadiance, expectedTidallyLocked, exoplanetLanding, ironMassLimit, scaleHeightKm, starlightTint } from "./exoplanetLanding";
 import { planetBodyFrame } from "./planetRotation";
 import { J2000_JD } from "./keplerOrbit";
 
@@ -136,5 +136,21 @@ describe("exoplanet spin frame", () => {
     const x = new Vector3(1, 0, 0);
     expect(x.clone().applyQuaternion(a).dot(x.clone().applyQuaternion(b))).toBeCloseTo(1, 6);
     expect(x.clone().applyQuaternion(a).dot(x.clone().applyQuaternion(half))).toBeCloseTo(-1, 6);
+  });
+});
+
+describe("the host's disk seen during a descent", () => {
+  it("delivers the ground's direct light and outshines a hazy sky", () => {
+    const white = [1, 1, 1];
+    // A disk 1 degree in radius: radiance × solid angle × mean limb = 3.1.
+    const sin = Math.sin(Math.PI / 180);
+    const solidAngle = 2 * Math.PI * (1 - Math.cos(Math.asin(sin)));
+    expect(descentStarRadiance(sin, white) * solidAngle * 0.8).toBeCloseTo(3.1, 3);
+    // A close-in host 8 degrees across, behind 5% transmittance, still far exceeds a sky of ~2.
+    expect(descentStarRadiance(Math.sin((4 * Math.PI) / 180), white) * 0.05).toBeGreaterThan(5);
+    // A redder star needs more radiance in its brightest channel for the same light.
+    expect(descentStarRadiance(sin, [1, 0.55, 0.25])).toBeGreaterThan(descentStarRadiance(sin, white));
+    // Small disks (the Sun from 1 AU would need ~57,000) are capped below the half-float limit.
+    expect(descentStarRadiance(Math.sin((0.267 * Math.PI) / 180), white)).toBe(30_000);
   });
 });

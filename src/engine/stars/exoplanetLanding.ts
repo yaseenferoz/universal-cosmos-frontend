@@ -66,6 +66,25 @@ export function starlightTint(temperatureK: number | undefined): [number, number
   return ratio.map((c) => Math.min(4, c / Math.max(luminance, 1e-6))) as [number, number, number];
 }
 
+/** Direct starlight in the exploration renderer's units at Earth-equivalent irradiance (3.1 × irradiance). */
+const EXPLORATION_SUNLIGHT = 3.1;
+/** Brightest disk drawn: half-float render targets end at 65504, and the glare adds on top. */
+const MAX_DISK_RADIANCE = 30_000;
+
+/**
+ * Radiance of the host's disk seen during a descent, in the exploration's units: the disk
+ * (limb-darkened u = 0.6, so its mean is 0.8 of the centre) delivers the 3.1 that lights the
+ * ground. Far above any sky, so it shows through haze dimmed by the sky's transmittance, as the
+ * Sun does over Jupiter's clouds. `sinAngularRadius`: R★ / distance; `color`: largest channel 1.
+ */
+export function descentStarRadiance(sinAngularRadius: number, color: readonly number[]): number {
+  const s = Math.min(1, Math.max(0, sinAngularRadius));
+  // 2π(1 − cos θ), written to keep its precision for small disks.
+  const solidAngle = (2 * Math.PI * s * s) / (1 + Math.sqrt(1 - s * s));
+  const luminance = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2];
+  return Math.min(MAX_DISK_RADIANCE, EXPLORATION_SUNLIGHT / (Math.max(solidAngle, 1e-12) * 0.8 * Math.max(luminance, 1e-3)));
+}
+
 /** Tidally locked after a few Gyr inside ≈ 0.4 AU (M★/M☉)^⅓ (Kasting et al. 1993). */
 export function expectedTidallyLocked(semiMajorAxisAu: number, starMassSolar = 1): boolean {
   return semiMajorAxisAu < 0.4 * Math.cbrt(Math.max(0.05, starMassSolar));

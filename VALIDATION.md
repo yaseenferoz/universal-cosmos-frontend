@@ -329,6 +329,21 @@ Solar System planets in the star map keep their measured colours; only Mercury s
 
 `npm run typecheck`, `npm run lint` and `npm run build` passed. `npm test` passed 593/593 in 104 files with four workers. With the default worker count, the CPU-heavy GranulationTexture and PlanetTerrainRenderer tests hit their 5-second timeouts; both pass alone, and no timeout was changed. The main chunk is 820 kB.
 
+## 16 December 2026 (night): the host star seen through a thick atmosphere
+
+During a descent into a sub-Neptune or giant, the host star disappeared behind the haze, even at sunrise with the camera facing it. The sky dome dims what lies behind it by its transmittance, about 0.05 at 10° altitude for a zenith optical depth of 0.55. The star's disk, though, was drawn at display radiance 1.7, the level used in the star map so that star colours stay visible. The Solar System Sun, by comparison, is drawn at 16,384.
+
+Now, while the exploration scene is active, the host's disk radiance is set so that the disk delivers the same irradiance, 3.1 display units, that lights the ground: radiance × solid angle × 0.8 (limb darkening) × luminance = 3.1. It is capped at 30,000 to stay inside half-float range; disks the size of the Sun's or smaller reach the cap. In the star map the disk keeps 1.7. Unit tests cover the 3.1 balance, visibility through a transmittance of 0.05, a red star needing more radiance than a white one, and the cap.
+
+**Visual check** (dev server, headless Chrome with D3D11):
+
+- **Kepler-1093 c (cloud deck).** Landed with the star at 25.0°; "Twilight band" took it through 15.8° to 10.0°, and "Star overhead" to 89.2°. The disk is visible through the haze in every sunrise frame. Before the change it was hidden.
+- **Kepler-62 f (airless rock).** The star appears as a saturated disk, like the Sun from the Moon. The bright orange point 4° above it is Kepler-62 b, a sibling drawn by the existing sky renderer (about magnitude −8 from f). No page errors on either planet.
+
+**Limits.** The disk is not reddened along long slant paths; only the sky dome in front of it dims it. The radiance switches when the exploration scene takes over, the same moment its sky and ground appear.
+
+`npm run typecheck`, `npm run lint` and `npm run build` passed. `npm test` with four workers: one test failed in the first of four runs (its name was not captured); the next three full runs passed 594/594.
+
 ## Dependency review
 
 The locked runtime dependencies have no reported audit findings. Twelve moderate development-tool entries stem from the same minimatch glob-pattern advisory; they are not browser-runtime code. The current ESLint toolchain requires an older major than the patched minimatch major. This is documented in README; no force downgrade or unverified transitive override was applied.

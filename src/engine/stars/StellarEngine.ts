@@ -12,6 +12,7 @@ import { DeepSkyLayer, photographicSkyWeight } from "../deep/DeepSkyLayer";
 import { DeepSky } from "../effects/DeepSky";
 import { StripUploader } from "../loaders/StripUploader";
 import { ExoplanetDescent } from "./ExoplanetDescent";
+import { descentStarRadiance } from "./exoplanetLanding";
 import { HostMarkers } from "./HostMarkers";
 import { julianDate } from "./keplerOrbit";
 import { LabelPool, type LabelItem } from "./LabelPool";
@@ -83,6 +84,8 @@ const INWARD_INTENT_MS = 500;
 const DEPARTURE_GLIDE = 4;
 /** Longest the first frame waits for its shaders to compile in parallel. */
 const SHADER_WARMUP_LIMIT_MS = 10_000;
+/** The star's disk in space: bright, but below full saturation so colour and limb darkening stay visible. */
+const SPACE_STAR_RADIANCE = 1.7;
 /** Interval (ms) between upload strips while hidden; each strip takes about 6 ms. */
 const BACKGROUND_UPLOAD_MS = 50;
 
@@ -218,20 +221,19 @@ export class StellarEngine {
     };
     this.deepSky.setQuality(options.quality, this.renderManager.mobile);
     this.body = new Mesh(new SphereGeometry(1, 64, 32), new ShaderMaterial({
-      uniforms: { starColor: { value: new Color(1, 1, 1) } },
+      uniforms: { starColor: { value: new Color(1, 1, 1) }, radiance: { value: SPACE_STAR_RADIANCE } },
       vertexShader: `varying vec3 vNormalView; varying vec3 vViewPosition;
         void main() {
           vec4 view = modelViewMatrix * vec4(position, 1.0);
           vViewPosition = view.xyz; vNormalView = normalize(normalMatrix * normal);
           gl_Position = projectionMatrix * view;
         }`,
-      fragmentShader: `uniform vec3 starColor; varying vec3 vNormalView; varying vec3 vViewPosition;
+      fragmentShader: `uniform vec3 starColor; uniform float radiance; varying vec3 vNormalView; varying vec3 vViewPosition;
         void main() {
           float mu = max(dot(normalize(vNormalView), normalize(-vViewPosition)), 0.0);
           // Linear limb darkening (u = 0.6, solar-like); photosphere far above display white.
           float limb = 1.0 - 0.6 * (1.0 - mu);
-          // Bright, but below full saturation so colour and limb darkening stay visible.
-          gl_FragColor = vec4(starColor * 1.7 * limb, 1.0);
+          gl_FragColor = vec4(starColor * radiance * limb, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -953,6 +955,9 @@ export class StellarEngine {
     this.body.position.copy(center);
     this.body.scale.setScalar(radius);
     this.body.material.uniforms.starColor.value.setRGB(...color);
+    // From a planet's surface or cloud tops the disk must outshine the sky it is seen through.
+    this.body.material.uniforms.radiance.value = this.descent?.exploration.ready && this.descent.star === index
+      ? descentStarRadiance(radius / Math.max(distance, 1e-30), color) : SPACE_STAR_RADIANCE;
     this.glare.position.copy(center);
     this.glare.quaternion.copy(this.camera.quaternion);
     this.glare.scale.setScalar(radius * 5);
