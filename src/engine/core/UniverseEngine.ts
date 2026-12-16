@@ -18,6 +18,7 @@ import {
   modeledRelativePositionKm,
   overviewPositions,
   renderRadiusFor,
+  trajectoryOverviewOffset,
   type ViewMode,
   type Cartesian,
 } from "../coordinates/CoordinateSystem";
@@ -42,11 +43,16 @@ import { qualityConfig } from "./quality";
 import { StripUploader } from "../loaders/StripUploader";
 import { scientificTextures, type TextureUploader } from "../loaders/ScientificTextureLoader";
 import { SolarScene } from "../solar/SolarScene";
-import { advanceSimulationDays } from "../../utils/simulationTime";
+import { advanceSimulationDays, simulationUtcMs } from "../../utils/simulationTime";
 import type { SolarTelemetry } from "../../types/solar";
 import { LunarExploration } from "./LunarExploration";
 import { explorationProfile } from "../../data/explorationProfiles";
 import { loadBodySamples } from "../ephemeris/generatedEphemeris";
+import { hasTrajectory, loadSpacecraftTrajectories, trajectoriesLoaded, trajectoryCovers } from "../ephemeris/spacecraftTrajectories";
+import { eclipticRelativeKm } from "../ephemeris/analyticEphemeris";
+import { eclipticToEngine } from "../ephemeris/kepler";
+import { utcToTdbMs } from "../ephemeris/time";
+import { SpacecraftTrail, type TrailFrame } from "../objects/SpacecraftTrail";
 import { environmentFor } from "../../data/planetaryEnvironments";
 import { CLOSE_RANGE_TEXTURE_SIZE, closeRangeWanted, hasCloseRangeSurface, neededTextureHeight } from "../../data/closeRangeImagery";
 import { initialLunarTelemetry, type LunarTelemetry } from "../../types/lunar";
@@ -126,6 +132,8 @@ export class UniverseEngine {
   private readonly brightStars = new BrightStarField();
   private readonly asteroidBelt = new AsteroidBelt();
   private readonly bodies = new Map<ObjectId, CelestialBody>();
+  /** Paths of spacecraft on JPL trajectories, with how to place their vertices. */
+  private readonly trails = new Map<ObjectId, { trail: SpacecraftTrail; frame: TrailFrame }>();
   private readonly labels = new Map<ObjectId, HTMLButtonElement>();
   private readonly labelScratch = new Vector3();
   /** Hand-curated bodies: positions, spin and labels every frame. */
@@ -215,6 +223,25 @@ export class UniverseEngine {
       this.bodies.set(object.id, new CelestialBody(object));
     // ~1 MB of sampled Horizons positions for irregular moons; elements until it arrives.
     void loadBodySamples();
+    // Deep-space craft trajectories (JPL Horizons); the craft are hidden until they arrive.
+    void loadSpacecraftTrajectories();
+    for (const object of options.objects) {
+      const parentId = object.parentId;
+      if (!parentId || !hasTrajectory(object.id)) continue;
+      const trail = new SpacecraftTrail(object.id);
+      this.trails.set(object.id, {
+        trail,
+        frame: {
+          // Clamped to the coverage inside; trajectoryPathTimes never asks outside it.
+          positionAt: (tdbMs) => {
+            const position = eclipticRelativeKm(object.id, tdbMs);
+            return position ? eclipticToEngine(position) : null;
+          },
+          overviewOffset: (km) => trajectoryOverviewOffset(parentId, km),
+        },
+      });
+      this.solarRoot.add(trail.line);
+    }
     this.partitionBodies(options.objects);
     for (const body of this.bodies.values()) {
       // Spacecraft models compile their shaders off the main thread before they appear.
@@ -339,7 +366,42 @@ export class UniverseEngine {
           : undefined);
     }
     this.updateMinorPositions(modeledKm, overview);
+    this.updateSpacecraftAvailability();
     this.applyRelativePositions();
+  }
+
+  /** Craft on JPL trajectories are hidden (and unpickable) outside their coverage or until it loads. */
+  private updateSpacecraftAvailability(): void {
+    if (!this.trails.size) return;
+    const tdbMs = utcToTdbMs(simulationUtcMs(this.days, this.options.simulationEpoch));
+    const loaded = trajectoriesLoaded();
+    for (const id of this.trails.keys()) {
+      const body = this.bodies.get(id);
+      if (body) body.culled = !(loaded && trajectoryCovers(id, tdbMs));
+    }
+  }
+
+  /** Draw the path of the focused craft (Exploration) or of every craft (Overview), if orbits are shown. */
+  private updateTrails(): void {
+    if (!this.trails.size) return;
+    const tdbMs = utcToTdbMs(simulationUtcMs(this.days, this.options.simulationEpoch));
+    for (const [id, { trail, frame }] of this.trails) {
+      const body = this.bodies.get(id);
+      const parentId = body?.data.parentId;
+      const focused = id === this.selected || id === this.followed;
+      const shown = !!body && !!parentId && !body.culled && this.orbitsVisible && !this.lunar
+        && (this.viewMode === "overview" || focused);
+      trail.line.visible = shown;
+      if (!shown || !body || !parentId) continue;
+      const craft = this.modeledKm.get(id);
+      const parent = this.modeledKm.get(parentId);
+      if (!craft || !parent) continue;
+      const relative = { x: craft.x - parent.x, y: craft.y - parent.y, z: craft.z - parent.z };
+      // Overview vertices are offsets from the parent; Exploration vertices are relative to the craft.
+      const anchor = this.viewMode === "overview" ? parentId : id;
+      this.origin.toLocal(this.globalPositions.get(anchor) ?? this.labelScratch.set(0, 0, 0), trail.line.position);
+      trail.update(tdbMs, this.viewMode, relative, focused, frame);
+    }
   }
 
   private globalVector(id: ObjectId): Vector3 {
@@ -559,6 +621,7 @@ export class UniverseEngine {
     }
     this.boundAndRebase();
     this.applyRelativePositions();
+    this.updateTrails();
     this.updateSunlight();
     this.solar.update({
       positionsKm: this.modeledKm,
@@ -599,7 +662,7 @@ export class UniverseEngine {
       this.stars.points.material.uniforms.exposureVisibility.value *= this.lunar.backgroundVisibility * skyAdaptation;
     for (const body of this.curatedBodies) {
       const local = !!this.lunar?.ready && body.data.id === this.lunar.bodyId;
-      body.anchor.visible = !(local && !this.lunar?.atmospheric);
+      body.anchor.visible = !body.culled && !(local && !this.lunar?.atmospheric);
       body.setAtmosphericInterior(local && !!this.lunar?.atmospheric);
     }
     this.stripUploader.step();
@@ -809,8 +872,15 @@ export class UniverseEngine {
     this.camera.updateMatrixWorld();
     const cameraDirection = this.camera.getWorldDirection(this.labelDirection);
     const pixelScale = this.height / (2 * Math.tan(MathUtils.degToRad(this.camera.fov) / 2));
-    for (const body of this.curatedBodies)
-      this.updateLabel(body, this.labels.get(body.data.id), cameraDirection, pixelScale);
+    for (const body of this.curatedBodies) {
+      const label = this.labels.get(body.data.id);
+      // Curated bodies are culled only when unavailable (a spacecraft outside its trajectory).
+      if (body.culled) {
+        if (label && !label.hidden) label.hidden = true;
+        continue;
+      }
+      this.updateLabel(body, label, cameraDirection, pixelScale);
+    }
     // Culled minor bodies were hidden when they were culled; skip them entirely.
     for (const record of this.minor)
       if (!record.body.culled) this.updateLabel(record.body, record.label, cameraDirection, pixelScale);
@@ -1227,6 +1297,8 @@ export class UniverseEngine {
     this.controller.dispose();
     this.look.cancel();
     this.bodies.forEach((body) => body.dispose());
+    this.trails.forEach(({ trail }) => trail.dispose());
+    this.trails.clear();
     if (scientificTextures.uploader === this.uploadTexture) scientificTextures.setUploader(null);
     this.stripUploader.dispose();
     this.stars.dispose();

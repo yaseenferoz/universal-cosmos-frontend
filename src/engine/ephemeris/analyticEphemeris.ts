@@ -12,11 +12,12 @@ import { smallBodyHeliocentricKm, SMALL_BODY_ELEMENTS, type SmallBodyId } from "
 import { utcToTdbMs } from "./time";
 import { generatedOrbits, GENERATED_EPOCH_TDB_MS } from "../../data/generatedBodies";
 import { generatedEclipticKm, isSampled, SAMPLES_START_TDB_MS, SAMPLES_STOP_TDB_MS } from "./generatedEphemeris";
+import { trajectoryEclipticKm, trajectoryRecord, TRAJECTORIES_RETRIEVED } from "./spacecraftTrajectories";
 
 /** IAU 2009 / DE405 Earth-to-Moon mass ratio, used to split the barycenter. */
 const EARTH_MOON_MASS_RATIO = 81.30056;
 
-export type EphemerisModel = "jpl-keplerian-approx" | "meeus-elp" | "sbdb-two-body" | "jpl-fitted-elements";
+export type EphemerisModel = "jpl-keplerian-approx" | "meeus-elp" | "sbdb-two-body" | "jpl-fitted-elements" | "jpl-spacecraft-trajectory";
 
 export interface EphemerisCoverage {
   model: EphemerisModel;
@@ -72,6 +73,16 @@ export function ephemerisCoverage(id: ObjectId): EphemerisCoverage | null {
       validUntilMs: epochMs + 5 * YEAR_MS,
     };
   }
+  const trajectory = trajectoryRecord(id);
+  if (trajectory)
+    return {
+      model: "jpl-spacecraft-trajectory",
+      label: `JPL Horizons spacecraft trajectory (retrieved ${TRAJECTORIES_RETRIEVED})`,
+      source: { label: "JPL Horizons", url: "https://ssd.jpl.nasa.gov/horizons/" },
+      // Coverage is on the TDB scale; the 69 s offset from UTC is immaterial here.
+      validFromMs: trajectory.startTdb,
+      validUntilMs: trajectory.stopTdb,
+    };
   const generated = generatedOrbits.get(id);
   if (generated) {
     const sampled = isSampled(id);
@@ -93,7 +104,7 @@ export function analyticParentOf(id: ObjectId): ObjectId | null {
   // Called per body per frame: avoid building the descriptive coverage record.
   if (id === "moon") return "earth";
   if (PLANETS[id] || id === "earth" || SMALL_BODIES[id]) return "sun";
-  return generatedOrbits.get(id)?.parentId ?? null;
+  return generatedOrbits.get(id)?.parentId ?? trajectoryRecord(id)?.parentFrame ?? null;
 }
 
 export function isWithinCoverage(id: ObjectId, utcMs: number): boolean {
@@ -109,6 +120,7 @@ export function eclipticRelativeKm(id: ObjectId, tdbMs: number): Cartesian | nul
   if (small) return smallBodyHeliocentricKm(small, tdbMs);
   if (id === "moon") return moonGeocentricKm(tdbMs);
   if (generatedOrbits.has(id)) return generatedEclipticKm(id, tdbMs);
+  if (trajectoryRecord(id)) return trajectoryEclipticKm(id, tdbMs, heliocentricEclipticKm);
   if (id === "earth") {
     const barycenter = standishHeliocentricKm("earthMoonBarycenter", tdbMs);
     const moon = moonGeocentricKm(tdbMs);
@@ -116,6 +128,21 @@ export function eclipticRelativeKm(id: ObjectId, tdbMs: number): Cartesian | nul
     return { x: barycenter.x - moon.x * k, y: barycenter.y - moon.y * k, z: barycenter.z - moon.z * k };
   }
   return null;
+}
+
+/**
+ * Heliocentric J2000 ecliptic km of any analytically placed body (its parents' positions
+ * added), as the app displays it. Spacecraft encounters are drawn relative to these.
+ */
+export function heliocentricEclipticKm(id: ObjectId, tdbMs: number, depth = 0): Cartesian | null {
+  if (id === "sun") return { x: 0, y: 0, z: 0 };
+  if (depth > 4) return null;
+  const relative = eclipticRelativeKm(id, tdbMs);
+  const parent = analyticParentOf(id);
+  if (!relative || !parent) return null;
+  if (parent === "sun") return relative;
+  const base = heliocentricEclipticKm(parent, tdbMs, depth + 1);
+  return base ? { x: base.x + relative.x, y: base.y + relative.y, z: base.z + relative.z } : null;
 }
 
 /**

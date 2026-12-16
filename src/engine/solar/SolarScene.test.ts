@@ -19,9 +19,9 @@ import { ASTRONOMICAL_UNIT_KM, angularDiameterRad } from "./solarMath";
 const cleanups: Array<() => void> = [];
 afterEach(() => cleanups.splice(0).forEach((cleanup) => cleanup()));
 
-function setup() {
+function setup(extra: ObjectId[] = []) {
   const objects = celestialObjects.filter((object) =>
-    ["sun", "earth", "moon", "jupiter"].includes(object.id),
+    ["sun", "earth", "moon", "jupiter", ...extra].includes(object.id),
   );
   const bodies = new Map(
     objects.map((object) => [object.id, new CelestialBody(object)]),
@@ -113,6 +113,31 @@ describe("solar scene physical and local observer integration", () => {
     expect(jupiter.mock.lastCall![0].irradiance).toBe(1);
     expect(jupiter.mock.lastCall![0].occluders).toEqual([]);
     expect(solar.telemetry.physicalScale).toBe(false);
+  });
+
+  it("lets spacecraft fall into a world's shadow but never cast one, and skips unavailable craft", () => {
+    const { solar, bodies, positionsKm, renderPositions, prepare } = setup(["jwst"]);
+    const place = (id: ObjectId, xKm: number) => {
+      positionsKm.set(id, new Vector3(xKm, 0, 0));
+      renderPositions.set(id, new Vector3(xKm / KM_PER_EXPLORATION_UNIT, 0, 0));
+    };
+    // Sun, JWST, Moon and Earth in a line: both the craft and the Moon lie sunward of Earth.
+    place("earth", ASTRONOMICAL_UNIT_KM);
+    place("moon", ASTRONOMICAL_UNIT_KM - 384_400);
+    place("jwst", ASTRONOMICAL_UNIT_KM - 1_500_000);
+    const earth = vi.spyOn(bodies.get("earth")!.solarLighting, "update");
+    const craft = vi.spyOn(bodies.get("jwst")!.solarLighting, "update");
+    const observer = new Vector3(ASTRONOMICAL_UNIT_KM, 100_000, 0);
+    solar.update(prepare(observer));
+    expect(earth.mock.lastCall![0].occluders.map((occluder) => occluder.radius)).toEqual([bodies.get("moon")!.renderRadius]);
+    // Behind Earth the craft is shaded by Earth (the larger disk listed first).
+    place("jwst", ASTRONOMICAL_UNIT_KM + 1_000_000);
+    solar.update(prepare(observer));
+    expect(craft.mock.lastCall![0].occluders[0].radius).toBe(bodies.get("earth")!.renderRadius);
+    craft.mockClear();
+    bodies.get("jwst")!.culled = true; // outside its trajectory's coverage
+    solar.update(prepare(observer));
+    expect(craft).not.toHaveBeenCalled();
   });
 
   it("keeps physical angular size and eclipse visibility unchanged across an origin rebase", () => {

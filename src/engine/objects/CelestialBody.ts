@@ -11,6 +11,7 @@ import {
   Mesh,
   MeshDepthMaterial,
   MeshStandardMaterial,
+  type Object3D,
   RingGeometry,
   RGBADepthPacking,
   SphereGeometry,
@@ -49,7 +50,8 @@ import { iauPoleQuaternion, iauRotationAngles, iauSpinRadians } from "../ephemer
 import { utcToTdbMs } from "../ephemeris/time";
 import { configureSaturnClouds, configureSaturnLighting, SATURN_POLAR_RATIO } from "./SaturnAppearance";
 import { createSpacecraftMarker } from "../station/StationMarker";
-import { isSpacecraft } from "../../data/spacecraft";
+import { isAnySpacecraft } from "../../data/spacecraft";
+import { hasTrajectory } from "../ephemeris/spacecraftTrajectories";
 import { disposeSpacecraftModel, hasSpacecraftModel, loadSpacecraftModel } from "./spacecraftModels";
 import { bodyAppearance, displayAlbedo, measuredAppearance } from "../../data/bodyAppearance";
 import {
@@ -181,13 +183,17 @@ export class CelestialBody {
       this.orbitLine = null;
       return;
     }
-    if (isSpacecraft(data.id)) {
+    if (isAnySpacecraft(data.id)) {
       this.material = null;
       const marker = createSpacecraftMarker(data.id, data.display.radius);
       this.spacecraftMarker = marker;
       marker.traverse((node) => { if (node instanceof Mesh) this.pickables.push(node); });
+      // Deep-space craft are lit like planets: inverse-square sunlight (exposure adapts to it)
+      // and eclipses. Earth-orbiting craft, at 1 AU, keep the scene's plain sunlight.
+      if (hasTrajectory(data.id)) this.attachSolarLighting(marker);
       this.surface.addLevel(marker, 0);
-      this.orbitLine = this.createOrbit();
+      // Craft on JPL trajectories draw their path (SpacecraftTrail) instead of an orbit ring.
+      this.orbitLine = hasTrajectory(data.id) ? null : this.createOrbit();
       return;
     }
     // Missing measurements remain disclosed; Venus has an explicit cloud reconstruction.
@@ -399,7 +405,7 @@ export class CelestialBody {
       this.towardSun.copy(sunDirection).normalize();
   }
   get textureStatus(): BodyTextureStatus {
-    if (isSpacecraft(this.data.id)) return { state: "partial", messages: imageryFor(this.data.id).missing };
+    if (isAnySpacecraft(this.data.id)) return { state: "partial", messages: imageryFor(this.data.id).missing };
     const missing = imageryFor(this.data.id).missing;
     const messages = [...missing, ...this.failures.values()];
     if (this.loading) return { state: "loading", messages };
@@ -691,6 +697,13 @@ export class CelestialBody {
     if (this.orbitLine) this.orbitLine.material.opacity = selected ? 0.3 : 0.12;
     if (selected) this.loadSpacecraftModel();
   }
+  private attachSolarLighting(root: Object3D): void {
+    root.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      for (const material of Array.isArray(node.material) ? node.material : [node.material])
+        if (material instanceof MeshStandardMaterial) this.solarLighting.attach(material);
+    });
+  }
   /** Swap the illustrative marker for the spacecraft's NASA model the first time it is selected. */
   private loadSpacecraftModel(): void {
     const marker = this.spacecraftMarker;
@@ -698,6 +711,8 @@ export class CelestialBody {
     this.spacecraftModelRequested = true;
     loadSpacecraftModel(this.data.id).then(async (model) => {
       if (!model) return;
+      // Before the shader warm-up, so the compiled programs already include the solar lighting.
+      if (hasTrajectory(this.data.id)) this.attachSolarLighting(model);
       // A failed warm-up only means the shaders compile on first draw instead.
       if (this.prepareModel && !this.disposed) await this.prepareModel(model).catch(() => undefined);
       if (this.disposed) { disposeSpacecraftModel(model); return; }

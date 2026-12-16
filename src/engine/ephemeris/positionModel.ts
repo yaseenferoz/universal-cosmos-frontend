@@ -11,8 +11,15 @@ import { hasSampledPositions, isSampled, SAMPLES_START_TDB_MS, SAMPLES_STOP_TDB_
 import { STANDISH_VALID_FROM_MS, STANDISH_VALID_UNTIL_MS } from "./planets";
 import { liveElementsAt } from "../coordinates/liveSatellites";
 import { isSpacecraft } from "../../data/spacecraft";
+import { deepSpacecraftProfileFor } from "../../data/deepSpacecraft";
+import { utcToTdbMs } from "./time";
+import {
+  hasTrajectory, trajectoriesLoaded, trajectoryPhaseAt, trajectoryRecord, TRAJECTORIES_RETRIEVED,
+  segmentWeight,
+} from "./spacecraftTrajectories";
 
-export type PositionModelKind = "reference" | "ephemeris" | "fallback" | "extrapolated" | "modeled";
+/** "unavailable": a spacecraft outside its trajectory's dates (or before it loads); it is not drawn. */
+export type PositionModelKind = "reference" | "ephemeris" | "fallback" | "extrapolated" | "modeled" | "unavailable";
 
 export interface PositionModelStatus {
   kind: PositionModelKind;
@@ -33,6 +40,7 @@ export function withinPlanetaryEphemeris(utcMs: number): boolean {
 export function positionModelAt(object: CelestialObject, utcMs: number): PositionModelStatus {
   if (!object.parentId)
     return { kind: "reference", caption: "Solar System reference body", detail: "The Sun is the origin of the Solar System view." };
+  if (hasTrajectory(object.id)) return trajectoryStatus(object, utcMs);
   if (isSpacecraft(object.id)) {
     const live = liveElementsAt(object.id, utcMs);
     return live
@@ -79,5 +87,40 @@ export function positionModelAt(object: CelestialObject, utcMs: number): Positio
         : { kind: "extrapolated", caption: "JPL elements, extrapolated", detail: `${coverage.label}, propagated beyond ${span}: planetary perturbations are ignored and the position is approximate.` };
     default:
       return { kind: inside ? "ephemeris" : "extrapolated", caption: inside ? coverage.label : `${coverage.label}, extrapolated`, detail: coverage.label };
+  }
+}
+
+const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const BODY_NAMES: Record<string, string> = {
+  earth: "Earth", venus: "Venus", jupiter: "Jupiter", saturn: "Saturn", uranus: "Uranus",
+  neptune: "Neptune", pluto: "Pluto", arrokoth: "Arrokoth",
+};
+
+/** Deep-space craft: which part of the trajectory (mission design, reconstruction, prediction, bridged gap) applies. */
+function trajectoryStatus(object: CelestialObject, utcMs: number): PositionModelStatus {
+  const record = trajectoryRecord(object.id)!;
+  const tdbMs = utcToTdbMs(utcMs);
+  const coverage = deepSpacecraftProfileFor(object.id)?.coverageNote;
+  if (tdbMs < record.startTdb)
+    return { kind: "unavailable", caption: "Before its trajectory begins", detail: `The JPL Horizons trajectory starts on ${isoDate(record.startTdb)}; ${object.name} is not drawn before then.${coverage ? ` ${coverage}` : ""}` };
+  if (tdbMs > record.stopTdb)
+    return { kind: "unavailable", caption: "After its trajectory ends", detail: `The JPL Horizons trajectory ends on ${isoDate(record.stopTdb)}; ${object.name} is not drawn after then.` };
+  if (!trajectoriesLoaded())
+    return { kind: "unavailable", caption: "Trajectory loading", detail: "The JPL Horizons trajectory has not loaded yet (or could not load); the craft is not drawn until it does." };
+  const phase = trajectoryPhaseAt(object.id, tdbMs)!;
+  const encounter = record.segments.slice(1).find((segment) => segmentWeight(segment, tdbMs) > 0);
+  const near = encounter
+    ? ` Near ${BODY_NAMES[encounter.center] ?? encounter.center} the path is placed relative to the planet as drawn here, whose own position is approximate.`
+    : "";
+  const base = `Interpolated from JPL Horizons (retrieved ${TRAJECTORIES_RETRIEVED}): ${phase.note}.${near}`;
+  switch (phase.kind) {
+    case "reconstructed":
+      return { kind: "ephemeris", caption: "JPL Horizons trajectory (as flown)", detail: base };
+    case "predicted":
+      return { kind: "ephemeris", caption: "JPL Horizons trajectory (predicted)", detail: `${base} Later maneuvers or new tracking can change it.` };
+    case "bridged":
+      return { kind: "modeled", caption: "Approximate orbit (gap in Horizons)", detail: `${phase.note}.` };
+    default:
+      return { kind: "modeled", caption: "JPL Horizons trajectory (approximate)", detail: `${base} Positions in this part are rough.` };
   }
 }

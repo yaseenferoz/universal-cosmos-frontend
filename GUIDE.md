@@ -55,19 +55,40 @@ This guide describes each part of the explorer in detail, along with its scales,
 
 ## The Solar System
 
-The catalogue contains 509 real objects:
+The catalogue contains 515 real objects:
 - the Sun, the eight planets and Earth's Moon;
 - 458 natural satellites: every moon JPL lists for Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, except Daphnis and S/2025 U 1;
 - dwarf planets: Pluto, Eris, Haumea, Makemake, Gonggong, Quaoar, Orcus and Sedna;
 - notable asteroids: Ceres, Vesta, Pallas, Hygiea, Psyche, Eros, Itokawa, Ryugu, Bennu, Didymos, Apophis and others;
 - Arrokoth and seven periodic comets;
-- three spacecraft: the International Space Station, the Hubble Space Telescope and the Tiangong space station.
+- three spacecraft in Earth orbit: the International Space Station, the Hubble Space Telescope and the Tiangong space station;
+- six deep-space spacecraft: the James Webb Space Telescope, Voyager 1 and 2, New Horizons, Parker Solar Probe and Juno.
 
 **Spacecraft positions.** With the backend connected, each spacecraft is placed from its current public orbital elements (CelesTrak; NORAD 25544, 20580 and 48274), propagated with SGP4 for the displayed moment.
 - The position is turned with exactly the rotation used to draw Earth (sidereal spin and pole), so the craft sits over its true ground point.
 - The information panel shows the live altitude, the ground point, and the period and inclination from the elements. The position caption says "Live orbit (SGP4)", with the elements' epoch.
 - Elements are refreshed every few hours and are not used more than 14 days from their epoch, for example when you speed time far ahead. Then, and in offline mode, each craft follows an illustrative circular orbit at its nominal altitude and inclination, labelled "Modeled circular orbit".
 - Hubble uses NASA's simplified 3D model, loaded when you select it; its pointing is illustrative. Tiangong is a simple illustrative marker. Only the ISS has an interior (Visit ISS).
+
+**Deep-space spacecraft.** JWST, the Voyagers, New Horizons, Parker Solar Probe and Juno follow trajectories from NASA JPL's Horizons system, bundled with the app (no network request to JPL). Details are in [EPHEMERIS.md](EPHEMERIS.md#deep-space-spacecraft).
+- **Panel.** The information panel shows:
+  - the distance from the Sun and from Earth (for Juno, from Jupiter in Jupiter radii);
+  - the speed relative to the Sun, Earth or Jupiter;
+  - the one-way light time from Earth, which is how old the craft's latest signal is when it arrives.
+- **Position caption.** It says which kind of trajectory applies at the displayed date:
+  - "as flown": reconstructed from tracking;
+  - "predicted": beyond the last tracking data;
+  - "approximate": the Voyagers' early mission-design trajectory;
+  - "Approximate orbit (gap in Horizons)": Parker from 16 November 2026 to 5 April 2027, a two-body bridge because Horizons currently serves no states there.
+- **Trail.** A trail shows the path: past brighter, future fainter. Voyager and New Horizons show their whole journey; the others show a window around the displayed date.
+  - In Overview, trails are drawn around the craft's parent at the compressed Overview scale.
+  - In Exploration they appear when the craft is selected.
+- **Flybys.** During a flyby the craft is placed relative to the planet as drawn, so it passes at the true distance from the planet even though the planet's own position is approximate.
+- **Coverage.** Outside its coverage a craft is hidden:
+  - JWST, the Voyagers, New Horizons and Parker from launch;
+  - Juno only from June 2016, on its approach to Jupiter (its cruise from Earth is not included);
+  - until the end of each trajectory (2028–2099).
+- **Models.** JWST, the Voyagers, Juno and Parker use NASA's 3D models at true size. New Horizons is an illustrative marker. Their pointing is illustrative.
 
 **Where the data comes from.** The 474 JPL-generated bodies come from `scripts/prepare-solar-system-bodies.py` ([EPHEMERIS.md](EPHEMERIS.md)). Most of them have no surface map, so they are drawn as plain spheres. Sizes without a published measurement are labelled "Not measured".
 

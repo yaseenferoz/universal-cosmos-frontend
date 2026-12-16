@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { Group, PerspectiveCamera, Vector3 } from "three";
 import { celestialObjects } from "../../data/catalog";
 import type { CelestialObject, ObjectId } from "../../types/celestial";
 import { FloatingOrigin } from "../coordinates/FloatingOrigin";
 import { CelestialBody } from "../objects/CelestialBody";
+import { SpacecraftTrail } from "../objects/SpacecraftTrail";
+import { hasTrajectory, setSpacecraftTrajectories } from "../ephemeris/spacecraftTrajectories";
 import { UniverseEngine } from "./UniverseEngine";
 
 /**
@@ -23,8 +26,8 @@ interface Harness {
   dispose(): void;
 }
 
-function harness(selected: ObjectId = "earth"): Harness {
-  const objects = IDS.map((id) => celestialObjects.find((object) => object.id === id)!) as CelestialObject[];
+function harness(selected: ObjectId = "earth", extra: ObjectId[] = []): Harness {
+  const objects = [...IDS, ...extra].map((id) => celestialObjects.find((object) => object.id === id)!) as CelestialObject[];
   const bodies = new Map(objects.map((object) => [object.id, new CelestialBody(object)]));
   const solarRoot = new Group();
   for (const body of bodies.values()) solarRoot.add(body.anchor);
@@ -49,11 +52,19 @@ function harness(selected: ObjectId = "earth"): Harness {
     orbitsVisible: true,
     labelScratch: new Vector3(),
     labelDirection: new Vector3(),
+    world: new Vector3(),
+    projected: new Vector3(),
+    labelsVisible: true,
     curatedObjects: [],
     curatedBodies: [],
     minor: [],
     minorCursor: 0,
     minorMode: null,
+    // Craft on JPL trajectories; vertex placement is not exercised here.
+    trails: new Map(objects.filter(({ id }) => hasTrajectory(id)).map(({ id }) => [id, {
+      trail: new SpacecraftTrail(id),
+      frame: { positionAt: () => null, overviewOffset: (km: Vector3) => km },
+    }])),
   });
   const internal = engine as unknown as {
     partitionBodies(objects: readonly CelestialObject[]): void;
@@ -151,6 +162,31 @@ describe("minor-body culling", () => {
     internal.followed = "eris";
     internal.selected = "eris";
     expect(internal.explorationBound()).toBeGreaterThan(1_430_000 * 1.2);
+  });
+
+  it("hides a deep-space craft, its label and its picking until its trajectory loads, and outside its coverage", () => {
+    current = harness("earth", ["voyager-1"]);
+    const internal = current.engine as unknown as { days: number; updateLabels(): void };
+    const voyager = current.bodies.get("voyager-1")!;
+    setSpacecraftTrajectories(null);
+    current.update();
+    internal.updateLabels();
+    expect(voyager.culled).toBe(true);
+    expect(current.labels.get("voyager-1")!.hidden).toBe(true);
+    const bytes = readFileSync(new URL("../../../public/ephemeris/spacecraft-trajectories.bin", import.meta.url));
+    setSpacecraftTrajectories(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    try {
+      current.update();
+      expect(voyager.culled).toBe(false);
+      // Before launch (1970): not drawn.
+      internal.days = (Date.UTC(1970, 0, 1) - Date.UTC(2026, 0, 1)) / 86_400_000;
+      current.update();
+      internal.updateLabels();
+      expect(voyager.culled).toBe(true);
+      expect(current.labels.get("voyager-1")!.hidden).toBe(true);
+    } finally {
+      setSpacecraftTrajectories(null);
+    }
   });
 
   it("resolves a moon of a minor parent (Charon around Pluto) parent-first", () => {

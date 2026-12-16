@@ -1,4 +1,5 @@
 import type { CelestialObject, ObjectId, SpacecraftId } from "../types/celestial";
+import { isDeepSpacecraft } from "./deepSpacecraft";
 
 /**
  * Earth-orbiting spacecraft. With the backend connected, each is placed live from its public
@@ -32,7 +33,10 @@ export const spacecraftProfiles = {
 export function spacecraftProfileFor(id: ObjectId): SpacecraftProfile | undefined {
   return (spacecraftProfiles as Record<string, SpacecraftProfile>)[id];
 }
+/** Earth-orbiting craft with SGP4 elements (ISS, Hubble, Tiangong). */
 export const isSpacecraft = (id: ObjectId): boolean => spacecraftProfileFor(id) !== undefined;
+/** Any spacecraft, including those placed from JPL Horizons trajectories (see deepSpacecraft). */
+export const isAnySpacecraft = (id: ObjectId): boolean => isSpacecraft(id) || isDeepSpacecraft(id);
 
 /** Kept for existing references: the ISS illustrative orbit radius and period. */
 export const ISS_ORBIT_RADIUS_KM = EARTH_RADIUS_KM + spacecraftProfiles.iss.nominalAltitudeKm;

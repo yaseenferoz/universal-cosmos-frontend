@@ -7,6 +7,7 @@ import type {
 import { additionalBodies } from "./additionalBodies";
 import { generatedCelestialObjects } from "./generatedBodies";
 import { spacecraftObjects } from "./spacecraft";
+import { deepSpacecraftObjects } from "./deepSpacecraft";
 
 /** Chosen visualization origin. Initial phases are NOT observed positions on this date. */
 export const SIMULATION_EPOCH = "2026-01-01T00:00:00.000Z";
@@ -295,6 +296,7 @@ const handCuratedObjects: CelestialObject[] = [
   },
   ...additionalBodies,
   ...spacecraftObjects,
+  ...deepSpacecraftObjects,
 ];
 
 /** Hand-curated objects first, then every JPL-generated moon, dwarf planet, asteroid and comet. */
@@ -318,5 +320,5 @@ export const solarSystem: SolarSystem = {
   visualizationEpoch: SIMULATION_EPOCH,
   model: "illustrative-circular",
   notice:
-    "Planets and the Moon follow analytic ephemerides (JPL mean elements, truncated ELP lunar theory). 458 natural satellites, dwarf planets, asteroids and comets use JPL orbits fitted to Horizons or sampled Horizons positions (2024–2030); each object lists its validated error. The ISS uses a circular model orbit. Overview compresses distances and exaggerates radii. Background stars and reconstructed surfaces are illustrative.",
+    "Planets and the Moon follow analytic ephemerides (JPL mean elements, truncated ELP lunar theory). 458 natural satellites, dwarf planets, asteroids and comets use JPL orbits fitted to Horizons or sampled Horizons positions (2024–2030); each object lists its validated error. The ISS, Hubble and Tiangong follow live SGP4 elements when the backend provides them, otherwise circular model orbits; JWST, the Voyagers, New Horizons, Parker Solar Probe and Juno follow JPL Horizons trajectories. Overview compresses distances and exaggerates radii. Background stars and reconstructed surfaces are illustrative.",
 };

@@ -51,6 +51,38 @@ The executable inventory is [`src/data/imagery.ts`](src/data/imagery.ts). It con
   - Tiangong: the [Planetary Society](https://www.planetary.org/space-missions/chinese-space-station). Published masses differ, about 66–70 t for the modules and about 100 t with visiting spacecraft.
   - Tiangong's marker scale (about 40 m across the modules) is approximate.
 
+### Deep-space spacecraft (11 December 2026)
+
+- **Positions:** JWST, Voyager 1 and 2, New Horizons, Parker Solar Probe and Juno follow
+  trajectories from [JPL Horizons](https://ssd.jpl.nasa.gov/api/horizons.api), bundled as
+  `public/ephemeris/spacecraft-trajectories.bin`. Method, accuracy and provenance by phase are in
+  [EPHEMERIS.md](EPHEMERIS.md#deep-space-spacecraft).
+- **Models:** four NASA 3D Resources models, loaded only when the craft is selected. The download
+  URL, retrieval date and input/output SHA-256 of each are in `public/models/<id>-source.json`.
+  - [James Webb Space Telescope (A)](https://science.nasa.gov/3d-resources/james-webb-space-telescope-a/): `jwst-nasa.glb`, simplified from about 494,000 to 131,251 triangles.
+  - [Voyager Probe (A)](https://science.nasa.gov/3d-resources/voyager-probe-a/): `voyager-nasa.glb`, shared by both Voyagers.
+  - [Juno (A)](https://science.nasa.gov/3d-resources/juno-a/): `juno-nasa.glb`.
+  - [Parker Solar Probe](https://science.nasa.gov/3d-resources/parker-solar-probe/): `parker-solar-probe-nasa.glb`.
+- **Processing:** `scripts/prepare-spacecraft-models.mjs` decodes the Draco geometry, drops PNG
+  copies of WebP textures and joins meshes that share a material. It also removes Parker's
+  material-less authoring box, which would draw as a white cube. Geometry is stored with meshopt
+  compression; three.js decodes it with its bundled decoder. Materials and textures are otherwise
+  as published.
+- **Scale:** each model is drawn at true size in metres.
+  - JWST, Juno and Parker are authored in metres. JWST is 22.2 m across the sunshield and trim
+    flap. Juno's arrays reach 18.5 m along one axis (NASA quotes about 20 m tip to tip). Parker is
+    6.6 m from the heat shield to the magnetometer boom's tip.
+  - Voyager is scaled so its high-gain antenna is 3.66 m across.
+- **Not shown as observed:**
+  - Pointing is illustrative. No model shows the craft's live attitude or a particular
+    configuration.
+  - New Horizons has no NASA model here and is drawn as a simple illustrative marker, sized from
+    published dimensions.
+- **Catalogue sources:** NASA mission pages for each craft (linked in the app's panel). Masses
+  are the figures NASA publishes: launch masses, and 722 kg for each Voyager.
+
+NASA media guidelines apply to the models, and no endorsement is implied.
+
 ## Installed inventory
 
 Dimensions below are pixels. Variant sizes are widths; heights retain the source aspect ratio except the one-row ring profile. A repeated size means the source supplies no additional detail; nothing is upscaled.

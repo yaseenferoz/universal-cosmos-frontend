@@ -3,6 +3,7 @@ import { objectById } from "./catalog";
 import type { PlanetaryExplorationProfile } from "../types/planetaryExploration";
 import { environmentFor } from "./planetaryEnvironments";
 import { additionalBodies } from "./additionalBodies";
+import { deepSpacecraftObjects, type DeepSpacecraftId } from "./deepSpacecraft";
 
 const nasaFacts = {
   sourceLabel: "NASA / NSSDCA Planetary Fact Sheets",
@@ -19,7 +20,8 @@ const unsupported = {
 } as const;
 
 type PlanetId = "sun" | "mercury" | "venus" | "earth" | "moon" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune";
-type AdditionalObjectId = Exclude<CoreObjectId, PlanetId | "iss" | "hubble" | "tiangong">;
+type SpacecraftObjectId = "iss" | "hubble" | "tiangong" | DeepSpacecraftId;
+type AdditionalObjectId = Exclude<CoreObjectId, PlanetId | SpacecraftObjectId>;
 const additionalProfiles = Object.fromEntries(additionalBodies.map((body) => [body.id, {
   objectId: body.id,
   classification: body.id === "titan" || body.id === "triton" ? "ATMOSPHERIC_SOLID" : body.parentId === "sun" ? "SMALL_BODY" : "AIRLESS_SOLID",
@@ -28,6 +30,16 @@ const additionalProfiles = Object.fromEntries(additionalBodies.map((body) => [bo
   sky: { ...unsupported, coverage: "No measured local sky package is installed." },
   notice: `${body.name} can be explored from orbit; surface descent is not available.`,
 } satisfies PlanetaryExplorationProfile])) as Record<AdditionalObjectId, PlanetaryExplorationProfile>;
+
+/** Deep-space craft: followed along their JPL Horizons trajectories; nothing to land on or enter. */
+function deepSpacecraftProfiles(): Record<DeepSpacecraftId, PlanetaryExplorationProfile> {
+  return Object.fromEntries(deepSpacecraftObjects.map((craft) => [craft.id, {
+    objectId: craft.id, classification: "SPACECRAFT",
+    modes: { orbital: "available", surface: "not-supported", atmospheric: "not-supported" },
+    terrain: unsupported, sky: unsupported,
+    notice: `${craft.name} can be followed along its JPL Horizons trajectory; its attitude is illustrative.`,
+  } satisfies PlanetaryExplorationProfile])) as Record<DeepSpacecraftId, PlanetaryExplorationProfile>;
+}
 
 /** Current capabilities for the bundled catalog. */
 export const explorationProfiles: Record<CoreObjectId, PlanetaryExplorationProfile> = {
@@ -49,6 +61,7 @@ export const explorationProfiles: Record<CoreObjectId, PlanetaryExplorationProfi
     terrain: unsupported, sky: unsupported,
     notice: "Tiangong can be followed in orbit; no detailed model or interior of the station is installed.",
   },
+  ...deepSpacecraftProfiles(),
   sun: {
     objectId: "sun", classification: "STAR",
     modes: { orbital: "available", surface: "not-supported", atmospheric: "not-supported" },

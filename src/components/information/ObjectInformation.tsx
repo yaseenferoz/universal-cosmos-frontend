@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, ChevronUp, Crosshair, Info, X } from "lucide-react";
 import { useExplorationStore } from "../../stores/explorationStore";
 import { formatNumber } from "../../utils/format";
@@ -9,10 +9,54 @@ import type { CelestialObject } from "../../types/celestial";
 import { positionModelAt } from "../../engine/ephemeris/positionModel";
 import { liveElementsAt, liveGeodetic } from "../../engine/coordinates/liveSatellites";
 import { spacecraftProfileFor } from "../../data/spacecraft";
+import { deepSpacecraftProfileFor, type DeepSpacecraftProfile } from "../../data/deepSpacecraft";
+import { deepSpacecraftState, formatLightTime, type DeepSpacecraftState } from "../../engine/ephemeris/deepSpacecraftState";
+import { KM_PER_AU } from "../../engine/coordinates/CoordinateSystem";
+import { subscribeSpacecraftTrajectories, trajectoriesLoaded } from "../../engine/ephemeris/spacecraftTrajectories";
 
 const hemisphere = (degrees: number, positive: string, negative: string) => `${Math.abs(degrees).toFixed(1)}° ${degrees >= 0 ? positive : negative}`;
 
 const MOON_PREVIEW = 12;
+const JUPITER_RADIUS_KM = 71_492;
+const PARENT_NAMES = { sun: "the Sun", earth: "Earth", jupiter: "Jupiter" } as const;
+
+/** Deep-space craft: size, launch, speed and light time, from the JPL trajectory at the displayed time. */
+function DeepSpacecraftProfileGrid({ profile, state }: { profile: DeepSpacecraftProfile; state: DeepSpacecraftState | null }) {
+  const launched = new Date(`${profile.launched}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const missing = <span className="muted-value">Not in flight</span>;
+  return <dl className="physical-grid">
+    <div><dt>{profile.size.label}</dt><dd>{profile.size.value}</dd></div>
+    <div><dt>Launched</dt><dd>{launched}</dd></div>
+    <div>
+      <dt>Speed relative to {PARENT_NAMES[profile.relativeTo]}</dt>
+      <dd>{state?.speedKmS != null ? <>{formatNumber(state.speedKmS, 2)} <small>km/s</small></> : missing}</dd>
+    </div>
+    <div><dt>Light time from Earth</dt><dd>{state ? formatLightTime(state.lightTimeS) : missing}</dd></div>
+  </dl>;
+}
+
+/** The headline distance: from the Sun (heliocentric craft), Earth (JWST) or Jupiter's centre (Juno). */
+function DeepSpacecraftDistance({ profile, state }: { profile: DeepSpacecraftProfile; state: DeepSpacecraftState | null }) {
+  const label = profile.relativeTo === "sun" ? "DISTANCE FROM THE SUN" : profile.relativeTo === "earth" ? "DISTANCE FROM EARTH" : "DISTANCE FROM JUPITER'S CENTRE";
+  let value = <span className="muted-value">Not in flight at the displayed time</span>;
+  let detail = "";
+  if (state && profile.relativeTo === "sun") {
+    value = <>{formatNumber(state.fromSunKm / KM_PER_AU, 2)} <span>AU</span></>;
+    detail = `${formatNumber(state.fromSunKm / 1e9, 2)} billion km · ${formatNumber(state.fromEarthKm / KM_PER_AU, 2)} AU from Earth`;
+  } else if (state && profile.relativeTo === "earth") {
+    value = <>{formatNumber(state.fromParentKm / 1e6, 3)} <span>million km</span></>;
+    detail = `${formatNumber(state.fromSunKm / KM_PER_AU, 3)} AU from the Sun`;
+  } else if (state) {
+    value = <>{formatNumber(state.fromParentKm, 0)} <span>km</span></>;
+    detail = `${formatNumber(state.fromParentKm / JUPITER_RADIUS_KM, 2)} Jupiter radii`;
+  }
+  return <div className="distance-block">
+    <div><span>{label}</span><ArrowUpRight size={14} /></div>
+    <strong>{value}</strong>
+    {detail && <span className="live-ground-point">{detail}</span>}
+    <span className="distance-line"><i /><i /></span>
+  </div>;
+}
 
 /** Largest measured moons first; unmeasured (mostly small irregulars) after, by distance. */
 function MoonList({ moons, parentName }: { moons: CelestialObject[]; parentName: string }) {
@@ -42,6 +86,8 @@ export function ObjectInformation() {
   const open = useExplorationStore((s) => s.informationOpen);
   const days = useExplorationStore((s) => s.simulationDays);
   const epoch = useExplorationStore((s) => s.simulationEpoch);
+  // Re-render when the deep-space trajectories arrive (their readouts and caption depend on them).
+  useSyncExternalStore(subscribeSpacecraftTrajectories, trajectoriesLoaded);
   const object = objects.find((item) => item.id === selectedId);
   if (!object) return null;
   if (!open)
@@ -69,6 +115,9 @@ export function ObjectInformation() {
   const craft = spacecraftProfileFor(object.id);
   const liveElements = craft ? liveElementsAt(object.id, utcMs) : null;
   const liveFix = craft ? liveGeodetic(object.id, utcMs) : null;
+  // Deep-space craft: distances and speed from the JPL trajectory at this moment.
+  const deep = deepSpacecraftProfileFor(object.id);
+  const deepState = deep ? deepSpacecraftState(object.id, utcMs) : null;
   const moons = objects.filter((item) => item.parentId === object.id && item.category === "Natural satellite");
   return (
     <aside
@@ -105,7 +154,7 @@ export function ObjectInformation() {
           </span>
           <span>01</span>
         </div>
-        <dl className="physical-grid">
+        {deep ? <DeepSpacecraftProfileGrid profile={deep} state={deepState} /> : <dl className="physical-grid">
           <div>
             <dt>{craft ? craft.size.label : "Diameter"}</dt>
             <dd>
@@ -149,8 +198,9 @@ export function ObjectInformation() {
               <small> °</small>
             </dd>
           </div>
-        </dl>
-        {parent && (
+        </dl>}
+        {deep && <DeepSpacecraftDistance profile={deep} state={deepState} />}
+        {parent && !deep && (
           <div className="distance-block">
             <div>
               <span>{craft ? (liveFix ? "LIVE ALTITUDE ABOVE EARTH" : "NOMINAL ALTITUDE ABOVE EARTH") : `MEAN DISTANCE FROM ${parent.name.toUpperCase()}`}</span>

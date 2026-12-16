@@ -12,7 +12,11 @@ Universal Cosmos places Solar System bodies with offline analytic models in
 | Bennu | Two-body propagation of Horizons osculating elements (2026-07-01 TDB) | [JPL Horizons](https://ssd.jpl.nasa.gov/api/horizons.api) | ≲ 0.05° within about 6 months, grows with time (Earth encounters, Yarkovsky effect) | Epoch ± 5 years |
 | 458 natural satellites (all JPL-listed moons of Mars, Jupiter, Saturn, Uranus, Neptune and Pluto except two), dwarf planets, asteroids and comets | Osculating elements in each moon's JPL reference plane (ecliptic, or Laplace/equatorial with the JPL/IAU pole), fitted to Horizons in 2026–27 with secular node/apsis precession; **or** Horizons positions sampled 2024–2030 and interpolated (4-point Lagrange) for bodies whose fit misses held-out epochs by > 0.25° | [JPL SSD satellites](https://ssd.jpl.nasa.gov/sats/elem/), [Horizons](https://ssd.jpl.nasa.gov/api/horizons.api) | Per body: `holdoutErrorDeg` in `src/data/generated/solarSystemBodies.json`; sampled bodies < 0.01° | Fitted: 2023-07–2029-07; sampled: 2024–2030 |
 
-Spacecraft (ISS, Hubble, Tiangong) use their real orbits when the backend is connected: public SGP4 elements from CelesTrak, propagated in the browser with satellite.js (`src/engine/coordinates/liveSatellites.ts` in the Solar System view, `src/engine/station/LiveIssOrbit.ts` in the station visit). Elements are used up to 14 days from their epoch. Otherwise, and in offline mode, each follows a labelled circular model orbit at its nominal altitude and inclination.
+Earth-orbiting spacecraft (ISS, Hubble, Tiangong) use their real orbits when the backend is connected: public SGP4 elements from CelesTrak, propagated in the browser with satellite.js (`src/engine/coordinates/liveSatellites.ts` in the Solar System view, `src/engine/station/LiveIssOrbit.ts` in the station visit). Elements are used up to 14 days from their epoch. Otherwise, and in offline mode, each follows a labelled circular model orbit at its nominal altitude and inclination.
+
+Deep-space spacecraft (JWST, Voyager 1 and 2, New Horizons, Parker Solar Probe, Juno) follow
+trajectories sampled from JPL Horizons and bundled with the app; see
+[Deep-space spacecraft](#deep-space-spacecraft).
 
 ## Generated bodies
 
@@ -35,6 +39,84 @@ rather than estimated.
 
 Outside a body's valid range, the scene still animates, but `getEphemeris`
 returns `unavailable`.
+
+## Deep-space spacecraft
+
+Six spacecraft follow state vectors from [JPL Horizons](https://ssd.jpl.nasa.gov/api/horizons.api):
+JWST (Horizons ID −170), Voyager 1 (−31), Voyager 2 (−32), New Horizons (−98), Parker Solar
+Probe (−96) and Juno (−61). `scripts/prepare-spacecraft-trajectories.py` (standard library only)
+writes the index `src/data/generated/spacecraftTrajectories.json` and the samples
+`public/ephemeris/spacecraft-trajectories.bin`. The binary loads after start-up, from the app's
+own origin. Each sample is 7 little-endian float64 values: TDB milliseconds on the Unix axis,
+x, y, z in km and vx, vy, vz in km/s, geometric, on the J2000 ecliptic (ICRF).
+
+| Spacecraft | Centre of the base segment | Coverage (TDB) | Flyby segments |
+| --- | --- | --- | --- |
+| JWST | Earth | launch, 2021-12-25 → 2031-12-06 | — |
+| Voyager 1 | Sun | launch, 1977-09-05 → 2099-12-31 | Earth, Jupiter, Saturn |
+| Voyager 2 | Sun | launch, 1977-08-20 → 2099-12-31 | Earth, Jupiter, Saturn, Uranus, Neptune |
+| New Horizons | Sun | launch, 2006-01-19 → 2049-12-31 | Earth, Jupiter, Pluto, Arrokoth |
+| Parker Solar Probe | Sun | launch, 2018-08-12 → 2032-12-31 (2026-11-16 → 2027-04-05 bridged, below) | Earth, Venus (seven gravity assists) |
+| Juno | Jupiter | 2016-06-01 → 2028-09-02 | — |
+
+Juno starts on its approach to Jupiter, because its 2011–2016 cruise is not drawn. Outside its
+coverage a craft, its label and its trail are hidden, and the position model reports
+"unavailable".
+
+**Sampling.** The script works in stages:
+- It fetches a uniform grid (daily; 6-hourly for Juno).
+- It refetches 12 times finer, down to 1 minute, wherever the grid is too coarse for the
+  tolerance.
+- It thins the union greedily, keeping every fetched state within half the tolerance of a cubic
+  Hermite spline through position and velocity.
+
+The tolerance is max(1 km, 10⁻⁵ × the distance from the segment's centre). Every craft is then
+checked against Horizons at times on no fetched grid: 60 on the base segment, 20 inside each
+flyby, and three in every blend ramp. The worst error is stored as `validation` and stays within
+the tolerance.
+
+**Flybys and the drawn planets.** The planets are drawn from mean orbital elements that can be
+10⁵–10⁶ km from their true positions (Saturn worst, see above). A heliocentric flyby drawn
+directly would miss the drawn planet or pass through it. So while a craft is near a body, a
+second segment stores its state relative to that body, and the app adds it to the body's drawn
+position. Smoothstep ramps over the first and last quarter of the encounter window blend the two
+segments. Flyby geometry and closest-approach distances therefore match Horizons. The
+craft's heliocentric position near a flyby is off by up to the drawn planet's own error, and the
+position caption says so.
+
+**Provenance by phase.** Horizons stitches each trajectory from several solutions. The captions
+follow the phases transcribed from each target's Horizons header:
+- "(as flown)": reconstructed from tracking.
+- "(predicted)": a navigation or planning prediction beyond the last tracking data. For the
+  Voyagers this means everything after 1992, the end of two-way tracking.
+- "(approximate)": the Voyagers' early phase (until 1981 and 1989). Horizons serves only a
+  patched-conic mission-design trajectory there, built to match the encounters roughly.
+- "Approximate orbit (gap in Horizons)": see below.
+
+**Parker's gap.** Horizons lists Parker trajectory files through 2033. When checked on
+2026-12-11, however, it returned zero or frozen states, with no error, from 2026-11-16 00:01 to
+2027-04-05 00:01 TDB. That stretch includes the present day.
+- The script checks every response for zero or frozen states and stops on one, unless the gap is
+  declared.
+- Parker's gap is filled with two two-body orbits about the Sun: one propagated forward from the
+  last Horizons state before it, one backward from the first state after it. They are blended
+  with a smoothstep, so position and velocity are continuous at both ends.
+- The forward orbit misses Horizons' state after the gap by about 2,000 km. Over valid
+  stretches of similar length a two-body orbit drifts by about 12,000 km, so treat the bridge as
+  approximate at that level.
+- The panel captions it "Approximate orbit (gap in Horizons)", never as a Horizons trajectory,
+  and validation excludes it. Rerun the script when Horizons serves the gap again, and remove the
+  `gaps` entry.
+
+**Readouts.**
+- Distance from the Sun and from Earth.
+- Speed relative to the parent: a central difference over ±30 s of the spline.
+- One-way light time from Earth: geometric distance divided by c, without light-time iteration.
+
+**Overview.** Heliocentric craft keep their true direction from the Sun, at the compressed
+Overview distance used for the planets. Inside Mercury's ring that distance grows as the square
+root of the true distance from the Sun's drawn surface, so Parker's perihelia stay outside the
+drawn Sun. JWST and Juno use the same logarithmic mapping as moons around Earth and Jupiter.
 
 ## Frames and time
 

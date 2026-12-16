@@ -198,8 +198,14 @@ for asset in ASSETS:
     if asset['slot'] == 'surface': catalog[asset['body']]['missing'] = []
 
 catalog['iss'] = {'missing': ['Lightweight station marker in the Solar System; Visit ISS loads NASA exterior and interior models. Configuration and attitude are illustrative.']}
-catalog['hubble'] = {'missing': ['Hubble is NASA's simplified 3D model (DigitalSpace Corporation, via NASA 3D Resources), loaded when the telescope is selected; its pointing is illustrative, not the current attitude. Its position is live when tracking data is available.']}
+catalog['hubble'] = {'missing': ["Hubble is NASA's simplified 3D model (DigitalSpace Corporation, via NASA 3D Resources), loaded when the telescope is selected; its pointing is illustrative, not the current attitude. Its position is live when tracking data is available."]}
 catalog['tiangong'] = {'missing': ['Illustrative marker for the Tiangong space station; no 3D model or imagery of the station is installed. Its position is live when tracking data is available.']}
+catalog['jwst'] = {'missing': ["JWST is NASA's 3D model (NASA 3D Resources), simplified for the web and loaded when the telescope is selected; its pointing is illustrative, not the observatory's current attitude. Its position follows the JPL Horizons trajectory."]}
+catalog['voyager-1'] = {'missing': ["Voyager is NASA's 3D model (NASA 3D Resources), loaded when selected; both Voyagers use it. Its attitude is illustrative. Its position follows the JPL Horizons trajectory."]}
+catalog['voyager-2'] = {'missing': ["Voyager is NASA's 3D model (NASA 3D Resources), loaded when selected; both Voyagers use it. Its attitude is illustrative. Its position follows the JPL Horizons trajectory."]}
+catalog['new-horizons'] = {'missing': ["Illustrative marker for New Horizons built from its published dimensions; NASA publishes no web 3D model of the probe. Its attitude is illustrative. Its position follows the JPL Horizons trajectory."]}
+catalog['parker-solar-probe'] = {'missing': ["Parker Solar Probe is NASA's 3D model (NASA 3D Resources), loaded when selected; its attitude is illustrative. Its position follows the JPL Horizons trajectory."]}
+catalog['juno-spacecraft'] = {'missing': ["Juno is NASA's 3D model (NASA 3D Resources), loaded when selected; its attitude and spin are illustrative. Its position follows the JPL Horizons trajectory."]}
 
 catalog['sun']['missing'] = ['The white-light photosphere, granulation and corona are modeled approximations, not an observed solar activity map. No prominence dataset is installed.']
 catalog['venus']['missing'] = ['Cream-colored, low-contrast visible-light clouds are a procedural reconstruction. No verified global visible-light Venus cloud mosaic is installed; Magellan radar is not a visible-light cloud map.']

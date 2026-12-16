@@ -4,6 +4,8 @@ import { earthOrientationAt } from "./EarthOrientation";
 import { liveEarthFixedKm } from "./liveSatellites";
 // A small, dependency-free data module (spacecraft profiles), not the catalogue.
 import { isSpacecraft } from "../../data/spacecraft";
+import { overviewParentDistance } from "../../data/deepSpacecraft";
+import { hasTrajectory, subscribeSpacecraftTrajectories } from "../ephemeris/spacecraftTrajectories";
 import { analyticParentOf, analyticRelativePositionKm } from "../ephemeris/analyticEphemeris";
 import { compressedSolarDistance, usesTrueOverviewShape } from "../../data/generatedBodies";
 
@@ -55,6 +57,11 @@ export function ephemerisRelativePositionKm(
 }
 let cachedUtcMs = Number.NaN;
 const ephemerisCache = new Map<ObjectId, Cartesian | null>();
+// A craft looked up before its trajectory arrived is cached as null: start again when it does
+// (time may be paused, so the cached instant would otherwise never change).
+subscribeSpacecraftTrajectories(() => {
+  cachedUtcMs = Number.NaN;
+});
 
 /**
  * Overview orbit: compressed radius on the display ring. Bodies with an analytic
@@ -65,6 +72,10 @@ export function displayOrbitAt(
   days: number,
   epoch = DEFAULT_EPOCH,
 ): Cartesian {
+  if (object.parentId && hasTrajectory(object.id)) {
+    const real = ephemerisRelativePositionKm(object, days, epoch);
+    return real ? trajectoryOverviewOffset(object.parentId, real) : { x: 0, y: 0, z: 0 };
+  }
   if (!object.parentId || object.orbitalPeriodDays <= 0)
     return { x: 0, y: 0, z: 0 };
   const real = ephemerisRelativePositionKm(object, days, epoch);
@@ -85,6 +96,21 @@ export function displayOrbitAt(
     y: z * Math.sin(object.display.inclination),
     z: z * Math.cos(object.display.inclination),
   };
+}
+
+/**
+ * Overview offset of a spacecraft on a JPL trajectory from its parent: the real direction with
+ * the distance compressed like the Sun's other orbiters (heliocentric craft) or like generated
+ * moons (Earth- and Jupiter-centred craft). Display units only.
+ */
+export function trajectoryOverviewOffset(parentId: ObjectId, realKm: Cartesian): Cartesian {
+  const distance = Math.hypot(realKm.x, realKm.y, realKm.z);
+  if (distance <= 0) return { x: 0, y: 0, z: 0 };
+  const display = parentId === "sun" ? compressedSolarDistance(distance)
+    : parentId === "earth" ? overviewParentDistance("earth", distance)
+      : parentId === "jupiter" ? overviewParentDistance("jupiter", distance) : 0;
+  const scale = display / distance;
+  return { x: realKm.x * scale, y: realKm.y * scale, z: realKm.z * scale };
 }
 
 /** Resolve parent-relative scientific km coordinates on CPU; never upload them raw to a GPU. */
@@ -128,10 +154,11 @@ export function modeledRelativePositionKm(
   days: number,
   epoch = DEFAULT_EPOCH,
 ): Cartesian {
-  if (!object.parentId || object.orbitalPeriodDays <= 0)
-    return { x: 0, y: 0, z: 0 };
+  if (!object.parentId) return { x: 0, y: 0, z: 0 };
+  // Ephemerides first: craft on JPL trajectories have no orbital period.
   const real = ephemerisRelativePositionKm(object, days, epoch);
   if (real) return real;
+  if (object.orbitalPeriodDays <= 0) return { x: 0, y: 0, z: 0 };
   const phase =
     object.display.initialPhase +
     ((days % object.orbitalPeriodDays) / object.orbitalPeriodDays) * TAU;

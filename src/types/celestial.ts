@@ -8,6 +8,12 @@ export type CoreObjectId =
   | "iss"
   | "hubble"
   | "tiangong"
+  | "jwst"
+  | "voyager-1"
+  | "voyager-2"
+  | "new-horizons"
+  | "parker-solar-probe"
+  | "juno-spacecraft"
   | "mars"
   | "jupiter"
   | "saturn"
@@ -79,6 +85,12 @@ export interface CelestialObject {
   facts: { label: string; value: string }[];
   /** Quantities with no published measurement; their numeric fields are display placeholders. */
   unmeasured?: ("radius" | "mass" | "rotation")[];
+  /**
+   * Quantities the app does not model for this object; their numeric fields are 0. A deep-space
+   * craft follows a trajectory (on an escape path it has no orbital period) with an illustrative
+   * attitude.
+   */
+  notModeled?: ("orbitalPeriod" | "rotation")[];
 }
 
 export interface SolarSystem {

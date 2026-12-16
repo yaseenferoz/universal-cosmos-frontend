@@ -227,6 +227,31 @@ Live Chrome verification at `http://127.0.0.1:5173/` confirmed the final globe a
 
 Final typecheck, lint, production build and whitespace checks passed. The final full run passed 286 of 287 tests; one existing terrain eviction test exceeded its five-second timeout under host contention. All six tests in that file then passed with `npm test -- src/engine/terrain/PlanetTerrainRenderer.test.ts --maxWorkers=1 --testTimeout=30000`. Four new Saturn tests cover geometry/physical-radius separation, major-ring transmission, and shader composition with stable floating-origin transforms. No persistent test timeout was changed.
 
+## 11 December 2026: deep-space spacecraft
+
+JWST, Voyager 1 and 2, New Horizons, Parker Solar Probe and Juno now follow JPL Horizons vector tables (ecliptic J2000, TDB) retrieved on 11 December 2026 and bundled as a 931,336-byte binary. Each sampled trajectory was checked against Horizons states held out of the sampling. The largest error was at most half the tolerance for five craft and 0.64 of it for Parker; the tolerance is 10⁻⁵ of the distance from the parent body, with a 1 km minimum. Recovered closest approaches include Arrokoth at 3,537 km and Pluto at 13,676 km from its centre (New Horizons), and Jupiter at 348,435 km (Voyager 1). Horizons returns no Parker states from 16 November 2026 to 5 April 2027. That stretch is a two-body orbit propagated from the states on either side (1,939 km apart where the two propagations meet, before blending), and the app labels it "Approximate orbit (gap in Horizons)". The Juno spacecraft's id is `juno-spacecraft`: the earlier id `juno` had displaced the asteroid 3 Juno, which is restored. A test now guards against id collisions.
+
+A headless Chrome check against `http://localhost:5173/` at 12:00 UTC on 11 December 2026 gave these readouts:
+
+- Voyager 1: 172.61 AU from the Sun, light time from Earth 24 h 2 min.
+- Voyager 2: 144.71 AU, 20 h 9 min.
+- New Horizons: 66.27 AU.
+- Parker Solar Probe: 0.38 AU at 48.47 km/s, with the approximate-orbit caption.
+- Juno: 3,754,510 km (52.52 Jupiter radii) from Jupiter's centre.
+- JWST: 1.698 million km from Earth.
+
+On 1 January 1970 Voyager 1 is hidden (before launch). On 5 March 1979 it appears at Jupiter with the "approximate" caption (mission-design trajectory) at 5.29 AU and 36.09 km/s. The page reported no errors. The craft are lit by inverse-square sunlight, and each trail passes through its craft. Headless screenshots render below full resolution, so the line aliasing in them is not representative.
+
+Performance was compared with the deployed commit 92b2aa1 in interleaved headless runs, forcing the high-performance GPU and measuring JS ms per frame. The first build cost more: 3.3 → 5.1 ms at start and 4.1 → 5.3 ms in Overview (medians of 3). It also drew more: 44 vs 40 draw calls at start and 153 vs 123 in Overview. Three changes followed:
+
+- All nine spacecraft markers are merged into one mesh per material.
+- Spacecraft no longer count as eclipse casters, since their shadows end long before reaching another body.
+- Unavailable craft are skipped as lit receivers, and the caster loop no longer allocates.
+
+Draw calls are now 27 at start (baseline 40) and 127 in Overview (baseline 123). The host slowed about fourfold for both builds before the final runs, so the final timings come from that state. At start the median is 13.2 ms against 14.6 ms. In Overview the minimum is 16.2 ms against 16.6 ms, but the medians are noisy (19.9 vs 16.7 ms). CPU-profile busy time is 18.2 vs 19.9 ms at start and 23.1 vs 23.5 ms in Overview. This is parity within noise, not a full-speed measurement.
+
+`npm run typecheck`, `npm run lint` and `npm run build` passed. The full suite passed 560 of 561 tests in 99 files. The CPU-heavy `GranulationTexture` test exceeded its 5-second timeout under host contention, then passed alone in 2.5 s. No timeout was changed. Earlier in the session, before the slowdown, the full suite passed 558 of 558.
+
 ## Dependency review
 
 The locked runtime dependencies have no reported audit findings. Twelve moderate development-tool entries stem from the same minimatch glob-pattern advisory; they are not browser-runtime code. The current ESLint toolchain requires an older major than the patched minimatch major. This is documented in README; no force downgrade or unverified transitive override was applied.

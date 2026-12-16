@@ -152,6 +152,9 @@ const PLANET_RINGS: readonly [number, number][] = [
   [0.387, 10], [0.723, 14], [1, 19], [1.524, 25], [5.203, 37], [9.537, 49], [19.19, 61], [30.07, 73],
 ].map(([au, ring]) => [Math.log10(au), ring] as [number, number]);
 
+/** The Sun's Overview display radius (catalog); nothing is placed inside it. */
+const OVERVIEW_SUN_RADIUS = 5;
+
 /** Overview compresses distances logarithmically; these are display units only. */
 function overviewOrbitRadius(record: GeneratedRecord, parent: CelestialObject): number {
   if (record.parentId === "sun") return compressedSolarDistance(record.elements.a);
@@ -164,19 +167,20 @@ function overviewOrbitRadius(record: GeneratedRecord, parent: CelestialObject): 
  * planet rings in log(distance) and extrapolates past Neptune. Display units only.
  */
 export function compressedSolarDistance(distanceKm: number): number {
-  {
-    const x = Math.log10(Math.max(0.2, distanceKm / 149_597_870.7));
-    const rings = PLANET_RINGS;
-    if (x <= rings[0][0]) return rings[0][1] * (x / rings[0][0]) ** 0.5;
-    for (let k = 1; k < rings.length; k++) {
-      if (x <= rings[k][0]) {
-        const [x0, y0] = rings[k - 1], [x1, y1] = rings[k];
-        return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
-      }
+  const au = Math.max(0, distanceKm / 149_597_870.7);
+  const x = Math.log10(Math.max(1e-9, au));
+  const rings = PLANET_RINGS;
+  // Inside Mercury's ring, square-root spacing from the Sun's Overview surface (radius 5), so
+  // sungrazers and Parker Solar Probe stay between the Sun and Mercury.
+  if (x <= rings[0][0]) return OVERVIEW_SUN_RADIUS + (rings[0][1] - OVERVIEW_SUN_RADIUS) * Math.sqrt(au / 10 ** rings[0][0]);
+  for (let k = 1; k < rings.length; k++) {
+    if (x <= rings[k][0]) {
+      const [x0, y0] = rings[k - 1], [x1, y1] = rings[k];
+      return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
     }
-    const [xa, ya] = rings[rings.length - 2], [xb, yb] = rings[rings.length - 1];
-    return Math.min(140, yb + ((x - xb) / (xb - xa)) * (yb - ya));
   }
+  const [xa, ya] = rings[rings.length - 2], [xb, yb] = rings[rings.length - 1];
+  return Math.min(140, yb + ((x - xb) / (xb - xa)) * (yb - ya));
 }
 
 /** Generated Sun-orbiting bodies show their true orbit shape in Overview. */

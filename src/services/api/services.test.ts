@@ -142,6 +142,11 @@ describe("scientific catalog integrity", () => {
     expect(() =>
       parseObjects([{ ...objectById.earth, orbitalPeriodDays: 0 }]),
     ).toThrow("orbital period");
+    // A zero period or spin is accepted only when declared not modelled (a craft on a trajectory).
+    expect(parseObjects([{ ...objectById.earth, orbitalPeriodDays: 0, notModeled: ["orbitalPeriod"] }])[0].notModeled).toEqual(["orbitalPeriod"]);
+    expect(() => parseObjects([{ ...objectById.earth, rotationPeriodHours: 0, notModeled: ["orbitalPeriod"] }])).toThrow("rotation period");
+    expect(() => parseObjects([{ ...objectById.earth, notModeled: ["mass"] }])).toThrow("not modelled");
+    expect(objectById["voyager-1"].notModeled).toEqual(["orbitalPeriod", "rotation"]);
     expect(() => parseObjects([objectById.earth, objectById.earth])).toThrow(
       "duplicate",
     );

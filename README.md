@@ -53,8 +53,11 @@ Where no measurements exist, such as the ground on Venus, the look of an exoplan
 ## Features
 
 ### The Solar System
-- **509 real objects:** the Sun, 8 planets, 458 moons, dwarf planets, asteroids, comets, and three spacecraft: the ISS, the Hubble Space Telescope (NASA's 3D model) and China's Tiangong station.
-- **Spacecraft in their real positions:** with the backend connected, the three spacecraft are placed live from their public orbital elements (CelesTrak, SGP4), over the right spot on the turning Earth. Their panels show the live altitude, the ground point below, and the period and inclination from the elements.
+- **515 real objects:** the Sun, 8 planets, 458 moons, dwarf planets, asteroids, comets, and nine spacecraft:
+  - in Earth orbit: the ISS, the Hubble Space Telescope (NASA's 3D model) and China's Tiangong station;
+  - in deep space: the James Webb Space Telescope, Voyager 1 and 2, New Horizons, Parker Solar Probe and Juno.
+- **Earth-orbiting spacecraft in their real positions:** with the backend connected, the ISS, Hubble and Tiangong are placed live from their public orbital elements (CelesTrak, SGP4), over the right spot on the turning Earth. Their panels show the live altitude, the ground point below, and the period and inclination from the elements.
+- **Deep-space spacecraft on their real trajectories:** the six deep-space craft follow NASA JPL Horizons trajectories, bundled with the app and labelled as flown, predicted or approximate. Each shows its path as a trail, its distance from the Sun and Earth, and how long its signals take to reach Earth. Flybys are drawn at their true distance from the planet. JWST, the Voyagers, Juno and Parker use NASA's 3D models.
 - **Positions for the current date and time,** computed in the browser and checked against NASA JPL's Horizons system. Details are in [EPHEMERIS.md](EPHEMERIS.md).
 - **Two scales:**
   - *Exploration* uses one true scale for both distances and sizes.
@@ -227,6 +230,7 @@ Universal Cosmos stands on openly published science. The main sources:
   - Earth: Blue Marble, Black Marble.
   - Moon: LRO and LROC terrain, LOLA.
   - ISS: the 3D model and the Astrobee interior models.
+  - Spacecraft: the 3D models of Hubble, JWST, Voyager, Juno and Parker Solar Probe (NASA 3D Resources).
   - Planets: MESSENGER, Viking, Hubble (including OPAL) and Cassini imagery.
 - **NASA JPL:** Horizons and Solar System Dynamics orbital data.
 - **Stars:** [HYG Database v4.1](https://codeberg.org/astronexus/hyg) by David Nash (CC BY-SA 4.0).

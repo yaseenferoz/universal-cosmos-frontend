@@ -72,14 +72,18 @@ export function parseObject(value: unknown): CelestialObject {
   if (parentId === objectId) invalid("self-referencing parent");
   const color = string(data.color, "color");
   if (!/^#[0-9a-f]{6}$/i.test(color)) invalid("color");
-  const period = number(data.orbitalPeriodDays, "orbital period", 0);
-  if (parentId !== null && period === 0) invalid("orbital period");
-  // Placeholders (zero spin/mass) are accepted only when explicitly declared unmeasured.
+  // Placeholders (zero spin/mass) are accepted only when explicitly declared unmeasured, and a
+  // zero period or spin only when declared not modelled (a craft on a trajectory).
   const unmeasured = data.unmeasured === undefined ? undefined
     : Array.isArray(data.unmeasured) && data.unmeasured.every((item: unknown) => item === "radius" || item === "mass" || item === "rotation")
       ? (data.unmeasured as NonNullable<CelestialObject["unmeasured"]>) : invalid("unmeasured quantities");
+  const notModeled = data.notModeled === undefined ? undefined
+    : Array.isArray(data.notModeled) && data.notModeled.every((item: unknown) => item === "orbitalPeriod" || item === "rotation")
+      ? (data.notModeled as NonNullable<CelestialObject["notModeled"]>) : invalid("quantities not modelled");
+  const period = number(data.orbitalPeriodDays, "orbital period", 0);
+  if (parentId !== null && period === 0 && !notModeled?.includes("orbitalPeriod")) invalid("orbital period");
   const rotation = number(data.rotationPeriodHours, "rotation period");
-  if (rotation === 0 && !unmeasured?.includes("rotation")) invalid("rotation period");
+  if (rotation === 0 && !unmeasured?.includes("rotation") && !notModeled?.includes("rotation")) invalid("rotation period");
   const massKg = number(data.massKg, "mass", unmeasured?.includes("mass") ? 0 : Number.MIN_VALUE);
   return {
     id: objectId,
@@ -113,6 +117,7 @@ export function parseObject(value: unknown): CelestialObject {
       };
     }),
     ...(unmeasured ? { unmeasured: [...unmeasured] } : {}),
+    ...(notModeled ? { notModeled: [...notModeled] } : {}),
   };
 }
 

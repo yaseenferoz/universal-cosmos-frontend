@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Vector3 } from "three";
 import { celestialObjects, objectById } from "../../data/catalog";
@@ -16,6 +17,7 @@ import {
 } from "./CoordinateSystem";
 import { FloatingOrigin } from "./FloatingOrigin";
 import { ephemerisCoverage } from "../ephemeris/analyticEphemeris";
+import { setSpacecraftTrajectories } from "../ephemeris/spacecraftTrajectories";
 
 describe("display orbital model", () => {
   it("returns circular-model bodies to their initial position after one period", () => {
@@ -181,5 +183,35 @@ describe("floating origin", () => {
     expect(origin.toLocal(new Vector3(101, 122, 3))).toEqual(
       new Vector3(1, 2, 3),
     );
+  });
+});
+
+describe("deep-space spacecraft positions", () => {
+  it("places each craft on its JPL trajectory, not at its parent, once the trajectory loads", () => {
+    const days = (Date.UTC(2026, 11, 11, 12) - Date.UTC(2026, 0, 1)) / 86_400_000;
+    const distanceFromParent = (positions: Map<ObjectId, { x: number; y: number; z: number }>, id: ObjectId) => {
+      const craft = positions.get(id)!;
+      const parent = positions.get(objectById[id]!.parentId!)!;
+      return Math.hypot(craft.x - parent.x, craft.y - parent.y, craft.z - parent.z);
+    };
+    setSpacecraftTrajectories(null);
+    // Not loaded: no position (the engine hides the craft meanwhile).
+    expect(distanceFromParent(modeledPositionsKm(celestialObjects, days), "voyager-1")).toBe(0);
+    const bytes = readFileSync(new URL("../../../public/ephemeris/spacecraft-trajectories.bin", import.meta.url));
+    setSpacecraftTrajectories(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    try {
+      // Same instant (time paused): the cached "not loaded" result must not stick.
+      const positions = modeledPositionsKm(celestialObjects, days);
+      expect(distanceFromParent(positions, "voyager-1") / KM_PER_AU).toBeGreaterThan(165);
+      expect(distanceFromParent(positions, "voyager-1") / KM_PER_AU).toBeLessThan(175);
+      expect(distanceFromParent(positions, "new-horizons") / KM_PER_AU).toBeGreaterThan(60);
+      expect(distanceFromParent(positions, "jwst")).toBeGreaterThan(1.0e6);
+      expect(distanceFromParent(positions, "jwst")).toBeLessThan(1.9e6);
+      expect(distanceFromParent(positions, "parker-solar-probe") / KM_PER_AU).toBeGreaterThan(0.04);
+      expect(distanceFromParent(positions, "parker-solar-probe") / KM_PER_AU).toBeLessThan(0.75);
+      expect(distanceFromParent(positions, "juno-spacecraft")).toBeGreaterThan(66_854);
+    } finally {
+      setSpacecraftTrajectories(null);
+    }
   });
 });

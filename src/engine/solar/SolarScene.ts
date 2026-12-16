@@ -9,6 +9,7 @@ import {
 } from "three";
 import type { CelestialObject, ObjectId } from "../../types/celestial";
 import { initialSolarTelemetry, type SolarTelemetry } from "../../types/solar";
+import { isAnySpacecraft } from "../../data/spacecraft";
 import type { Cartesian, ViewMode } from "../coordinates/CoordinateSystem";
 import { KM_PER_EXPLORATION_UNIT } from "../coordinates/CoordinateSystem";
 import type { FloatingOrigin } from "../coordinates/FloatingOrigin";
@@ -58,6 +59,9 @@ export class SolarScene {
   /** Remaining (minor) bodies; relevant only while drawn. */
   private readonly minorBodies: CelestialBody[] = [];
   private readonly curatedBodies: CelestialBody[] = [];
+  /** Bodies that can shade another: the always-relevant ones except spacecraft. */
+  private readonly casters: CelestialObject[];
+  private readonly casterOffset = new Vector3();
   constructor(
     objects: readonly CelestialObject[],
     private readonly bodies: Map<ObjectId, CelestialBody>,
@@ -73,11 +77,14 @@ export class SolarScene {
       else this.minorBodies.push(body);
       if (body?.curated) this.curatedBodies.push(body);
     }
+    // Spacecraft are metres across: their shadows end long before reaching another drawn body.
+    this.casters = this.alwaysRelevant.filter((object) => !isAnySpacecraft(object.id));
   }
 
-  /** Lit bodies that are drawn this frame: curated plus visible minor bodies. */
+  /** Lit bodies that are drawn this frame: available curated bodies plus visible minor bodies. */
   private *receivers(): Generator<CelestialBody> {
-    yield* this.curatedBodies;
+    // Curated bodies are culled only while unavailable (a spacecraft outside its trajectory).
+    for (const body of this.curatedBodies) if (!body.culled) yield body;
     for (const body of this.bodies.values()) if (!body.curated && !body.culled && body.data.id !== "sun") yield body;
   }
 
@@ -142,46 +149,28 @@ export class SolarScene {
 
     // Eclipse casters: curated bodies plus generated ones ≥150 km. Hundreds of small
     // irregular moons cast sub-pixel shadows; scanning them for every receiver is O(n²).
-    const casters = physical ? this.alwaysRelevant : [];
+    const casters = physical ? this.casters : [];
+    const offset = this.casterOffset;
     // Bounds include the receiver's full radius so a localized eclipse is not rejected at its center.
     for (const body of this.receivers()) {
       const receivesEclipses = body.curated || body.data.radiusKm >= ECLIPSE_CASTER_MIN_RADIUS_KM;
-      const position = new Vector3().copy(positionsKm.get(body.data.id)!);
-      const toSun = sunKm.clone().sub(position);
+      const position = positionsKm.get(body.data.id)!;
+      const toSun = new Vector3(sunKm.x - position.x, sunKm.y - position.y, sunKm.z - position.z);
       const sunDistance = Math.max(this.sunRadiusKm, toSun.length());
-      const candidates = physical && receivesEclipses
-        ? casters
-            .filter((candidate) => {
-              if (candidate.id === "sun" || candidate.id === body.data.id)
-                return false;
-              const offset = new Vector3()
-                .copy(positionsKm.get(candidate.id)!)
-                .sub(position);
-              const distance = offset.length();
-              if (distance <= body.data.radiusKm || distance >= sunDistance)
-                return false;
-              const reach = Math.asin(
-                Math.min(
-                  1,
-                  (candidate.radiusKm + body.data.radiusKm) / distance,
-                ),
-              );
-              return (
-                offset.angleTo(toSun) <=
-                reach + Math.asin(Math.min(1, this.sunRadiusKm / sunDistance))
-              );
-            })
-            .sort((a, b) => {
-              const distanceA = position.distanceTo(
-                new Vector3().copy(positionsKm.get(a.id)!),
-              );
-              const distanceB = position.distanceTo(
-                new Vector3().copy(positionsKm.get(b.id)!),
-              );
-              return b.radiusKm / distanceB - a.radiusKm / distanceA;
-            })
-            .slice(0, 4)
-        : [];
+      const sunReach = Math.asin(Math.min(1, this.sunRadiusKm / sunDistance));
+      // The four casters that subtend the most (radius / distance), in caster order on ties.
+      const shading: { object: CelestialObject; size: number }[] = [];
+      if (physical && receivesEclipses)
+        for (const candidate of casters) {
+          if (candidate.id === body.data.id) continue;
+          const at = positionsKm.get(candidate.id)!;
+          offset.set(at.x - position.x, at.y - position.y, at.z - position.z);
+          const distance = offset.length();
+          if (distance <= body.data.radiusKm || distance >= sunDistance) continue;
+          const reach = Math.asin(Math.min(1, (candidate.radiusKm + body.data.radiusKm) / distance));
+          if (offset.angleTo(toSun) <= reach + sunReach) shading.push({ object: candidate, size: candidate.radiusKm / distance });
+        }
+      const candidates = shading.sort((a, b) => b.size - a.size).slice(0, 4).map((entry) => entry.object);
       body.solarLighting.update({
         sunPosition: sunLocal,
         sunRadius:

@@ -25,6 +25,23 @@ describe("spacecraft models", () => {
     expect(record.credit).toContain("NASA 3D Resources");
   });
 
+  it("ships every deep-space model exactly as its provenance record describes", () => {
+    const records = new Map([
+      ["jwst", "jwst"], ["voyager-1", "voyager"], ["voyager-2", "voyager"], ["juno-spacecraft", "juno"],
+      ["parker-solar-probe", "parker-solar-probe"],
+    ]);
+    for (const [id, file] of records) {
+      const url = spacecraftModelUrl(id);
+      expect(url, id).toBe(`/models/${file}-nasa.glb`);
+      const record = JSON.parse(readFileSync(publicFile(`/models/${file}-source.json`), "utf8")) as Record<string, string>;
+      const installed = createHash("sha256").update(readFileSync(publicFile(url ?? ""))).digest("hex");
+      expect(installed, id).toBe(record.outputSha256);
+      expect(record.source, id).toMatch(/^https:\/\/assets\.science\.nasa\.gov\//);
+    }
+    // NASA publishes no web model of New Horizons: it keeps its illustrative marker.
+    expect(hasSpacecraftModel("new-horizons")).toBe(false);
+  });
+
   it("releases each geometry, material and texture of a model once", () => {
     const counts = new Map<string, number>();
     const track = (name: string, target: { addEventListener: (type: "dispose", fn: () => void) => void }) =>
