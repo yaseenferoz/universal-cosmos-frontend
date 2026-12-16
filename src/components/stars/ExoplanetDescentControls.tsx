@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronUp, RotateCcw, Sun } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronUp, RotateCcw, Sun, Sunrise, Sunset } from "lucide-react";
 import { useMemo, useState } from "react";
 import { exoplanetLanding, landingId } from "../../engine/stars/exoplanetLanding";
 import { useLunarStore } from "../../stores/lunarStore";
@@ -7,6 +7,7 @@ import { initialLunarTelemetry } from "../../types/lunar";
 import { MovementButton } from "../controls/LunarSurfaceControls";
 import { starDisplayName } from "../../data/stars/starCatalog";
 import { formatNumber } from "./format";
+import type { DayPhaseTarget } from "../../engine/stars/dayPhase";
 import { useStarCatalog } from "./useStarCatalog";
 
 /** Descend to the focused exoplanet, walk or fly there, and return to orbit. */
@@ -28,7 +29,7 @@ export function ExoplanetDescentControls() {
     : t.phase === "ascending" ? "RETURNING TO ORBIT" : t.phase === "loading" ? "PREPARING ENVIRONMENT" : active ? "DESCENDING" : "PLANETARY EXPLORATION";
   const name = landing.object.name;
   return <>
-    <section className={`lunar-controls glass exoplanet-descent ${active ? "is-active" : ""} ${collapsed ? "is-collapsed" : "is-expanded"}`}
+    <section data-hud="" className={`lunar-controls glass exoplanet-descent ${active ? "is-active" : ""} ${collapsed ? "is-collapsed" : "is-expanded"}`}
       data-exploration-mode={landing.mode} aria-label={`${name} exploration`}>
       <span className="eyebrow">{phase}</span>
       <h2>
@@ -48,6 +49,9 @@ export function ExoplanetDescentControls() {
         <button className="lunar-primary face-star" onClick={() => useStellarStore.getState().faceStar()}>
           <Sun size={14} /> Face {starDisplayName(catalog, stellar.focused)}
         </button>
+      )}
+      {exploring && catalog && stellar && (
+        <DayPhaseControls starName={starDisplayName(catalog, stellar.focused)} locked={landing.tidallyLocked} starAltitudeDeg={t.solarAltitudeDeg} />
       )}
       <div hidden={collapsed} id="exoplanet-descent-details">
         <p>{landing.descriptor.environment.description}</p>
@@ -79,4 +83,45 @@ export function ExoplanetDescentControls() {
       </div>
     </div>}
   </>;
+}
+
+/**
+ * Sunrise, noon and sunset where the explorer stands, as a time-lapse. A tidally locked
+ * planet's star never moves in its sky, so there the same buttons travel across the surface
+ * to where the star stands low or overhead.
+ */
+function DayPhaseControls({ starName, locked, starAltitudeDeg }: { starName: string; locked: boolean; starAltitudeDeg: number }) {
+  const show = (target: DayPhaseTarget) => useStellarStore.getState().showDayPhase(target);
+  return (
+    <div className="day-phase">
+      {starAltitudeDeg < -1 && (
+        <p className="day-phase-note">Night here: {starName} is {Math.abs(starAltitudeDeg).toFixed(0)}° below the horizon.</p>
+      )}
+      <div className="day-phase-buttons" role="group" aria-label={locked ? `Travel to see ${starName}` : "Time of day"}>
+        {locked ? <>
+          <button type="button" onClick={() => show("sunrise")} title={`Travel to the twilight band, where ${starName} stands on the horizon`}>
+            <Sunrise size={14} aria-hidden="true" /> Twilight band
+          </button>
+          <button type="button" onClick={() => show("noon")} title={`Travel to where ${starName} stands overhead`}>
+            <Sun size={14} aria-hidden="true" /> Star overhead
+          </button>
+        </> : <>
+          <button type="button" onClick={() => show("sunrise")} title="Time-lapse to sunrise here">
+            <Sunrise size={14} aria-hidden="true" /> Sunrise
+          </button>
+          <button type="button" onClick={() => show("noon")} title="Time-lapse to local noon">
+            <Sun size={14} aria-hidden="true" /> Noon
+          </button>
+          <button type="button" onClick={() => show("sunset")} title="Time-lapse to sunset here">
+            <Sunset size={14} aria-hidden="true" /> Sunset
+          </button>
+        </>}
+      </div>
+      <p className="day-phase-note">
+        {locked
+          ? `Tidally locked: ${starName} never moves in this sky, so these travel across the surface.`
+          : "The day length is assumed, so the local time is yours to choose."}
+      </p>
+    </div>
+  );
 }

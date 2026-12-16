@@ -79,10 +79,16 @@ export class DeepSkyLayer {
   private magnitudeLimit = 6.5;
   private skyVisibility = 1;
   private readonly scratch = new Vector3();
+  private readonly screenPoint = new Vector3();
+  private readonly screenForward = new Vector3();
+  /** Per galaxy 10^(-0.4 M_V): display luminosity is this times displayLuminosity(0, limit). */
+  private galaxyLuminosityUnits = new Float32Array(0);
+  /** galaxyAppearance's result (reused: the label and pick passes visit ~44,000 galaxies). */
+  private readonly look = { rho: 0, flux: 0 };
 
   constructor(options: DeepSkyLayerOptions) {
     const compact = options.mobile || options.quality === "low";
-    this.maps = new GalaxyMaps(options.renderer, compact);
+    this.maps = new GalaxyMaps(compact);
     this.mapTexels = [compact ? 256 : 512, compact ? 1024 : 2048];
     this.volumes = new DeepVolumes(this.maps.atlas, this.maps.milkyWay, this.mapTexels, this.noise);
     this.volumes.setQuality(options.quality);
@@ -126,6 +132,7 @@ export class DeepSkyLayer {
   setCatalog(catalog: DeepSkyCatalog): void {
     if (this.catalog) return;
     this.catalog = catalog;
+    this.galaxyLuminosityUnits = Float32Array.from(catalog.galaxies.absMagV, (absMag) => 10 ** (-0.4 * absMag));
     this.group.remove(this.galaxies.points);
     this.galaxies.dispose();
     this.galaxies = new GalaxyField(catalog.galaxies, galaxyShapes(catalog.galaxies), this.maps.atlas, this.maps.milkyWay, this.mapTexels);
@@ -238,6 +245,18 @@ export class DeepSkyLayer {
       ...(galaxySpecs.some((spec) => spec.key === milkyWay) ? [] : [{ index: milkyWay, fade: 1 - this.milkyWayFade }]),
     ].slice(0, MAX_DETAILED));
     this.nebulae?.setDetailed(nebulaSpecs.map((s) => ({ index: s.key, fade: s.fade })));
+  }
+
+  /** Advance the star-cluster build while the view is hidden; true while more remains. */
+  buildInBackground(): boolean {
+    if (!this.clusters || this.clusters.ready) return false;
+    this.clusters.buildStep();
+    return !this.clusters.ready;
+  }
+
+  /** Whether the star clusters' bright stars exist (built in frames or in the background). */
+  get clustersBuilt(): boolean {
+    return this.clusters?.ready ?? false;
   }
 
   /** Far plane needed so no volume is clipped (0 when none is shown). */
@@ -369,28 +388,39 @@ export class DeepSkyLayer {
   }
 
   private screen(local: Vector3, camera: PerspectiveCamera, width: number, height: number): { x: number; y: number } | null {
-    const forward = camera.getWorldDirection(this.scratch.clone());
-    if (local.clone().sub(camera.position).dot(forward) <= 0) return null;
-    const p = local.clone().project(camera);
+    const forward = camera.getWorldDirection(this.screenForward);
+    if (this.screenPoint.copy(local).sub(camera.position).dot(forward) <= 0) return null;
+    const p = this.screenPoint.copy(local).project(camera);
     if (Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) return null;
     return { x: ((p.x + 1) * width) / 2, y: ((1 - p.y) * height) / 2 };
   }
 
-  /** Visible galaxies' apparent radius (px) and display flux at the eye; null when not drawn. */
-  private galaxyAppearance(index: number, eye: Vector3, focalPx: number, local: Vector3): { rho: number; flux: number } | null {
+  /** displayLuminosity(0, current limit): times a galaxy's luminosity unit gives its display luminosity. */
+  private luminosityScale(): number {
+    return displayLuminosity(0, this.magnitudeLimit + this.exposure);
+  }
+
+  /**
+   * Visible galaxies' apparent radius (px) and display flux at the eye, in `this.look` (reused);
+   * null when not drawn. `scale` is luminosityScale(), hoisted out of the loops over the catalogue.
+   */
+  private galaxyAppearance(index: number, eye: Vector3, focalPx: number, local: Vector3, scale: number): { rho: number; flux: number } | null {
     const milkyWay = index === this.galaxies.milkyWayIndex;
     const catalog = this.catalog?.galaxies;
     if (!milkyWay && !catalog) return null;
     this.galaxies.heliocentric(index, local).sub(this.origin);
     const radius = milkyWay ? MILKY_WAY.displayRadiusPc : catalog!.radiusPc[index];
     const distance = Math.max(local.distanceTo(eye), 1e-9);
-    const luminosity = displayLuminosity(milkyWay ? MILKY_WAY.absMagV : catalog!.absMagV[index], this.magnitudeLimit + this.exposure);
+    const luminosity = scale * (milkyWay ? 10 ** (-0.4 * MILKY_WAY.absMagV) : this.galaxyLuminosityUnits[index]);
     if (milkyWay && (this.milkyWayFade < 0.5 || distance < radius * 1.5)) return null;
     const rho = (radius / distance) * focalPx;
     const flux = luminosity / (distance * distance);
     const surface = (luminosity * REFERENCE_PIXEL_SR) / (radius * radius);
     const visible = rho < 1.5 ? flux > 0.05 : surface > 0.01;
-    return visible ? { rho, flux } : null;
+    if (!visible) return null;
+    this.look.rho = rho;
+    this.look.flux = flux;
+    return this.look;
   }
 
   /** Nearest galaxy, nebula or the Milky Way to a click (CSS px within the canvas), or null. */
@@ -409,9 +439,10 @@ export class DeepSkyLayer {
     };
     const count = this.catalog?.galaxies.count ?? 0;
     const local = new Vector3();
+    const scale = this.luminosityScale();
     for (let i = 0; i <= count; i++) {
       const index = i === count ? this.galaxies.milkyWayIndex : i;
-      const look = this.galaxyAppearance(index, eye, focalPx, local);
+      const look = this.galaxyAppearance(index, eye, focalPx, local, scale);
       if (look) consider(this.galaxyRef(index), local, look.rho);
     }
     this.catalog?.nebulae.nebulae.forEach((nebula, i) => {
@@ -432,9 +463,20 @@ export class DeepSkyLayer {
     const galaxies: { key: number; rank: number }[] = [];
     const count = this.catalog?.galaxies.count ?? 0;
     const local = new Vector3();
+    const scale = this.luminosityScale();
+    // A label needs rho >= 6 px or flux >= 8, i.e. a distance d with d^2 <= (r f / 6)^2 or
+    // d^2 <= L / 8: a cheap test on the raw arrays skips the ~44,000 galaxies that cannot qualify.
+    const positions = this.catalog?.galaxies.positions, radii = this.catalog?.galaxies.radiusPc;
+    const cx = this.origin.x + eye.x, cy = this.origin.y + eye.y, cz = this.origin.z + eye.z;
+    const radiusFactor = (focalPx * focalPx) / 36, fluxFactor = scale / 8;
     for (let i = 0; i <= count; i++) {
       const index = i === count ? this.galaxies.milkyWayIndex : i;
-      const look = this.galaxyAppearance(index, eye, focalPx, local);
+      if (i < count && positions && radii) {
+        const dx = positions[i * 3] - cx, dy = positions[i * 3 + 1] - cy, dz = positions[i * 3 + 2] - cz;
+        const reach = Math.max(radii[i] * radii[i] * radiusFactor, this.galaxyLuminosityUnits[i] * fluxFactor);
+        if (dx * dx + dy * dy + dz * dz > reach) continue;
+      }
+      const look = this.galaxyAppearance(index, eye, focalPx, local, scale);
       if (!look || (look.rho < 6 && look.flux < 8)) continue;
       if (!this.screen(local, camera, width, height)) continue;
       const name = index === this.galaxies.milkyWayIndex ? "Milky Way" : this.catalog?.galaxies.names[index]?.[0] ?? "";
@@ -455,7 +497,8 @@ export class DeepSkyLayer {
     const nebulae: { key: number; rank: number }[] = [];
     this.catalog?.nebulae.nebulae.forEach((nebula, i) => {
       if (nebula.kind === "dark" && !sameDeep(this.selected, { kind: "nebula", index: i })) return;
-      const local = new Vector3(...nebula.position).sub(this.origin);
+      const p = nebula.position;
+      local.set(p[0] - this.origin.x, p[1] - this.origin.y, p[2] - this.origin.z);
       const rho = (nebula.radiusPc / Math.max(local.distanceTo(eye), 1e-9)) * focalPx;
       if (rho < 8 || !this.screen(local, camera, width, height)) return;
       // Named objects (common names, Messier, NGC) first; survey designations need to be large.
@@ -486,17 +529,19 @@ export class DeepSkyLayer {
     })));
   }
 
-  positionLabels(camera: PerspectiveCamera, width: number, height: number): void {
+  /** `covered` hides labels that would fall under an interface panel (see hudShelter). */
+  positionLabels(camera: PerspectiveCamera, width: number, height: number,
+    covered?: (x: number, y: number, textLength: number) => boolean): void {
     const local = new Vector3();
     this.galaxyLabels.place((key) => {
       this.galaxies.heliocentric(key, local).sub(this.origin);
       return this.screen(local, camera, width, height);
-    });
+    }, covered);
     this.nebulaLabels.place((key) => {
       const nebula = this.catalog?.nebulae.nebulae[key];
       return nebula ? this.screen(local.set(...nebula.position).sub(this.origin), camera, width, height) : null;
-    });
-    this.clusterLabels.place((key) => (this.clusters ? this.screen(this.clusters.localPosition(key, local), camera, width, height) : null));
+    }, covered);
+    this.clusterLabels.place((key) => (this.clusters ? this.screen(this.clusters.localPosition(key, local), camera, width, height) : null), covered);
   }
 
   hideLabels(): void {

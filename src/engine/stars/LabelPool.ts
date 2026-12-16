@@ -14,6 +14,12 @@ export class LabelPool {
   private readonly buttons: HTMLButtonElement[] = [];
   private keys: (number | undefined)[] = [];
   private readonly variants: (string | undefined)[] = [];
+  // What each button currently shows, so passes write the DOM only where something changed
+  // (several pools are reassigned five times a second and positioned every frame).
+  private readonly texts: (string | undefined)[] = [];
+  private readonly selected: (boolean | undefined)[] = [];
+  private readonly hidden: boolean[] = [];
+  private readonly transforms: string[] = [];
 
   constructor(root: HTMLElement, count: number, private readonly className: string, signal: AbortSignal,
     handlers: { select: (key: number) => void; open: (key: number) => void }) {
@@ -21,6 +27,8 @@ export class LabelPool {
       const button = document.createElement("button");
       button.className = className;
       button.hidden = true;
+      this.hidden.push(true);
+      this.transforms.push("");
       const key = () => Number(button.dataset.key);
       button.addEventListener("click", () => { if (Number.isInteger(key())) handlers.select(key()); }, { signal });
       button.addEventListener("dblclick", () => { if (Number.isInteger(key())) handlers.open(key()); }, { signal });
@@ -34,29 +42,51 @@ export class LabelPool {
     this.keys = this.buttons.map((button, slot) => {
       const item = items[slot];
       if (!item) {
-        button.hidden = true;
+        this.setHidden(slot, true);
         return undefined;
       }
-      button.dataset.key = String(item.key);
-      if (button.textContent !== item.text) button.textContent = item.text;
-      button.classList.toggle("is-selected", item.selected);
+      if (this.keys[slot] !== item.key) button.dataset.key = String(item.key);
+      if (this.texts[slot] !== item.text) {
+        button.textContent = item.text;
+        this.texts[slot] = item.text;
+      }
       if (this.variants[slot] !== item.variant) {
         button.className = item.variant ? `${this.className} ${item.variant}` : this.className;
-        button.classList.toggle("is-selected", item.selected);
         this.variants[slot] = item.variant;
+        this.selected[slot] = undefined;
+      }
+      if (this.selected[slot] !== item.selected) {
+        button.classList.toggle("is-selected", item.selected);
+        this.selected[slot] = item.selected;
       }
       return item.key;
     });
   }
 
-  /** Position shown labels; `locate` returns CSS pixels for a key, or null to hide it. */
-  place(locate: (key: number) => { x: number; y: number } | null): void {
+  /**
+   * Position shown labels; `locate` returns CSS pixels for a key, or null to hide it. `covered`
+   * (e.g. HudShelter.covers) hides labels whose text would fall under an interface panel.
+   */
+  place(locate: (key: number) => { x: number; y: number } | null,
+    covered?: (x: number, y: number, textLength: number) => boolean): void {
     this.buttons.forEach((button, slot) => {
       const key = this.keys[slot];
       if (key === undefined) return;
-      const at = locate(key);
-      button.hidden = at === null;
-      if (at) button.style.transform = `translate(${at.x + 10}px,${at.y - 8}px)`;
+      let at = locate(key);
+      if (at && covered?.(at.x, at.y, this.texts[slot]?.length ?? 0)) at = null;
+      this.setHidden(slot, at === null);
+      if (!at) return;
+      const transform = `translate(${at.x + 10}px,${at.y - 8}px)`;
+      if (this.transforms[slot] !== transform) {
+        button.style.transform = transform;
+        this.transforms[slot] = transform;
+      }
     });
+  }
+
+  private setHidden(slot: number, hidden: boolean): void {
+    if (this.hidden[slot] === hidden) return;
+    this.buttons[slot].hidden = hidden;
+    this.hidden[slot] = hidden;
   }
 }

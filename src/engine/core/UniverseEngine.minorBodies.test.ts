@@ -60,6 +60,8 @@ function harness(selected: ObjectId = "earth", extra: ObjectId[] = []): Harness 
     minor: [],
     minorCursor: 0,
     minorMode: null,
+    // Sky-star picking is not exercised here (see SkyStarIndex.test.ts).
+    gateway: { update: () => undefined, clear: () => undefined, selectedStar: null },
     // Craft on JPL trajectories; vertex placement is not exercised here.
     trails: new Map(objects.filter(({ id }) => hasTrajectory(id)).map(({ id }) => [id, {
       trail: new SpacecraftTrail(id),

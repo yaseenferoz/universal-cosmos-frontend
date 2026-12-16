@@ -11,6 +11,15 @@ import type { Quality } from "../../types/celestial";
 import { initialAdaptiveResolution, nextAdaptiveResolution, qualityConfig } from "./quality";
 import { boundedRenderPixelRatio, HDRPipeline } from "./HDRPipeline";
 
+/** Longest a background compile is awaited before its programs are used regardless. */
+const COMPILE_WAIT_LIMIT_MS = 10_000;
+
+/** Linked (non-blocking query via KHR_parallel_shader_compile; always true without it). */
+function programReady(program: unknown): boolean {
+  const status = program as { isReady?: () => boolean };
+  return typeof status.isReady !== "function" || status.isReady() === true;
+}
+
 export class RendererManager {
   readonly renderer: WebGLRenderer;
   private quality: Quality = "auto";
@@ -88,6 +97,44 @@ export class RendererManager {
       return this.renderer.compileAsync(object, camera, scene).then(() => undefined);
     } finally {
       this.renderer.setRenderTarget(previous);
+    }
+  }
+  /**
+   * Like compileAsync, for a state the frames are not drawing yet (e.g. sunlight shadows about
+   * to switch): resolves once the programs this compile created are linked. compileAsync
+   * watches each material's current program, which the frames meanwhile point back at the
+   * variant they still draw, so it would resolve early.
+   */
+  compileVariants(object: Object3D, camera: Camera, scene: Scene): Promise<void> {
+    const before = new Set(this.renderer.info.programs ?? []);
+    const previous = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.pipeline.sceneTarget);
+    try {
+      this.renderer.compile(object, camera, scene);
+    } finally {
+      this.renderer.setRenderTarget(previous);
+    }
+    const created = (this.renderer.info.programs ?? []).filter((program) => !before.has(program));
+    const started = performance.now();
+    return new Promise((resolve) => {
+      const check = () => {
+        if (created.every(programReady) || performance.now() - started > COMPILE_WAIT_LIMIT_MS) resolve();
+        else setTimeout(check, 16);
+      };
+      check();
+    });
+  }
+  /**
+   * Make the first use of every linked program now. Three then reads the link log, uniforms and
+   * attributes: synchronous round trips to the GPU process, which at a busy moment (a view
+   * hand-over while the browser paints the panels that appear with it) wait behind all queued
+   * GPU work, seconds when the browser's own shader cache is cold. Unlinked programs are skipped.
+   */
+  settlePrograms(): void {
+    for (const program of this.renderer.info.programs ?? []) {
+      if (!programReady(program)) continue;
+      program.getUniforms();
+      program.getAttributes();
     }
   }
   endFrame(): void { this.pipeline.endFrame(); }

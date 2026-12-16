@@ -1,4 +1,5 @@
 import { UniverseViewport } from "../features/exploration/UniverseViewport";
+import { KEEP_HIDDEN_VIEWS } from "../features/viewRetention";
 import { TopBar } from "../components/layout/TopBar";
 import { ExplorationRail } from "../components/layout/ExplorationRail";
 import { ObjectInformation } from "../components/information/ObjectInformation";
@@ -42,42 +43,48 @@ export function App() {
   useExplorationShortcuts(!stationActive);
   useLiveSpacecraft();
   const starDescent = useStellarStore((state) => !!state.telemetry?.descending);
+  const lowQuality = useExplorationStore((s) => s.quality === "low");
+  const starsWarm = useExplorationStore((s) => s.starsWarm);
   if (stationActive) return <StationExperience />;
-  // Star mode hands the screen to the descent panel while exploring an exoplanet.
-  if (viewMode === "stars")
-    return (
-      <main className={`universe-app view-stars ${starDescent ? "is-lunar-active" : ""} ${diagnostics ? "has-diagnostics" : ""}`}>
-        <StellarViewport />
-        <div className="viewport-vignette" />
-        <TopBar />
-        <ExplorationRail />
-        {!starDescent && <StellarHud />}
-        {!starDescent && <StarInformation />}
-        <ExoplanetDescentControls />
-        {dialog === "search" && <StarSearchDialog />}
-        {dialog === "settings" && <SettingsDialog />}
-        {dialog === "help" && <HelpDialog />}
-      </main>
-    );
+  const stars = viewMode === "stars";
+  // One continuous space: on desktop both views stay mounted, the hidden one paused, so moving
+  // between the Solar System and the stars is instant. Phones and the low preset free it.
+  const keepHidden = KEEP_HIDDEN_VIEWS && !lowQuality;
+  const universeMounted = !stars || keepHidden;
+  const stellarMounted = stars || (keepHidden && starsWarm);
+  const className = stars
+    ? `universe-app view-stars ${starDescent ? "is-lunar-active" : ""} ${diagnostics ? "has-diagnostics" : ""}`
+    : `universe-app view-${viewMode} ${lunarActive ? "is-lunar-active" : ""} ${hasExplorationControls ? "has-exploration-controls" : ""} ${selectedId === "sun" && viewMode === "exploration" ? "is-solar-observation" : ""} ${diagnostics ? "has-diagnostics" : ""}`;
   return (
-    <main
-      className={`universe-app view-${viewMode} ${lunarActive ? "is-lunar-active" : ""} ${hasExplorationControls ? "has-exploration-controls" : ""} ${selectedId === "sun" && viewMode === "exploration" ? "is-solar-observation" : ""} ${diagnostics ? "has-diagnostics" : ""}`}
-    >
-      <UniverseViewport />
+    <main className={className}>
+      {universeMounted && <UniverseViewport active={!stars} />}
+      {stellarMounted && <StellarViewport active={stars} />}
       <div className="viewport-vignette" />
       <TopBar />
       <ExplorationRail />
-      <ViewportAnnotations />
-      <ObjectInformation />
-      <LunarSurfaceControls />
-      <PlanetaryDescentControls key={selectedId} />
-      <SolarObservationControls />
-      <ViewingActions />
-      <RenderingDiagnostics />
-      {viewMode === "overview" && <ObjectDock />}
-      <BottomControls />
-      <LoadingScreen />
-      {dialog === "search" && <SearchDialog />}
+      {stars ? (
+        // Star mode hands the screen to the descent panel while exploring an exoplanet.
+        <>
+          {!starDescent && <StellarHud />}
+          {!starDescent && <StarInformation />}
+          <ExoplanetDescentControls />
+          {dialog === "search" && <StarSearchDialog />}
+        </>
+      ) : (
+        <>
+          <ViewportAnnotations />
+          <ObjectInformation />
+          <LunarSurfaceControls />
+          <PlanetaryDescentControls key={selectedId} />
+          <SolarObservationControls />
+          <ViewingActions />
+          <RenderingDiagnostics />
+          {viewMode === "overview" && <ObjectDock />}
+          <BottomControls />
+          <LoadingScreen />
+          {dialog === "search" && <SearchDialog />}
+        </>
+      )}
       {dialog === "settings" && <SettingsDialog />}
       {dialog === "help" && <HelpDialog />}
     </main>

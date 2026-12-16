@@ -1,5 +1,5 @@
 import { positionModelAt } from "../../engine/ephemeris/positionModel";
-import { Info, MoonStar, MousePointer2 } from "lucide-react";
+import { Info, MoonStar, MousePointer2, Sparkles } from "lucide-react";
 import { useExplorationStore } from "../../stores/explorationStore";
 import { useRenderingStore } from "../../stores/renderingStore";
 
@@ -10,6 +10,7 @@ export function ViewportAnnotations() {
   const imagery = useExplorationStore((s) => s.imageryStatus);
   const days = useExplorationStore((s) => s.simulationDays);
   const epoch = useExplorationStore((s) => s.simulationEpoch);
+  const atOuterEdge = useExplorationStore((s) => s.atOuterEdge);
   const object = objects.find((item) => item.id === selectedId);
   const sunlit = useRenderingStore((s) => s.telemetry.targetSunlitFraction);
   const casterId = useRenderingStore((s) => s.telemetry.targetShadowCasterId);
@@ -64,15 +65,27 @@ export function ViewportAnnotations() {
           </button>
         )}
       </div>
-      <div className="interaction-hint">
-        <MousePointer2 size={12} />
-        <span className="desktop-hint">
-          Drag to look<span>·</span>Scroll to approach
-        </span>
-        <span className="touch-hint">
-          Drag to look<span>·</span>Pinch to approach
-        </span>
-      </div>
+      {atOuterEdge ? (
+        <div className="interaction-hint edge-hint" role="status">
+          <Sparkles size={12} aria-hidden="true" />
+          <span className="desktop-hint">
+            Outer edge of the Solar System view<span>·</span>Keep scrolling out to continue among the stars
+          </span>
+          <span className="touch-hint">
+            Outer edge<span>·</span>Keep pinching in to continue among the stars
+          </span>
+        </div>
+      ) : (
+        <div className="interaction-hint">
+          <MousePointer2 size={12} />
+          <span className="desktop-hint">
+            Drag to look<span>·</span>Scroll to approach<span>·</span>Click a star to select it
+          </span>
+          <span className="touch-hint">
+            Drag to look<span>·</span>Pinch to approach<span>·</span>Tap a star
+          </span>
+        </div>
+      )}
       <div className="model-context">
         JPL-BASED POSITIONS<span>·</span>NOT FOR NAVIGATION
       </div>

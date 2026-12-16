@@ -16,6 +16,8 @@ export class StellarCamera {
   minDistance = 1e-9;
   maxDistance = 5000;
   enabled = true;
+  /** performance.now() of the last zoom-in by the user (wheel, pinch or keys). */
+  lastInwardZoom = Number.NEGATIVE_INFINITY;
   /** Goals that input moves; the camera eases toward them (frame-rate independent). */
   private goalYaw = this.yaw;
   private goalPitch = this.pitch;
@@ -86,6 +88,7 @@ export class StellarCamera {
 
   /** Change the goal distance by a factor e^logFactor, within the limits. */
   zoomBy(logFactor: number): void {
+    if (logFactor < 0) this.lastInwardZoom = performance.now();
     this.goalLogDistance = MathUtils.clamp(this.goalLogDistance + logFactor, Math.log(this.minDistance), Math.log(this.maxDistance));
   }
 

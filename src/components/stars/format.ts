@@ -19,6 +19,15 @@ export function distanceText(pc: number): string {
   return `${ly < 10 ? ly.toFixed(2) : Math.round(ly).toLocaleString("en-US")} light-years`;
 }
 
+/** Travel speed in km/s, AU/s or light-years per second, whichever reads best. */
+export function speedText(pcPerS: number): string {
+  const lyPerS = pcPerS * LY_PER_PC;
+  const auPerS = pcPerS * AU_PER_PC;
+  if (lyPerS >= 0.1) return `${lyPerS < 10 ? lyPerS.toFixed(1) : Math.round(lyPerS).toLocaleString("en-US")} light-years/s`;
+  if (auPerS >= 1) return `${auPerS < 10 ? auPerS.toFixed(1) : Math.round(auPerS).toLocaleString("en-US")} AU/s`;
+  return `${Math.round(auPerS * KM_PER_AU).toLocaleString("en-US")} km/s`;
+}
+
 /** Size in light-years (or parsecs below a light-year), for nebulae and galaxies. */
 export function sizeText(pc: number): string {
   const ly = pc * LY_PER_PC;

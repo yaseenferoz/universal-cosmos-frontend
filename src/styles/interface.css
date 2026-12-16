@@ -1908,3 +1908,92 @@ p {
     scroll-behavior: auto !important;
   }
 }
+.interaction-hint.edge-hint {
+  color: #a9c3e4;
+}
+/* A real catalogue star selected in the Solar System sky (engine-positioned). */
+.sky-star-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.sky-star-ring {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #b9d4f5c0;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #7fb0ff40;
+}
+.sky-star-card {
+  position: absolute;
+  left: 18px;
+  top: -16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  border: 1px solid #ffffff1c;
+  border-radius: 10px;
+  background: #070b12e6;
+  color: #dce5f2;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.sky-star-card strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sky-star-card span {
+  display: block;
+  font-size: 10px;
+  color: #8ea2bd;
+}
+.sky-star-travel,
+.sky-star-close {
+  min-height: 32px;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  background: #ffffff0d;
+  color: #dce5f2;
+  font-size: 11px;
+  cursor: pointer;
+}
+.sky-star-travel {
+  padding: 0 12px;
+}
+.sky-star-close {
+  min-width: 32px;
+  font-size: 15px;
+  line-height: 1;
+}
+.sky-star-travel:hover,
+.sky-star-close:hover {
+  background: #ffffff1f;
+}
+.sky-star-travel:focus-visible,
+.sky-star-close:focus-visible {
+  outline: 2px solid #a7c9ef;
+  outline-offset: 1px;
+}
+/* Travelling: the ring stays on the destination as a reticle; nothing to press. */
+.sky-star-marker.is-travelling .sky-star-travel,
+.sky-star-marker.is-travelling .sky-star-close {
+  display: none;
+}
+.sky-star-marker.is-travelling .sky-star-card {
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .sky-star-card {
+    left: -90px;
+    top: 18px;
+  }
+}

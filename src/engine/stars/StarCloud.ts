@@ -2,6 +2,7 @@ import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial, Vector3,
 } from "three";
 import type { StarCatalog } from "../../data/stars/starCatalog";
+import { StarStreaks } from "./StarStreaks";
 import { blackbodyLinearRgbFast, bvToTemperature, luminositySolar, radiusSolar, stellarEstimate } from "./stellarPhysics";
 
 /** Parsecs per solar radius. */
@@ -86,6 +87,8 @@ export class StarCloud {
   readonly radiusPc: Float32Array;
   /** Estimated effective temperature per star, kelvin. */
   readonly temperatureK: Float32Array;
+  /** Motion trails of the same stars during fast travel (add `streaks.lines` to the scene). */
+  readonly streaks: StarStreaks;
   private readonly positions: Float32Array;
 
   constructor(private readonly catalog: StarCatalog) {
@@ -114,6 +117,7 @@ export class StarCloud {
     geometry.setAttribute("absMag", new BufferAttribute(catalog.absMag, 1));
     geometry.setAttribute("starColor", new BufferAttribute(colors, 3));
     geometry.setAttribute("radiusPc", new BufferAttribute(this.radiusPc, 1));
+    this.streaks = new StarStreaks(this.positions, catalog.absMag, colors);
     this.rebase(new Vector3());
     const material = createStarMaterial();
     this.points = new Points(geometry, material);
@@ -132,6 +136,7 @@ export class StarCloud {
     }
     const attribute = this.points?.geometry.getAttribute("position");
     if (attribute) attribute.needsUpdate = true;
+    this.streaks?.rebased();
   }
 
   /** A star's position relative to the current origin. */
@@ -157,5 +162,6 @@ export class StarCloud {
   dispose(): void {
     this.points.geometry.dispose();
     this.points.material.dispose();
+    this.streaks.dispose();
   }
 }

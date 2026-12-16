@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { SpaceHandoff } from "../engine/navigation/SpaceHandoff";
 import type { CelestialObject, ObjectId, Quality } from "../types/celestial";
 import { SIMULATION_EPOCH } from "../data/catalog";
 import { daysSinceModelEpoch, REAL_TIME_DAYS_PER_SECOND } from "../utils/simulationTime";
@@ -40,6 +41,12 @@ interface ExplorationState {
   focusRequest: number;
   resetViewRequest: number;
   resetTimeRequest: number;
+  /** The camera is at the outer limit (zooming further out leaves for the star map). */
+  atOuterEdge: boolean;
+  /** The star map may be built ahead, hidden, so going there is instant (desktop). */
+  starsWarm: boolean;
+  /** Arrival from the star map, not yet handed to the engine (it may not be mounted yet). */
+  solarArrival: SpaceHandoff | null;
   selectObject: (id: ObjectId) => void;
   clearSelection: () => void;
   setInformationOpen: (open: boolean) => void;
@@ -55,6 +62,8 @@ interface ExplorationState {
   openCollection: (collection: string) => void;
   resetView: () => void;
   resetTime: () => void;
+  /** Return from the star map: the Sun in focus, the camera where the star map's was. */
+  arriveFromStars: (handoff: SpaceHandoff) => void;
 }
 
 export const useExplorationStore = create<ExplorationState>((set) => ({
@@ -84,6 +93,9 @@ export const useExplorationStore = create<ExplorationState>((set) => ({
   focusRequest: 0,
   resetViewRequest: 0,
   resetTimeRequest: 0,
+  atOuterEdge: false,
+  starsWarm: false,
+  solarArrival: null,
   selectObject: (id) =>
     set((state) => ({
       selectedId: id,
@@ -118,6 +130,8 @@ export const useExplorationStore = create<ExplorationState>((set) => ({
   setViewMode: (viewMode) =>
     set((state) => ({
       viewMode,
+      starsWarm: state.starsWarm || viewMode === "stars",
+      atOuterEdge: false,
       selectedId:
         viewMode === "overview"
           ? null
@@ -135,7 +149,7 @@ export const useExplorationStore = create<ExplorationState>((set) => ({
   openDialog: (dialog) => set({ dialog, mobileNavigationOpen: false }),
   // Collections (galaxies, nebulae) open the star map's search on that collection.
   openCollection: (collection) =>
-    set({ collection, viewMode: "stars", dialog: "search", informationOpen: false, mobileNavigationOpen: false, cameraMode: "orbit" }),
+    set({ collection, viewMode: "stars", starsWarm: true, atOuterEdge: false, dialog: "search", informationOpen: false, mobileNavigationOpen: false, cameraMode: "orbit" }),
   resetView: () =>
     set((state) => ({
       resetViewRequest: state.resetViewRequest + 1,
@@ -153,4 +167,17 @@ export const useExplorationStore = create<ExplorationState>((set) => ({
       simulationDays: daysSinceModelEpoch(Date.now(), state.simulationEpoch),
       resetTimeRequest: state.resetTimeRequest + 1,
     })),
+  arriveFromStars: (handoff) =>
+    set({
+      viewMode: "exploration",
+      selectedId: "sun",
+      lastTargetId: "sun",
+      solarArrival: handoff,
+      informationOpen: false,
+      mobileNavigationOpen: false,
+      dialog: null,
+      cameraMode: "orbit",
+      imageryStatus: null,
+      atOuterEdge: false,
+    }),
 }));

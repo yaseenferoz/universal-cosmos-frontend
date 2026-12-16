@@ -50,7 +50,7 @@ export function PlanetInformation({ catalog, system, index }: { catalog: StarCat
     useLunarStore.getState().beginDescent();
   };
   return (
-    <section className="object-information is-expanded glass star-information planet-information" aria-label={`${planet.name} information`}>
+    <section data-hud="" className="object-information is-expanded glass star-information planet-information" aria-label={`${planet.name} information`}>
       <div className="panel-eyebrow">
         <span>EXOPLANET · {host.toUpperCase()}</span>
         <button className="icon-button" aria-label="Close planet information" onClick={() => useStellarStore.getState().select(null)}>

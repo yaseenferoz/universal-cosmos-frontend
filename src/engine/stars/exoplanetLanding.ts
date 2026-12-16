@@ -36,7 +36,8 @@ export interface ExoplanetLanding {
   /** Stellar flux relative to Earth's, when known or computable. */
   insolationEarth?: number;
   gravityMs2: number;
-  gravityFrom: "mass" | "minimum-mass" | "estimated-mass";
+  /** "inconsistent-mass": the archive's mass is denser than pure iron at its radius (see ironMassLimit). */
+  gravityFrom: "mass" | "minimum-mass" | "estimated-mass" | "inconsistent-mass";
   scaleHeightKm?: number;
   summary: string;
   assumptions: string[];
@@ -75,6 +76,15 @@ function massFromRadius(radiusEarth: number): number {
   if (radiusEarth < 1.23) return radiusEarth ** (1 / 0.279);
   if (radiusEarth < 14.3) return (radiusEarth / 0.808) ** (1 / 0.589);
   return 318; // Giants: radius barely depends on mass; Jupiter's mass is the typical value.
+}
+
+/**
+ * Most mass (Earth masses) a pure-iron planet of this radius holds: R ≈ 0.77 M^0.27 (Earth
+ * units), a fit to iron-planet models (Zeng et al. 2016). The archive's composite table can pair
+ * a radius and a mass from different studies; a mass well above this cannot belong to that radius.
+ */
+export function ironMassLimit(radiusEarth: number): number {
+  return (radiusEarth / 0.77) ** (1 / 0.27);
 }
 
 /** Atmospheric scale height (km) for an H₂/He envelope. */
@@ -123,9 +133,11 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   const { size, equilibriumK, look } = describePlanet(planet, system, orbit?.semiMajorAxisAu);
   const radiusKm = size.radiusEarth * EARTH_RADIUS_KM;
   const temperature = equilibriumK ?? 300;
-  const massEarth = planet.massEarth ?? massFromRadius(size.radiusEarth);
+  // 30 % above the iron limit allows for the measurements' errors.
+  const consistent = planet.massEarth === undefined || size.from !== "archive" || planet.massEarth <= 1.3 * ironMassLimit(size.radiusEarth);
+  const massEarth = planet.massEarth !== undefined && consistent ? planet.massEarth : massFromRadius(size.radiusEarth);
   const gravityFrom: ExoplanetLanding["gravityFrom"] = planet.massEarth === undefined ? "estimated-mass"
-    : planet.massKind === "minimum" ? "minimum-mass" : "mass";
+    : !consistent ? "inconsistent-mass" : planet.massKind === "minimum" ? "minimum-mass" : "mass";
   const gravityMs2 = (EARTH_GRAVITY * massEarth) / size.radiusEarth ** 2;
   const tint = starlightTint(system.temperatureK);
   const tidallyLocked = orbit ? expectedTidallyLocked(orbit.semiMajorAxisAu, system.massSolar) : false;
@@ -134,7 +146,9 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   const id = landingId(planet.name);
   const assumptions: string[] = [];
   if (size.from !== "archive") assumptions.push(size.from === "unknown" ? "Size unknown: drawn at Earth's radius." : "Radius estimated from mass (Chen & Kipping 2017).");
-  if (gravityFrom !== "mass") assumptions.push(gravityFrom === "minimum-mass" ? "Gravity uses the minimum mass (M sin i); the true value may be higher." : "Gravity uses a mass estimated from the radius.");
+  if (gravityFrom !== "mass") assumptions.push(gravityFrom === "minimum-mass" ? "Gravity uses the minimum mass (M sin i); the true value may be higher."
+    : gravityFrom === "inconsistent-mass" ? "The archive's mass and radius disagree (denser than pure iron; they come from different studies), so gravity uses a mass estimated from the radius."
+      : "Gravity uses a mass estimated from the radius.");
   assumptions.push(tidallyLocked
     ? "Assumed tidally locked (expected this close to its star): the star stays fixed in the sky."
     : `Rotation unknown: shown with an illustrative ${rotationHours}-hour day.`);

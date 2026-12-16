@@ -7,7 +7,7 @@ import { environmentFor } from "../../data/planetaryEnvironments";
 import { localAtmosphereModel } from "../../data/localAtmosphereModels";
 import { surfaceProfileFor } from "../../data/surfaceProfiles";
 import { giantAtmosphereFor } from "../effects/GiantPlanetAtmosphere";
-import { expectedTidallyLocked, exoplanetLanding, scaleHeightKm, starlightTint } from "./exoplanetLanding";
+import { expectedTidallyLocked, exoplanetLanding, ironMassLimit, scaleHeightKm, starlightTint } from "./exoplanetLanding";
 import { planetBodyFrame } from "./planetRotation";
 import { J2000_JD } from "./keplerOrbit";
 
@@ -56,6 +56,25 @@ describe("exoplanet landings from archive values", () => {
     const landing = exoplanetLanding(cancri, planet(cancri, "55 Cnc e"));
     expect(landing.mode).toBe("surface");
     expect(landing.descriptor.surface?.kind).toBe("volcanic");
+  });
+
+  it("never takes an archive mass limit, or a mass too dense for its radius, as the planet's mass", () => {
+    // Kepler-62 f: the archive gives only an upper limit (< 35 Earth masses); it is not in the file.
+    const kepler62 = system("Kepler-62");
+    const f = kepler62.planets[planet(kepler62, "Kepler-62 f")];
+    expect(f.massEarth).toBeUndefined();
+    const landing = exoplanetLanding(kepler62, planet(kepler62, "Kepler-62 f"));
+    expect(landing.gravityFrom).toBe("estimated-mass");
+    expect(landing.gravityMs2 / 9.807).toBeGreaterThan(1);
+    expect(landing.gravityMs2 / 9.807).toBeLessThan(3);
+    // Pure iron: about 0.77 Earth radii at 1 Earth mass, 1.43 at 10.
+    expect(ironMassLimit(0.77)).toBeCloseTo(1);
+    expect(ironMassLimit(1.434)).toBeCloseTo(10, 0);
+    // A radius from one study paired with a giant's mass from another is set aside.
+    const mixed: PlanetarySystem = { ...kepler62, planets: [{ ...f, radiusEarth: 1.5, massEarth: 300, massKind: "mass" }] };
+    const set = exoplanetLanding(mixed, 0);
+    expect(set.gravityFrom).toBe("inconsistent-mass");
+    expect(set.gravityMs2 / 9.807).toBeLessThan(3);
   });
 
   it("gives distant giants an illustrative day instead of tidal locking", () => {

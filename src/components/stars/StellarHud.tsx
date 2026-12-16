@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { Clock, Galaxy, Orbit, Search, Sparkles, Undo2 } from "lucide-react";
 import { deepDisplayName, MILKY_WAY_REF } from "../../data/deep/deepSky";
 import { starDisplayName } from "../../data/stars/starCatalog";
@@ -6,7 +6,7 @@ import { systemCensus } from "../../data/stars/systemCensus";
 import { LY_PER_PC } from "../../engine/stars/stellarPhysics";
 import { useExplorationStore } from "../../stores/explorationStore";
 import { TIME_RATES, useStellarStore } from "../../stores/stellarStore";
-import { dateText, distanceText } from "./format";
+import { dateText, distanceText, speedText } from "./format";
 import { bundledFallbacks } from "../../services/api/catalogueOrigin";
 import { catalogueSourceMode } from "../../services/api";
 import { useDeepSkyCatalog } from "./useDeepSkyCatalog";
@@ -37,9 +37,27 @@ export function StellarHud() {
   const census = useMemo(() => (catalog ? systemCensus(catalog) : null), [catalog]);
   // Matches the engine's GALAXY_HOSTS_FROM_PC: from here every known system is drawn.
   const galaxyScale = !!telemetry && !telemetry.descending && telemetry.fromSunPc > 800;
+  const dock = useRef<HTMLDivElement>(null);
+  // The dock's height (as --stellar-dock on <main>) lets the information sheet sit above it on
+  // small screens, however many rows the controls wrap into. Measured on resize, not per frame.
+  useLayoutEffect(() => {
+    const element = dock.current;
+    const root = element?.closest<HTMLElement>("main");
+    if (!element || !root) return;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--stellar-dock", `${Math.ceil(element.getBoundingClientRect().height)}px`);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--stellar-dock");
+    };
+  }, []);
   return (
-    <>
-      <div className="scene-caption">
+    // One dock for the caption, controls and hint, laid out together (hud-layout.css) so they
+    // cannot overlap at any size.
+    <div className="stellar-dock" ref={dock}>
+      <div className="scene-caption" data-hud="">
         <span className="eyebrow">{eyebrow}</span>
         <h1>{focusName ?? "Stars"}</h1>
         <p>
@@ -47,8 +65,12 @@ export function StellarHud() {
           {status === "error" && `Star catalogue unavailable: ${error}`}
           {status === "ready" && telemetry && (
             <>
-              {telemetry.flying ? "Travelling · " : ""}{distanceText(telemetry.fromSunPc)} from the Sun
-              {(telemetry.focused !== 0 || planetName || focusedDeep) && ` · ${distanceText(telemetry.fromFocusPc)} from ${focusName}`}
+              {telemetry.flying && telemetry.speedPcPerS > 0
+                ? `Travelling to ${focusName} at ${speedText(telemetry.speedPcPerS)} · ${distanceText(telemetry.fromFocusPc)} to go`
+                : <>
+                  {distanceText(telemetry.fromSunPc)} from the Sun
+                  {(telemetry.focused !== 0 || planetName || focusedDeep) && ` · ${distanceText(telemetry.fromFocusPc)} from ${focusName}`}
+                </>}
             </>
           )}
         </p>
@@ -79,7 +101,7 @@ export function StellarHud() {
           </p>
         )}
       </div>
-      <div className="stellar-controls glass" role="group" aria-label="Star view controls">
+      <div className="stellar-controls glass" data-hud="" role="group" aria-label="Star view controls">
         <label>
           <span>Faintest star · magnitude {limit.toFixed(1)}</span>
           <input type="range" min={3} max={10} step={0.5} value={limit}
@@ -118,10 +140,10 @@ export function StellarHud() {
         </button>
         </div>
       </div>
-      <div className="interaction-hint">
+      <div className="interaction-hint" data-hud="">
         <span>Drag to look · Scroll to travel in/out · Click a star, galaxy or nebula · Double-click to fly</span>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -28,6 +28,10 @@ import { DeepSky } from "../effects/DeepSky";
 import { BrightStarField } from "../effects/BrightStarField";
 import { AsteroidBelt } from "../effects/AsteroidBelt";
 import { CameraController } from "../navigation/CameraController";
+import { InterstellarGateway } from "../navigation/InterstellarGateway";
+import { OVERVIEW_DEPARTURE_KM, type SpaceHandoff } from "../navigation/SpaceHandoff";
+import { StarDeparture } from "../navigation/StarDeparture";
+import type { StarCatalog } from "../../data/stars/starCatalog";
 import { FlightController } from "../navigation/FlightController";
 import { CameraLookController } from "../navigation/CameraLookController";
 import { sampleSceneDiagnostics } from "../navigation/SceneDiagnostics";
@@ -70,6 +74,13 @@ export interface EngineTelemetry {
   fps: number;
   cameraDistance: number;
   quality: string;
+  /** The camera is at the outer limit: zooming further out leaves for the star map. */
+  atOuterEdge: boolean;
+  /**
+   * How far the camera has pulled out towards the outer limit (0 close in, 1 at the edge): the
+   * smaller of its distance from the Sun and from its target, so focusing a far planet is not it.
+   */
+  outwardProximity: number;
 }
 export interface EngineOptions {
   objects: CelestialObject[];
@@ -86,6 +97,14 @@ export interface EngineOptions {
     state: string;
     messages: string[];
   }) => void;
+  /** The camera pushed out past the Solar System's outer limit: continue into the star map. */
+  onLeaveSolarSystem?: (handoff: SpaceHandoff) => void;
+  /** Travel to a catalogue star picked in the sky (in the star map). */
+  onTravelToStar?: (index: number, handoff: SpaceHandoff) => void;
+  /** A trip to the stars may follow (a star was picked in the sky): build the star map ahead. */
+  onPrepareStarMap?: () => void;
+  /** The star catalogue is needed (sky picking, or nearing the edge); see setStarCatalog. */
+  onNeedStars?: () => void;
 }
 
 interface MinorBodyRecord {
@@ -103,6 +122,8 @@ interface MinorBodyRecord {
 
 /** Minor-body offsets refreshed per frame while hidden (~8 frames for a full pass). */
 const MINOR_REFRESH_PER_FRAME = 64;
+/** Longest the first frame waits for its shaders to compile in parallel (see warmShaders). */
+const SHADER_WARMUP_LIMIT_MS = 10_000;
 const ORIGIN: Cartesian = { x: 0, y: 0, z: 0 };
 /** Exploration render units (10,000 km): minimum camera bound and base far plane. */
 const EXPLORATION_MIN_BOUND = 1_000_000;
@@ -166,6 +187,29 @@ export class UniverseEngine {
   private labelsVisible = true;
   private disposed = false;
   private failed = false;
+  /** False until the startup shaders have compiled; frames update but do not draw before. */
+  private shadersWarm = false;
+  /** Another view has the screen: no frames, no input, state kept for an instant return. */
+  private suspended = false;
+  private readonly gateway: InterstellarGateway;
+  /**
+   * Leaving for a star picked in the sky: turn to it, accelerate out, then hand over to the
+   * star map. `saved` is the view to come back to afterwards (restored once hidden).
+   */
+  private departure: {
+    plan: StarDeparture;
+    star: number;
+    start: number;
+    saved: { position: Vector3; target: Vector3; followed: ObjectId | null };
+  } | null = null;
+  /** A finished departure's view to restore once the star map has the screen. */
+  private departedFrom: { position: Vector3; target: Vector3; followed: ObjectId | null } | null = null;
+  private departedAt = 0;
+  private readonly departureOffset = new Vector3();
+  private readonly departureQuaternion = new Quaternion();
+  private readonly edgeScratch = new Vector3();
+  /** Shadow state whose programs are compiling (see applyShadows), or null. */
+  private shadowSwitch: boolean | null = null;
   private pendingMinimum: number | null = null;
   private frame = 0;
   private lastFrame = 0;
@@ -195,6 +239,7 @@ export class UniverseEngine {
     this.stripUploader = new StripUploader(this.renderManager.renderer);
     this.uploadTexture = (texture) => this.stripUploader.upload(texture);
     scientificTextures.setUploader(this.uploadTexture);
+    this.deepSky.uploader = this.uploadTexture;
     this.controller = new CameraController(
       this.camera,
       this.renderManager.renderer.domElement,
@@ -265,6 +310,16 @@ export class UniverseEngine {
       overflow: "hidden",
     });
     container.appendChild(this.labelRoot);
+    this.gateway = new InterstellarGateway(container, this.labelRoot, this.abort.signal, {
+      camera: this.camera,
+      atOuterEdge: () => this.atOuterEdge(),
+      handoff: () => this.handoff(),
+    }, {
+      onLeave: (handoff) => this.options.onLeaveSolarSystem?.(handoff),
+      onTravel: (index, direction) => this.departTo(index, direction),
+      onNeedStars: () => this.options.onNeedStars?.(),
+      onSelect: () => this.options.onPrepareStarMap?.(),
+    }, this.renderManager.mobile);
     for (const body of this.bodies.values()) this.createLabel(body);
     for (const record of this.minor) record.label = this.labels.get(record.object.id);
     this.updateBodies();
@@ -288,18 +343,32 @@ export class UniverseEngine {
     );
     this.lastTelemetry = performance.now();
     this.lastAdapt = this.lastTelemetry;
+    const shadersReady = this.warmShaders();
     this.frame = requestAnimationFrame(this.animate);
     const startupBody = this.bodies.get("earth");
-    void startupBody?.ensureTexture(this.currentTextureSize()).finally(() => {
+    void Promise.all([shadersReady, startupBody?.ensureTexture(this.currentTextureSize())]).finally(() => {
       if (!this.disposed && !this.failed) {
-        this.reportAssetStatus();
+        if (startupBody) this.reportAssetStatus();
         options.onReady();
       }
     });
-    if (!startupBody)
-      queueMicrotask(() => {
-        if (!this.disposed) options.onReady();
-      });
+  }
+
+  /**
+   * The first frame would compile every shader the scene uses, one after another on the main
+   * thread: seconds with the page frozen on an integrated GPU. Compile them in parallel off it
+   * first (KHR_parallel_shader_compile; without it this resolves at once and frames compile as
+   * before); frames update the scene meanwhile but draw only once the shaders are ready. The
+   * compile is queued as its own task so it does not lengthen the constructor's.
+   */
+  private warmShaders(): Promise<void> {
+    const limit = new Promise<void>((resolve) => setTimeout(resolve, SHADER_WARMUP_LIMIT_MS));
+    const compiled = new Promise<void>((resolve) => setTimeout(resolve, 0))
+      .then(() => (this.disposed ? undefined : this.renderManager.compileAsync(this.scene, this.camera, this.scene)))
+      .catch(() => undefined);
+    return Promise.race([compiled, limit]).then(() => {
+      this.shadersWarm = true;
+    });
   }
 
   private createLabel(body: CelestialBody): void {
@@ -522,7 +591,7 @@ export class UniverseEngine {
   }
 
   private readonly animate = (now: number): void => {
-    if (this.disposed || this.failed || document.hidden) return;
+    if (this.disposed || this.failed || this.suspended || document.hidden) return;
     try {
       this.renderFrame(now);
     } catch (error) {
@@ -616,7 +685,10 @@ export class UniverseEngine {
           .copy(this.camera.position)
           .addScaledVector(direction, Math.max(0.01, radius) * 4);
       }
-      this.controller.update(delta);
+      // The star map normally takes over at once; if it never does, give the view back.
+      if (this.departedFrom && now - this.departedAt > 5000) this.restoreDeparture();
+      if (this.departure) this.stepDeparture(now);
+      else if (!this.departedFrom) this.controller.update(delta);
       this.fitNearPlane();
     }
     this.boundAndRebase();
@@ -666,22 +738,29 @@ export class UniverseEngine {
       body.setAtmosphericInterior(local && !!this.lunar?.atmospheric);
     }
     this.stripUploader.step();
-    this.renderManager.beginFrame();
-    try {
-      this.renderManager.renderer.render(this.scene, this.camera);
-      this.lunar?.render(this.renderManager.renderer);
-    } finally {
-      this.renderManager.endFrame();
+    if (this.shadersWarm) {
+      this.renderManager.beginFrame();
+      try {
+        this.renderManager.renderer.render(this.scene, this.camera);
+        this.lunar?.render(this.renderManager.renderer);
+      } finally {
+        this.renderManager.endFrame();
+      }
     }
-    if (this.lunar)
+    if (this.lunar) {
       this.labels.forEach((label) => {
         label.hidden = true;
       });
-    else this.updateLabels();
+      if (this.gateway.selectedStar !== null) this.gateway.clear();
+    } else this.updateLabels();
+    // Leaving for the stars: no new shapes or maps for a view about to be hidden (an 8192 px
+    // Earth map decoded and uploaded mid-trip froze the hand-over for over a second).
+    const leaving = !!this.departure || !!this.departedFrom;
     // Seeded small-body shapes replace placeholder spheres once they span a few
     // pixels; at most one synchronous build per frame.
     const shapeScale = this.height / (2 * Math.tan(MathUtils.degToRad(this.camera.fov) / 2));
     for (const body of this.bodies.values()) {
+      if (leaving) break;
       if (body.culled || !body.hasIrregularShape) continue;
       body.anchor.getWorldPosition(this.world);
       const distance = Math.max(1e-9, this.camera.position.distanceTo(this.world));
@@ -694,6 +773,7 @@ export class UniverseEngine {
     const presetSize = this.currentTextureSize();
     const closeRange = this.closeRangeTexturesAllowed();
     for (const body of this.bodies.values()) {
+      if (leaving) break;
       if (body.culled) continue;
       body.anchor.getWorldPosition(this.world);
       const distance = Math.max(1e-9, this.camera.position.distanceTo(this.world));
@@ -730,6 +810,8 @@ export class UniverseEngine {
           this.controller.controls.target,
         ),
         quality: this.renderManager.qualityLabel,
+        atOuterEdge: this.atOuterEdge(),
+        outwardProximity: this.outwardProximity(),
       });
       if (now - this.lastAdapt > 5000) {
         // Descents/ascents (loading, scripted flight) are not representative frames.
@@ -745,7 +827,7 @@ export class UniverseEngine {
 
   private boundAndRebase(): void {
     const global = this.origin.toGlobal(this.camera.position);
-    if (this.viewMode === "exploration" && !this.flight.flying && !this.lunar) {
+    if (this.viewMode === "exploration" && !this.flight.flying && !this.lunar && !this.departure && !this.departedFrom) {
       // Translation can move the orbit pivot as well as the eye; prevent either
       // keyboard movement or free-flight dolly from crossing a solid surface.
       for (const body of this.bodies.values()) {
@@ -843,8 +925,9 @@ export class UniverseEngine {
     const distance = Math.max(80, radius * 14);
     this.sunlight.target.position.copy(target);
     this.sunlight.position.copy(target).addScaledVector(towardSun, distance);
-    this.sunlight.castShadow =
-      this.viewMode === "exploration" && this.selected !== "sun";
+    // Shadows stay on with the Sun in focus (it neither casts nor receives them; nothing else is
+    // inside the shadow frustum around it), so arriving there does not switch shader variants.
+    this.applyShadows(this.viewMode === "exploration");
     const extent = radius * (this.selected === "saturn" ? 3 : 1.6);
     const shadowCamera = this.sunlight.shadow.camera;
     shadowCamera.left = -extent;
@@ -868,8 +951,37 @@ export class UniverseEngine {
     }
   }
 
+  /**
+   * Sunlight shadows on or off. Every lit material has a program per shadow state, so the
+   * switch (to and from the overview) recompiled them all at once on the main thread: a
+   * freeze of a second or more. Compile the other state's programs off the main thread first
+   * and switch once they are linked; frames keep the current state meanwhile.
+   */
+  private applyShadows(wanted: boolean): void {
+    if (wanted === this.sunlight.castShadow) {
+      this.shadowSwitch = null;
+      return;
+    }
+    // Before the first frame's shaders are warm there is nothing drawn to keep.
+    if (!this.shadersWarm) {
+      this.sunlight.castShadow = wanted;
+      return;
+    }
+    if (this.shadowSwitch === wanted) return;
+    this.shadowSwitch = wanted;
+    this.sunlight.castShadow = wanted;
+    const compiled = this.renderManager.compileVariants(this.scene, this.camera, this.scene);
+    this.sunlight.castShadow = !wanted;
+    void compiled.then(() => {
+      if (this.disposed || this.shadowSwitch !== wanted) return;
+      this.shadowSwitch = null;
+      this.sunlight.castShadow = wanted;
+    });
+  }
+
   private updateLabels(): void {
     this.camera.updateMatrixWorld();
+    this.gateway.update(this.width, this.height);
     const cameraDirection = this.camera.getWorldDirection(this.labelDirection);
     const pixelScale = this.height / (2 * Math.tan(MathUtils.degToRad(this.camera.fov) / 2));
     for (const body of this.curatedBodies) {
@@ -954,6 +1066,10 @@ export class UniverseEngine {
       (event) => {
         if (this.lunar) return;
         this.activePointers.delete(event.pointerId);
+        if (this.departure || this.departedFrom) {
+          this.pointer = null;
+          return;
+        }
         const pointer = this.pointer;
         this.pointer = null;
         if (
@@ -976,7 +1092,12 @@ export class UniverseEngine {
         );
         const picked = this.raycaster.intersectObjects(meshes, false)[0]?.object
           .userData.objectId as ObjectId | undefined;
-        if (!picked) return;
+        if (!picked) {
+          // Empty sky: a real catalogue star there can be selected and travelled to.
+          this.gateway.pickSky(this.raycaster.ray.direction);
+          return;
+        }
+        this.gateway.clear();
         const now = performance.now();
         this.options.onSelect(picked);
         if (this.lastTap?.id === picked && now - this.lastTap.time < 350)
@@ -1016,6 +1137,8 @@ export class UniverseEngine {
   }
 
   private resize(): void {
+    // A hidden (suspended) view measures 0 × 0; it is resized again when it resumes.
+    if (this.suspended) return;
     const oldAspect = this.camera.aspect;
     this.width = Math.max(this.container.clientWidth, 1);
     this.height = Math.max(this.container.clientHeight, 1);
@@ -1073,12 +1196,169 @@ export class UniverseEngine {
     if (document.hidden) {
       this.flight.pause();
       this.look.pause();
-    } else if (!this.disposed && !this.failed) {
+    } else if (!this.disposed && !this.failed && !this.suspended) {
       this.flight.resume();
       this.look.resume();
       this.frame = requestAnimationFrame(this.animate);
     }
   };
+
+  /**
+   * Hand the screen to another view (the star map) and keep everything for an instant return:
+   * no frames, input or GPU work meanwhile. A surface visit ends at once.
+   */
+  setSuspended(suspended: boolean): void {
+    if (suspended === this.suspended || this.disposed) return;
+    this.suspended = suspended;
+    cancelAnimationFrame(this.frame);
+    this.lastFrame = 0;
+    this.frameCount = 0;
+    this.activePointers.clear();
+    this.pointer = null;
+    this.lastTap = null;
+    this.gateway.setEnabled(!suspended);
+    if (suspended) {
+      // Leaving for a star (finished or not): come back to the view the trip started from.
+      this.restoreDeparture();
+      this.stopLunar(false);
+      this.flight.pause();
+      this.look.pause();
+      return;
+    }
+    this.flight.resume();
+    this.look.resume();
+    this.lastTelemetry = performance.now();
+    this.resize();
+    if (!this.failed && !document.hidden) this.frame = requestAnimationFrame(this.animate);
+  }
+
+  /** The real star catalogue, for picking stars in the sky (loaded on first need). */
+  setStarCatalog(catalog: StarCatalog): void {
+    this.gateway.setCatalog(catalog);
+  }
+
+  /** Start the trip to a star picked in the sky (unit `direction` from the Sun toward it). */
+  private departTo(star: number, direction: Vector3): void {
+    if (this.disposed || this.suspended || this.lunar || this.departure || this.departedFrom) return;
+    const sun = this.getGlobalPosition("sun");
+    const eye = this.origin.toGlobal(this.camera.position, new Vector3());
+    const target = this.origin.toGlobal(this.controller.controls.target, new Vector3());
+    this.flight.cancel();
+    this.look.cancel();
+    this.departure = {
+      plan: new StarDeparture(eye.clone().sub(sun), this.camera.quaternion, direction, this.outerBoundary() * 0.9,
+        Math.max(eye.distanceTo(target), 1e-6)),
+      star,
+      start: performance.now(),
+      saved: { position: eye, target, followed: this.followed },
+    };
+    this.followed = null;
+    this.pendingMinimum = null;
+    this.controller.setEnabled(false);
+  }
+
+  /** One frame of the departure: pose from the plan; at the end, hand over to the star map. */
+  private stepDeparture(now: number): void {
+    const departure = this.departure!;
+    const done = departure.plan.sample((now - departure.start) / 1000, this.departureOffset, this.departureQuaternion);
+    this.origin.toLocal(this.getGlobalPosition("sun").add(this.departureOffset), this.camera.position);
+    this.camera.quaternion.copy(this.departureQuaternion);
+    this.camera.up.set(0, 1, 0).applyQuaternion(this.departureQuaternion);
+    // Keep the orbit pivot ahead of the camera, so nothing jumps if the trip is cut short.
+    this.controller.controls.target.copy(this.camera.position)
+      .add(this.camera.getWorldDirection(this.edgeScratch).multiplyScalar(this.camera.near * 100));
+    if (!done) return;
+    this.departure = null;
+    // Frozen at the hand-over point until hidden, then back to where the trip began.
+    this.departedFrom = departure.saved;
+    this.departedAt = now;
+    const handoff = this.handoff();
+    const forward = departure.plan.direction;
+    this.options.onTravelToStar?.(departure.star, { ...handoff, forward: [forward.x, forward.y, forward.z] });
+  }
+
+  /** Back to the view a trip to the stars started from (when the star map takes the screen, or the trip is cut short). */
+  private restoreDeparture(): void {
+    const saved = this.departure?.saved ?? this.departedFrom;
+    if (!saved) return;
+    this.departure = null;
+    this.departedFrom = null;
+    this.gateway.clear();
+    this.origin.toLocal(saved.position, this.camera.position);
+    this.origin.toLocal(saved.target, this.controller.controls.target);
+    this.camera.up.set(0, 1, 0);
+    this.followed = saved.followed;
+    if (saved.followed) this.lastFollowPosition.copy(this.getGlobalPosition(saved.followed));
+    this.controller.setEnabled(true);
+    this.controller.update(0);
+    this.boundAndRebase();
+  }
+
+  /**
+   * Arrive from the star map: the Sun in focus and the camera where the star map's camera was,
+   * the same direction from the Sun, the distance kept inside this view's outer limit.
+   */
+  arriveFromStars(handoff: SpaceHandoff): void {
+    const sunBody = this.bodies.get("sun");
+    if (this.disposed || !sunBody) return;
+    this.gateway.clear();
+    this.focusObject("sun", true);
+    const sun = this.getGlobalPosition("sun");
+    const direction = new Vector3(...handoff.direction);
+    if (!(direction.lengthSq() > 1e-12)) direction.set(0, 0, 1);
+    direction.normalize();
+    const distance = MathUtils.clamp(
+      handoff.distanceKm / KM_PER_EXPLORATION_UNIT,
+      sunBody.outerRenderRadius * 3,
+      EXPLORATION_MIN_BOUND * 0.9,
+    );
+    this.origin.toLocal(sun.clone().addScaledVector(direction, distance), this.camera.position);
+    this.origin.toLocal(sun, this.controller.controls.target);
+    this.controller.update(0);
+    this.boundAndRebase();
+    this.applyRelativePositions();
+    this.updateSunlight();
+    this.camera.updateMatrixWorld();
+    this.updateLabels();
+  }
+
+  /** Whether outward zoom now presses against the outer limit (orbiting, not flying or landed). */
+  private atOuterEdge(): boolean {
+    if (this.suspended || this.lunar || this.flight.flying || this.departure || this.departedFrom || !this.controller.orbiting) return false;
+    const controls = this.controller.controls;
+    return this.distanceFromSun() >= this.outerBoundary() * 0.95 ||
+      this.camera.position.distanceTo(controls.target) >= controls.maxDistance * 0.95;
+  }
+
+  private outerBoundary(): number {
+    return this.viewMode === "overview" ? 1000 : this.explorationBound();
+  }
+
+  private distanceFromSun(): number {
+    return this.origin.toGlobal(this.camera.position, this.edgeScratch)
+      .sub(this.getGlobalPosition("sun", this.world)).length();
+  }
+
+  private outwardProximity(): number {
+    const pulledOut = Math.min(
+      this.distanceFromSun(),
+      this.camera.position.distanceTo(this.controller.controls.target),
+    );
+    return pulledOut / this.outerBoundary();
+  }
+
+  /** Where the camera is relative to the Sun, for the star map (same axes; kilometres). */
+  private handoff(): SpaceHandoff {
+    const offset = this.origin.toGlobal(this.camera.position, new Vector3())
+      .sub(this.getGlobalPosition("sun", this.edgeScratch));
+    // The overview is compressed, not to scale: its distances mean nothing among the stars.
+    const distanceKm = this.viewMode === "overview"
+      ? OVERVIEW_DEPARTURE_KM
+      : Math.max(offset.length() * KM_PER_EXPLORATION_UNIT, 1);
+    if (!(offset.lengthSq() > 0)) offset.set(0, 0, 1);
+    offset.normalize();
+    return { direction: [offset.x, offset.y, offset.z], distanceKm };
+  }
 
   setPlayback(playing: boolean, speed: number): void {
     this.playing = playing;

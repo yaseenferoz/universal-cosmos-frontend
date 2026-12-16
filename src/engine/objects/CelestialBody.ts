@@ -67,6 +67,19 @@ const SHAPE_DETAIL = { coarse: 10, fine: 40 } as const;
 const PLANET_CATEGORIES = ["Terrestrial planet", "Gas giant", "Ice giant"];
 
 type Layer = "surface" | "clouds" | "night" | "normal" | "roughness" | "rings";
+/** The material slot each layer's texture fills. */
+const LAYER_SLOT = {
+  surface: "map", clouds: "alphaMap", night: "emissiveMap", normal: "normalMap", roughness: "roughnessMap", rings: "map",
+} as const satisfies Record<Layer, keyof MeshStandardMaterial>;
+/** How long a layer waits for others decoded at the same moment, to compile them together. */
+const LAYER_BATCH_MS = 30;
+interface PendingLayer {
+  layer: Layer;
+  texture: Texture;
+  generation: number;
+  resolve: (applied: boolean) => void;
+  reject: (error: unknown) => void;
+}
 export interface BodyTextureStatus {
   state: "unloaded" | "loading" | "ready" | "partial" | "missing";
   messages: string[];
@@ -153,8 +166,13 @@ export class CelestialBody {
   private spacecraftMarker: Group | null = null;
   private spacecraftModel: Group | null = null;
   private spacecraftModelRequested = false;
-  /** Optional step before a loaded model is shown (the engine compiles its shaders asynchronously). */
-  prepareModel: ((model: Group) => Promise<void>) | null = null;
+  /** Compiles an object's shaders off the main thread before it is drawn (set by the engine). */
+  prepareModel: ((object: Object3D) => Promise<void>) | null = null;
+  /** Textures waiting for their shader variant (see applyWhenCompiled). */
+  private readonly pendingLayers: PendingLayer[] = [];
+  private drainingLayers = false;
+  /** Per live material, the undrawn clone whose compiled variant it reuses (see prepareVariants). */
+  private readonly variantWarmers = new Map<MeshStandardMaterial, MeshStandardMaterial>();
   private radius: number;
   private readonly saturnInverse = new Matrix4();
 
@@ -568,11 +586,11 @@ export class CelestialBody {
       if (this.disposed || generation !== this.requestGeneration) return;
       try {
         const lease = await scientificTextures.acquire(asset, stage);
-        if (this.disposed || generation !== this.requestGeneration) {
+        const applied = await this.applyWhenCompiled(layer, lease.texture, generation);
+        if (!applied) {
           lease.release();
           return;
         }
-        this.applyTexture(layer, lease.texture);
         this.leases.get(layer)?.release();
         this.leases.set(layer, lease);
         this.failures.delete(layer);
@@ -589,48 +607,118 @@ export class CelestialBody {
     }
   }
   private applyTexture(layer: Layer, texture: Texture): void {
-    if (layer === "surface" && this.material) {
-      this.material.map = texture;
-      this.material.color.set("#ffffff");
+    const material = this.layerMaterial(layer);
+    if (!material) return;
+    this.configureLayer(layer, material, texture);
+    if (layer === "clouds" && this.clouds && this.cloudDepth) {
+      this.cloudDepth.alphaMap = texture;
+      this.cloudDepth.needsUpdate = true;
+      this.clouds.visible = true;
+    } else if (layer === "rings" && this.rings) this.rings.visible = true;
+  }
+  /** The material a layer's texture goes into, if this body has one for it. */
+  private layerMaterial(layer: Layer): MeshStandardMaterial | null {
+    if (layer === "clouds") return this.clouds && this.cloudDepth ? this.clouds.material : null;
+    if (layer === "rings") return this.rings?.material ?? null;
+    return this.material;
+  }
+  private configureLayer(layer: Layer, material: MeshStandardMaterial, texture: Texture): void {
+    if (layer === "surface") {
+      material.map = texture;
+      material.color.set("#ffffff");
       // Newer maps carry their mean brightness: scale them to the measured albedo so
       // dark and bright worlds keep their real relationship (e.g. Charon vs Pluto).
       const mean = imageryFor(this.data.id).surface?.meanLinearLuminance;
       const albedo = measuredAppearance(this.data.id)?.albedo;
-      if (mean && albedo) this.material.color.setScalar(Math.min(4, displayAlbedo(albedo) / mean));
-      this.material.needsUpdate = true;
-    } else if (layer === "clouds" && this.clouds && this.cloudDepth) {
-      this.clouds.material.alphaMap = texture;
-      this.clouds.material.needsUpdate = true;
-      this.cloudDepth.alphaMap = texture;
-      this.cloudDepth.needsUpdate = true;
-      this.clouds.visible = true;
-    } else if (
-      layer === "night" &&
-      this.material instanceof MeshStandardMaterial
-    ) {
-      this.material.emissiveMap = texture;
-      this.material.emissive.set("#ffffff");
-      this.material.emissiveIntensity = 0.48;
-      this.material.needsUpdate = true;
-    } else if (
-      layer === "normal" &&
-      this.material instanceof MeshStandardMaterial
-    ) {
-      this.material.normalMap = texture;
-      this.material.normalMapType = TangentSpaceNormalMap;
-      this.material.normalScale.set(1, 1);
-      this.material.needsUpdate = true;
-    } else if (
-      layer === "roughness" &&
-      this.material instanceof MeshStandardMaterial
-    ) {
-      this.material.roughnessMap = texture;
-      this.material.needsUpdate = true;
-    } else if (layer === "rings" && this.rings) {
-      this.rings.material.map = texture;
-      this.rings.material.needsUpdate = true;
-      this.rings.visible = true;
+      if (mean && albedo) material.color.setScalar(Math.min(4, displayAlbedo(albedo) / mean));
+    } else if (layer === "clouds") material.alphaMap = texture;
+    else if (layer === "night") {
+      material.emissiveMap = texture;
+      material.emissive.set("#ffffff");
+      material.emissiveIntensity = 0.48;
+    } else if (layer === "normal") {
+      material.normalMap = texture;
+      material.normalMapType = TangentSpaceNormalMap;
+      material.normalScale.set(1, 1);
+    } else if (layer === "roughness") material.roughnessMap = texture;
+    else material.map = texture; // rings
+    material.needsUpdate = true;
+  }
+  /**
+   * A texture in an empty slot switches its material to another shader variant, which three.js
+   * would compile on the main thread the first time it is drawn: on an integrated GPU, a
+   * fraction of a second to over a second with the page frozen. So a layer's texture is applied
+   * only once that variant is compiled, in parallel and off the main thread (prepareVariants).
+   * Layers arriving together are applied together, costing one compile per material rather than
+   * one per layer; batches run one at a time, so each compiles from the variant the last left.
+   */
+  private applyWhenCompiled(layer: Layer, texture: Texture, generation: number): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      this.pendingLayers.push({ layer, texture, generation, resolve, reject });
+      if (!this.drainingLayers) void this.drainLayers();
+    });
+  }
+  private async drainLayers(): Promise<void> {
+    this.drainingLayers = true;
+    try {
+      while (this.pendingLayers.length) {
+        // Layers decoded in the same moment join one batch.
+        await new Promise((resolve) => setTimeout(resolve, LAYER_BATCH_MS));
+        const batch = this.pendingLayers.splice(0);
+        const current = (item: PendingLayer) => !this.disposed && item.generation === this.requestGeneration;
+        await this.prepareVariants(batch.filter(current));
+        for (const item of batch) {
+          try {
+            const apply = current(item);
+            if (apply) this.applyTexture(item.layer, item.texture);
+            item.resolve(apply);
+          } catch (error) {
+            item.reject(error);
+          }
+        }
+      }
+    } finally {
+      this.drainingLayers = false;
     }
+  }
+  /**
+   * Compiles, for each material the batch changes, the variant it will have once the batch is
+   * applied: on an undrawn clone carrying the same shader hooks, whose program the live material
+   * then reuses. Textures replacing others in the same slots keep the variant and need nothing.
+   */
+  private async prepareVariants(items: readonly PendingLayer[]): Promise<void> {
+    const prepare = this.prepareModel;
+    if (!prepare) return;
+    const byMaterial = new Map<MeshStandardMaterial, PendingLayer[]>();
+    for (const item of items) {
+      const live = this.layerMaterial(item.layer);
+      if (live) byMaterial.set(live, [...(byMaterial.get(live) ?? []), item]);
+    }
+    const compiles: Promise<void>[] = [];
+    for (const [live, group] of byMaterial) {
+      if (group.every((item) => live[LAYER_SLOT[item.layer]])) continue;
+      const mesh = this.meshUsing(live);
+      if (!mesh) continue;
+      const warmer = live.clone();
+      warmer.onBeforeCompile = live.onBeforeCompile;
+      warmer.customProgramCacheKey = live.customProgramCacheKey;
+      for (const item of group) this.configureLayer(item.layer, warmer, item.texture);
+      const proxy = new Mesh(mesh.geometry, warmer);
+      proxy.castShadow = mesh.castShadow;
+      proxy.receiveShadow = mesh.receiveShadow;
+      // Kept until this material's next variant: three releases a program nothing references,
+      // so the clone holds it until the live material has taken it up.
+      this.variantWarmers.get(live)?.dispose();
+      this.variantWarmers.set(live, warmer);
+      compiles.push(prepare(proxy).catch(() => undefined));
+    }
+    await Promise.all(compiles);
+  }
+  private meshUsing(material: MeshStandardMaterial): Mesh | null {
+    if (this.clouds?.material === material) return this.clouds;
+    if (this.rings?.material === material) return this.rings;
+    return this.surface.levels.map((level) => level.object)
+      .find((object): object is Mesh => object instanceof Mesh && object.material === material) ?? null;
   }
   rotate(days: number, epoch = SIMULATION_EPOCH, modelSunDirection?: Vector3): void {
     if (this.data.id === "earth") {
@@ -731,6 +819,9 @@ export class CelestialBody {
     if (this.disposed) return;
     this.disposed = true;
     this.requestGeneration++;
+    // Clones only: their textures belong to the live materials' leases.
+    this.variantWarmers.forEach((material) => material.dispose());
+    this.variantWarmers.clear();
     if (this.sunRenderer) {
       this.tilted.remove(this.sunRenderer.surface, this.sunRenderer.corona);
       this.sunRenderer.dispose();

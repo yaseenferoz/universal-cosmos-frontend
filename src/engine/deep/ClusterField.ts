@@ -227,7 +227,9 @@ export class ClusterField {
 
   /** Local position (relative to the floating origin) of cluster `index`. */
   localPosition(index: number, target = new Vector3()): Vector3 {
-    return target.set(...this.catalog.clusters[index].position).sub(this.origin);
+    // Indexed, not spread: called for every cluster on each label and volume pass.
+    const p = this.catalog.clusters[index].position;
+    return target.set(p[0] - this.origin.x, p[1] - this.origin.y, p[2] - this.origin.z);
   }
 
   /** Apparent half-member radius in CSS px (Infinity from inside the cluster). */

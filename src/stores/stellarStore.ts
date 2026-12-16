@@ -1,6 +1,8 @@
+import type { SpaceHandoff } from "../engine/navigation/SpaceHandoff";
 import { create } from "zustand";
 import type { DeepRef } from "../data/deep/deepSky";
 import type { StellarTelemetry } from "../engine/stars/StellarEngine";
+import type { DayPhaseTarget } from "../engine/stars/dayPhase";
 
 /** Simulated days per real second; the first entry is real time. */
 export const TIME_RATES = [
@@ -33,11 +35,18 @@ interface StellarState {
   timeResetRequest: number;
   /** Increments to turn the surface explorer toward the host star. */
   faceStarRequest: number;
+  /** Time-lapse to a time of day at the explorer's site (a new object each request). */
+  dayPhaseRequest: { target: DayPhaseTarget } | null;
   flyRequest: number;
   flyTarget: { star: number; planet: number | null } | null;
   deepFlyRequest: number;
   /** A deep-sky flight not yet handed to the engine (it may not be mounted yet). */
   deepFlyTarget: { ref: DeepRef; distancePc?: number } | null;
+  /**
+   * Arrival from the Solar System view, not yet handed to the engine (it may not be mounted
+   * yet): where its camera was, and a star to travel on to (null: carry on outward).
+   */
+  entry: { handoff: SpaceHandoff; star: number | null } | null;
   select: (index: number | null, planet?: number | null) => void;
   selectDeep: (ref: DeepRef | null) => void;
   flyTo: (index: number, planet?: number | null) => void;
@@ -48,6 +57,7 @@ interface StellarState {
   setTimeRate: (rate: number) => void;
   resetTime: () => void;
   faceStar: () => void;
+  showDayPhase: (target: DayPhaseTarget) => void;
 }
 
 export const useStellarStore = create<StellarState>((set) => ({
@@ -63,8 +73,10 @@ export const useStellarStore = create<StellarState>((set) => ({
   timeRate: 0,
   timeResetRequest: 0,
   faceStarRequest: 0,
+  dayPhaseRequest: null,
   flyRequest: 0,
   flyTarget: null,
+  entry: null,
   deepFlyRequest: 0,
   deepFlyTarget: null,
   select: (selected, planet = null) => set((state) => ({
@@ -84,4 +96,5 @@ export const useStellarStore = create<StellarState>((set) => ({
   setTimeRate: (rate) => set({ timeRate: Number.isInteger(rate) && rate >= 0 && rate < TIME_RATES.length ? rate : 0 }),
   resetTime: () => set((state) => ({ timeRate: 0, timeResetRequest: state.timeResetRequest + 1 })),
   faceStar: () => set((state) => ({ faceStarRequest: state.faceStarRequest + 1 })),
+  showDayPhase: (target) => set({ dayPhaseRequest: { target } }),
 }));

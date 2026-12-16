@@ -1,14 +1,34 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { UniverseEngine } from "../../engine/core/UniverseEngine";
+import { loadStarCatalog } from "../../data/stars/starCatalog";
 import { celestialService } from "../../services/api";
 import { useExplorationStore } from "../../stores/explorationStore";
 import { useLunarStore } from "../../stores/lunarStore";
 import { useRenderingStore } from "../../stores/renderingStore";
+import { leaveSolarSystem, travelToStar } from "../../stores/spaceTransitions";
 import { daysSinceModelEpoch } from "../../utils/simulationTime";
+import { KEEP_HIDDEN_VIEWS } from "../viewRetention";
 
-/** The engine, not React, owns frame-by-frame state. This bridge only sends commands. */
-export function UniverseViewport() {
+/**
+ * How far zoomed out towards the Solar System view's outer limit (about 67 AU) the star map is
+ * prepared: 1 %, about 0.7 AU. Zoom is exponential, so this is roughly 20 wheel notches early.
+ */
+const PREBUILD_PROXIMITY = 0.01;
+
+/**
+ * The engine, not React, owns frame-by-frame state. This bridge only sends commands.
+ * `active` false keeps the engine paused and hidden while the star map has the screen.
+ */
+export function UniverseViewport({ active = true }: { active?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<UniverseEngine | null>(null);
+  const activeRef = useRef(active);
+  // Before paint: the container is visible again (or hidden) when the engine resumes (or pauses).
+  useLayoutEffect(() => {
+    activeRef.current = active;
+    engineRef.current?.setSuspended(!active);
+    if (!active) useLunarStore.getState().resetSession();
+  }, [active]);
   useEffect(() => {
     const element = container.current;
     if (!element) return;
@@ -17,6 +37,27 @@ export function UniverseViewport() {
     let unsubscribe: (() => void) | undefined;
     let unsubscribeLunar: (() => void) | undefined;
     let unsubscribeRendering: (() => void) | undefined;
+    let starsRequested = false;
+    // The real star catalogue: for picking stars in the sky and for the star map beyond the edge.
+    const needStars = () => {
+      if (starsRequested) return;
+      starsRequested = true;
+      void import("../../engine/stars/StellarEngine").catch(() => undefined);
+      loadStarCatalog()
+        .then((catalog) => {
+          if (!controller.signal.aborted) engine?.setStarCatalog(catalog);
+        })
+        .catch(() => {
+          starsRequested = false;
+        });
+    };
+    // Build the star map ahead, hidden (desktop, not Low quality), so leaving for it is instant.
+    const prepareStarMap = () => {
+      needStars();
+      const exploration = useExplorationStore.getState();
+      if (KEEP_HIDDEN_VIEWS && exploration.quality !== "low" && !exploration.starsWarm)
+        useExplorationStore.setState({ starsWarm: true });
+    };
     useLunarStore.getState().resetSession();
     useRenderingStore.setState({ diagnostics: null });
     useExplorationStore.setState({ status: "loading", error: null });
@@ -54,13 +95,23 @@ export function UniverseViewport() {
           objects,
           simulationEpoch: system.visualizationEpoch,
           onSelect: (id) => useExplorationStore.getState().selectObject(id),
-          onTelemetry: (telemetry) =>
+          onTelemetry: (telemetry) => {
             useExplorationStore.setState({
               simulationDays: telemetry.simulationDays,
               fps: telemetry.fps,
               cameraDistance: telemetry.cameraDistance,
               effectiveQuality: telemetry.quality,
-            }),
+              atOuterEdge: telemetry.atOuterEdge,
+            });
+            // Zooming out: build the star map ahead, hidden, so leaving is instant even when
+            // the zoom does not pause at the edge.
+            if (!telemetry.atOuterEdge && telemetry.outwardProximity < PREBUILD_PROXIMITY) return;
+            prepareStarMap();
+          },
+          onLeaveSolarSystem: leaveSolarSystem,
+          onTravelToStar: travelToStar,
+          onNeedStars: needStars,
+          onPrepareStarMap: prepareStarMap,
           onReady: () => {
             if (!controller.signal.aborted)
               useExplorationStore.setState({ status: "ready" });
@@ -85,6 +136,7 @@ export function UniverseViewport() {
         });
         // Development-only handle for browser-driven diagnostics; stripped from production builds.
         if (import.meta.env.DEV) Reflect.set(window, "__engine", engine);
+        engineRef.current = engine;
         const initial = useExplorationStore.getState();
         engine.setPlayback(initial.playing, initial.speed);
         engine.setTime(initial.simulationDays);
@@ -94,8 +146,12 @@ export function UniverseViewport() {
         engine.setLabelsVisible(initial.showLabels);
         // Star mode unmounts this engine; it never receives the "stars" mode.
         engine.setViewMode(initial.viewMode === "stars" ? "exploration" : initial.viewMode);
-        if (initial.viewMode === "exploration" && initial.selectedId)
+        if (initial.solarArrival) {
+          engine.arriveFromStars(initial.solarArrival);
+          useExplorationStore.setState({ solarArrival: null });
+        } else if (initial.viewMode === "exploration" && initial.selectedId)
           engine.focusObject(initial.selectedId, true);
+        engine.setSuspended(!activeRef.current);
         engine.setCameraMode(initial.cameraMode);
         engine.setObserverEyeHeight(useLunarStore.getState().eyeHeightM);
         const imaging = useRenderingStore.getState();
@@ -146,7 +202,8 @@ export function UniverseViewport() {
           },
         );
         unsubscribeLunar = useLunarStore.subscribe((state, previous) => {
-          if (!engine) return;
+          // The star map shares this store; only the view on screen answers it.
+          if (!engine || !activeRef.current) return;
           if (state.descentRequest !== previous.descentRequest) {
             // Lunar return restores OrbitControls; keep its UI mode in sync from entry.
             useExplorationStore.getState().setCameraMode("orbit");
@@ -166,6 +223,10 @@ export function UniverseViewport() {
           if (!engine) return;
           if (state.viewMode !== previous.viewMode && state.viewMode !== "stars")
             engine.setViewMode(state.viewMode);
+          if (state.solarArrival && state.solarArrival !== previous.solarArrival) {
+            engine.arriveFromStars(state.solarArrival);
+            useExplorationStore.setState({ solarArrival: null });
+          }
           if (
             state.playing !== previous.playing ||
             state.speed !== previous.speed
@@ -198,6 +259,7 @@ export function UniverseViewport() {
       unsubscribeLunar?.();
       unsubscribeRendering?.();
       engine?.dispose();
+      engineRef.current = null;
       if (import.meta.env.DEV) Reflect.deleteProperty(window, "__engine");
     };
   }, []);
@@ -207,6 +269,7 @@ export function UniverseViewport() {
       className="universe-viewport"
       role="region"
       aria-label="Universe exploration viewport"
+      hidden={!active}
     />
   );
 }

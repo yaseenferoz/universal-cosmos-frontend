@@ -20,6 +20,7 @@ export function TopBar() {
     <header className="top-bar">
       <a
         className="brand"
+        data-hud=""
         href="#"
         onClick={(event) => {
           event.preventDefault();
@@ -39,6 +40,7 @@ export function TopBar() {
       </a>
       <div
         className="scene-switcher"
+        data-hud=""
         role="group"
         aria-label="Scene representation"
       >
@@ -63,7 +65,7 @@ export function TopBar() {
           Stars
         </button>
       </div>
-      <div className="top-actions">
+      <div className="top-actions" data-hud="">
         <div className="simulation-date">
           {/* Positions come from several models (JPL elements, lunar theory, circular models); the
               caption under the object name says which one applies. Here: only whether they are in range. */}

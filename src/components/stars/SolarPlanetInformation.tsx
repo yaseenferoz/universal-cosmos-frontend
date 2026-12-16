@@ -23,7 +23,7 @@ export function SolarPlanetInformation({ system, index }: { system: PlanetarySys
     { label: "Category", value: body.category },
   ];
   return (
-    <section className="object-information is-expanded glass star-information planet-information" aria-label={`${body.name} information`}>
+    <section data-hud="" className="object-information is-expanded glass star-information planet-information" aria-label={`${body.name} information`}>
       <div className="panel-eyebrow">
         <span>PLANET · SOLAR SYSTEM</span>
         <button className="icon-button" aria-label="Close planet information" onClick={() => useStellarStore.getState().select(null)}>

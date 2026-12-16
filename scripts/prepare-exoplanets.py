@@ -47,6 +47,9 @@ COLUMNS = [
     "tran_flag", "pl_controv_flag",
 ]
 QUERY = f"select {','.join(COLUMNS)} from pscomppars order by hostname, pl_name"
+# Limit flags (1: upper limit, -1: lower limit), fetched and cached separately so adding them did
+# not require re-downloading the main table. A limit is not a measurement: those values are dropped.
+LIMIT_QUERY = "select pl_name,pl_bmasselim,pl_radelim from pscomppars"
 ACKNOWLEDGEMENT = (
     "This research has made use of the NASA Exoplanet Archive, which is operated by the California "
     "Institute of Technology, under contract with the National Aeronautics and Space Administration "
@@ -76,6 +79,20 @@ def archive_table(refresh: bool) -> tuple[bytes, str]:
             path.write_bytes(response.read())
         stamp.write_text(date.today().isoformat(), encoding="utf-8")
     return path.read_bytes(), stamp.read_text(encoding="utf-8").strip() if stamp.exists() else "unknown"
+
+
+def limit_flags(refresh: bool) -> dict[str, tuple[bool, bool]]:
+    """pl_name -> (mass is only a limit, radius is only a limit)."""
+    path = CACHE / "pscomppars-limits.csv"
+    if refresh or not path.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        url = f"{TAP}?{urllib.parse.urlencode({'query': LIMIT_QUERY, 'format': 'csv'})}"
+        request = urllib.request.Request(url, headers={"User-Agent": "UniversalCosmosDataPrep/1.0"})
+        with urllib.request.urlopen(request, timeout=600) as response:
+            path.write_bytes(response.read())
+    rows = csv.DictReader(io.StringIO(path.read_text(encoding="utf-8")))
+    return {row["pl_name"].strip(): ((number(row["pl_bmasselim"]) or 0) != 0, (number(row["pl_radelim"]) or 0) != 0)
+            for row in rows}
 
 
 def number(value: str | None) -> float | None:
@@ -168,6 +185,7 @@ def main() -> None:
     stars_module = load_star_script()
     _, stars = stars_module.catalogue_rows()
     raw, retrieved = archive_table("--refresh" in sys.argv)
+    limits = limit_flags("--refresh" in sys.argv)
     rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
     if not rows or "pl_name" not in rows[0]:
         raise SystemExit("Archive response is not the expected CSV table.")
@@ -294,6 +312,9 @@ def main() -> None:
                                 ("m", "pl_bmasse"), ("teq", "pl_eqt"), ("s", "pl_insol")):
                 digits = {"tc": 12, "tp": 12, "p": 10, "a": 6}.get(key, 4)
                 value = sig(number(row[column]), digits)
+                mass_limit, radius_limit = limits.get(name, (False, False))
+                if (key == "m" and mass_limit) or (key == "r" and radius_limit):
+                    continue
                 if value is not None:
                     planet[key] = value
             if CALCULATED in row["pl_rade_reflink"]:
@@ -334,6 +355,7 @@ def main() -> None:
             "source": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
             "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/",
             "query": QUERY,
+            "limitQuery": LIMIT_QUERY,
             "retrieved": retrieved,
             "sha256": hashlib.sha256(raw).hexdigest(),
             "acknowledgement": ACKNOWLEDGEMENT,
@@ -348,6 +370,7 @@ def main() -> None:
                 "n = letter after the host name (else name = full name); method/fac index the tables above. "
                 "m = best mass (Earth masses); mk absent = true mass, s = minimum mass (M sin i), r = from a "
                 "mass-radius relation. r = radius (Earth radii), a = AU, p = days, i/w = degrees, tr = transits. "
+                "Masses and radii the archive flags as upper or lower limits (pl_bmasselim, pl_radelim) are omitted. "
                 "mvFrom: how a host's absolute V magnitude was obtained (V and distance, luminosity, radius and "
                 "Teff, Gaia G as V, or a main-sequence mass relation). "
                 "tc = transit midpoint / inferior conjunction (BJD), tp = periastron time (BJD). "

@@ -17,8 +17,10 @@ export function SolarObservationControls() {
     <section className="solar-controls glass" aria-label="Solar observation">
       <span className="eyebrow">SOLAR OBSERVATION</span>
       <h2>
-        <Sun size={16} /> Our nearest star
+        {/* The whole heading toggles (as in the lunar panel): a larger target, and the title
+            keeps its line instead of being squeezed beside a full-width button. */}
         <button
+          type="button"
           className="lunar-collapse"
           aria-expanded={!collapsed}
           aria-controls="solar-observation-details"
@@ -27,6 +29,8 @@ export function SolarObservationControls() {
           }
           onClick={() => setCollapsed(!collapsed)}
         >
+          <Sun size={16} />
+          <span>Our nearest star</span>
           {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
         </button>
       </h2>

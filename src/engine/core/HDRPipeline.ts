@@ -74,8 +74,10 @@ export class HDRPipeline {
     this.renderer.getDrawingBufferSize(this.size);
     const width = Math.max(1, Math.floor(this.size.x)), height = Math.max(1, Math.floor(this.size.y));
     if (this.target.width === width && this.target.height === height) return;
+    // Completeness depends on the format and samples (validated again when those change), not
+    // on the size, which stays within maxTextureSize. Checking it is a synchronous round trip
+    // to the GPU process that waits behind all queued GPU work, e.g. when a hidden view resumes.
     this.target.setSize(width, height);
-    this.needsValidation = true;
   }
 
   beginFrame(): void {

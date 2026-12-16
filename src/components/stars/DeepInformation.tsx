@@ -32,7 +32,7 @@ function Reference({ bibcode }: { bibcode: string }) {
 
 function Panel({ eyebrow, title, subtitle, children, label }: { eyebrow: string; title: string; subtitle: string; label: string; children: ReactNode }) {
   return (
-    <section className="object-information is-expanded glass star-information deep-information" aria-label={`${label} information`}>
+    <section data-hud="" className="object-information is-expanded glass star-information deep-information" aria-label={`${label} information`}>
       <div className="panel-eyebrow">
         <span>{eyebrow}</span>
         <button className="icon-button" aria-label="Close information" onClick={() => useStellarStore.getState().selectDeep(null)}>

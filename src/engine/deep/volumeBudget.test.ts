@@ -1,7 +1,8 @@
+import { Data3DTexture, DataTexture, Mesh, Vector3, type ShaderMaterial } from "three";
 import { describe, expect, it } from "vitest";
 import { DEEP_SKY_GAIN_MAG, insideGalaxyExposureMag } from "./deepPhotometry";
 import {
-  initialVolumeBudget, MIN_VOLUME_SCALE, nextVolumeBudget, screenCoverage, volumeScale, volumeStepFactor,
+  DeepVolumes, initialVolumeBudget, MIN_VOLUME_SCALE, nextVolumeBudget, screenCoverage, volumeScale, volumeStepFactor,
 } from "./DeepVolumes";
 
 const FULL_HD = 1920 * 1080;
@@ -71,5 +72,23 @@ describe("auto-exposure inside a galaxy", () => {
       expect(mag).toBeLessThanOrEqual(previous);
       previous = mag;
     }
+  });
+});
+
+describe("volume pool warm-up", () => {
+  it("holds one hidden galaxy and one hidden nebula volume from the start, for the shader warm-up", () => {
+    const map = new DataTexture(new Uint8Array(4), 1, 1);
+    const volumes = new DeepVolumes(map, map, [1, 1], new Data3DTexture(new Uint8Array(1), 1, 1, 1));
+    const shaders = new Set<string>();
+    let hidden = 0;
+    volumes.group.traverse((object) => {
+      if (!(object instanceof Mesh) || object.geometry.type !== "BoxGeometry") return;
+      shaders.add((object.material as ShaderMaterial).fragmentShader);
+      if (!object.visible) hidden++;
+    });
+    expect(shaders.size).toBe(2); // galaxy and nebula ray marchers, both in the scene graph
+    expect(hidden).toBe(2);
+    // Hidden volumes take no part in drawing or the far plane.
+    expect(volumes.reach(new Vector3())).toBe(0);
   });
 });

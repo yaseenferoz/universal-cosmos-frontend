@@ -290,6 +290,10 @@ export class DeepVolumes {
     this.composite = new Mesh(new PlaneGeometry(2, 2), compositeMaterial(this.atlas));
     this.composite.frustumCulled = false;
     this.composite.visible = false;
+    // One of each kind up front (hidden until used), so the shader warm-up compiles the
+    // ray-marching programs; created at first need, they compiled during a frame (0.3 s freeze).
+    this.mesh(this.galaxies, 0, () => galaxyMaterial(this.atlas, this.milkyWayMap, this.mapTexels)).visible = false;
+    this.mesh(this.nebulae, 0, () => nebulaMaterial(this.noise)).visible = false;
     // Where the farthest volume drew before, just under the planet-host markers (-900).
     this.composite.renderOrder = -901;
     this.group.add(this.volumes, this.composite);

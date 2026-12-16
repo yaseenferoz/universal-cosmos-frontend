@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Quaternion, Vector3, type WebGLRenderer } from "three";
+import { MathUtils, PerspectiveCamera, Quaternion, Vector3, type WebGLRenderer } from "three";
 import type { PlanetarySystem } from "../../data/stars/exoplanets";
 import { registerLanding } from "../../data/landingRegistry";
 import type { Quality } from "../../types/celestial";
@@ -7,6 +7,7 @@ import { PlanetaryExploration } from "../core/PlanetaryExploration";
 import { exoplanetLanding, type ExoplanetLanding } from "./exoplanetLanding";
 import type { PlanetarySystemView, SystemPlanet } from "./PlanetarySystemView";
 import { planetBodyFrame } from "./planetRotation";
+import { dayPhaseDurations, dayPhasePlan, dayPhaseProgress, hourAngle, type DayPhasePlan, type DayPhaseTarget } from "./dayPhase";
 
 /** Meters per parsec. */
 export const M_PER_PC = 3.085677581491367e16;
@@ -33,6 +34,16 @@ export class ExoplanetDescent {
   private readonly normal = new Vector3();
   private readonly toStar = new Vector3();
   private readonly offset = new Vector3();
+  private readonly spin = new Quaternion();
+  private readonly spinAxis = new Vector3(0, 1, 0);
+  /**
+   * Extra turn of the planet about its spin axis (radians, forward in time) chosen by the
+   * explorer: a rotating planet's phase is not measured, so this sets the local time. A tidally
+   * locked planet keeps its face to the star, so for it the same turn is travel across the
+   * surface (the readout's longitude follows).
+   */
+  private phaseOffset = 0;
+  private dayPhase: { plan: DayPhasePlan; durations: { fast: number; slow: number }; start: number; elapsed: number } | null = null;
 
   constructor(
     canvas: HTMLElement,
@@ -47,6 +58,11 @@ export class ExoplanetDescent {
     options: ExoplanetDescentOptions,
   ) {
     this.landing = exoplanetLanding(system, planetIndex);
+    const report = options.onTelemetry;
+    // Locked: the turn moved the explorer, so the true longitude (from the substellar point) moves too.
+    const onTelemetry = (telemetry: LunarTelemetry) => report(this.landing.tidallyLocked && this.phaseOffset !== 0
+      ? { ...telemetry, lonDeg: MathUtils.euclideanModulo(telemetry.lonDeg + MathUtils.radToDeg(this.phaseOffset) + 180, 360) - 180 }
+      : telemetry);
     this.unregister = registerLanding(this.landing.id, this.landing.descriptor);
     this.bodyFrame(jd);
     // Start from wherever the stellar camera is, expressed in body-fixed meters.
@@ -61,7 +77,7 @@ export class ExoplanetDescent {
       mobile: options.mobile,
       eyeHeightM: options.eyeHeightM,
       starlightColor: this.landing.starlight,
-      onTelemetry: options.onTelemetry,
+      onTelemetry,
     });
     void this.exploration.prepare({ positionM, forward, up }, aspect, viewportHeight);
   }
@@ -77,6 +93,7 @@ export class ExoplanetDescent {
     else this.normal.set(0, 1, 0);
     this.toStar.copy(planet.mesh.position).negate();
     planetBodyFrame(this.normal, this.toStar, this.view.frame.x, this.landing.tidallyLocked, this.landing.rotationHours, jd, this.frame);
+    if (this.phaseOffset !== 0) this.frame.multiply(this.spin.setFromAxisAngle(this.spinAxis, this.phaseOffset));
     this.inverse.copy(this.frame).invert();
     return this.frame;
   }
@@ -87,6 +104,13 @@ export class ExoplanetDescent {
    * Solar System's exposure does), so the explorer gets Earth-equivalent irradiance.
    */
   update(delta: number, jd: number, camera: PerspectiveCamera, aspect: number, viewportHeight: number): void {
+    const phase = this.dayPhase;
+    if (phase) {
+      phase.elapsed += delta;
+      const { angle, done } = dayPhaseProgress(phase.plan, phase.durations, phase.elapsed);
+      this.phaseOffset = MathUtils.euclideanModulo(phase.start + angle, 2 * Math.PI);
+      if (done) this.dayPhase = null;
+    }
     const frame = this.bodyFrame(jd);
     const sunDirection = this.toStar.normalize().applyQuaternion(this.inverse);
     this.exploration.update(delta, sunDirection, 1, aspect, viewportHeight);
@@ -97,6 +121,21 @@ export class ExoplanetDescent {
     camera.quaternion.copy(frame).multiply(this.exploration.navigation.camera.quaternion);
     camera.up.copy(pose.up).applyQuaternion(frame);
     camera.fov = this.exploration.navigation.camera.fov;
+  }
+
+  /**
+   * Time-lapse to sunrise, noon or sunset at the explorer's site (always forward in time).
+   * False before the explorer is on the surface.
+   */
+  setDayPhase(target: DayPhaseTarget, jd: number): boolean {
+    const pose = this.exploration.pose;
+    if (!pose || !this.exploration.onSurface) return false;
+    this.bodyFrame(jd);
+    const site = pose.positionM.clone().normalize();
+    const star = this.toStar.clone().normalize().applyQuaternion(this.inverse);
+    const plan = dayPhasePlan(hourAngle(site, star), target, Math.asin(MathUtils.clamp(site.y, -1, 1)), this.landing.tidallyLocked);
+    this.dayPhase = { plan, durations: dayPhaseDurations(plan, target), start: this.phaseOffset, elapsed: 0 };
+    return true;
   }
 
   /** Height of the eye above the planet's reference radius, parsecs. */

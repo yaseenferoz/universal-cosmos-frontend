@@ -39,16 +39,23 @@ function quantile(sorted: number[], q: number): number {
   return sorted.length ? sorted[Math.floor(q * (sorted.length - 1))] : 0;
 }
 
+const censuses = new WeakMap<CensusCatalog, SystemCensus>();
+
+/** Summarised once per catalogue (cached), so it can be prepared before the view that shows it. */
 export function systemCensus(catalog: CensusCatalog): SystemCensus {
+  const cached = censuses.get(catalog);
+  if (cached) return cached;
   const list = others(catalog);
   const distances = list.map((entry) => entry.distancePc).sort((a, b) => a - b);
-  return {
+  const census = {
     systems: list.length,
     planets: list.reduce((sum, entry) => sum + entry.planets, 0),
     medianPc: quantile(distances, 0.5),
     p90Pc: quantile(distances, 0.9),
     farthestPc: distances.at(-1) ?? 0,
   };
+  censuses.set(catalog, census);
+  return census;
 }
 
 /**

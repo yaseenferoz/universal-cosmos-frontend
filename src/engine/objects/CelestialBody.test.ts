@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BoxGeometry, Mesh, MeshStandardMaterial, Texture, Vector3 } from "three";
+import { BoxGeometry, type BufferGeometry, Mesh, MeshStandardMaterial, Texture, Vector3 } from "three";
 import { objectById } from "../../data/catalog";
 import {
   scientificTextures,
@@ -81,6 +81,57 @@ describe("body scale and asynchronous resource lifecycle", () => {
     await earth.ensureTexture(512);
     expect(earth.textureStatus).toEqual({ state: "ready", messages: [] });
     earth.dispose();
+  });
+
+  describe("compiles each new shader variant before the live material switches to it", () => {
+    const slots = ["map", "emissiveMap", "normalMap", "roughnessMap"] as const;
+    const filled = (material: MeshStandardMaterial) => slots.filter((slot) => material[slot]).join(",");
+    /** Earth whose engine compile hook records the surface variants it is asked to compile. */
+    const recordingEarth = (compileMs = 5) => {
+      const earth = new CelestialBody(objectById.earth);
+      const surface = (earth.surface.levels[0].object as Mesh<BufferGeometry, MeshStandardMaterial>).material;
+      const compiled: { live: string; variant: string }[] = [];
+      earth.prepareModel = async (object) => {
+        const variant = (object as Mesh<BufferGeometry, MeshStandardMaterial>).material;
+        if (variant.alphaMap) return; // the cloud shell's own material
+        expect(variant).not.toBe(surface); // an undrawn clone with the same shader hooks
+        expect(variant.onBeforeCompile).toBe(surface.onBeforeCompile);
+        expect(variant.customProgramCacheKey).toBe(surface.customProgramCacheKey);
+        compiled.push({ live: filled(surface), variant: filled(variant) });
+        await new Promise((resolve) => setTimeout(resolve, compileMs)); // compiling, off the main thread
+      };
+      return { earth, surface, compiled };
+    };
+
+    it("compiles layers that arrive together as one variant", async () => {
+      vi.spyOn(scientificTextures, "acquire").mockImplementation(async () => ({ texture: new Texture(), release: () => {} }));
+      const { earth, surface, compiled } = recordingEarth();
+      await earth.ensureTexture(512);
+      expect(compiled).toEqual([{ live: "", variant: filled(surface) }]);
+      expect(filled(surface).split(",").length).toBeGreaterThanOrEqual(2);
+      // Sharper tiers in the same slots keep the variant: nothing more to compile.
+      await earth.ensureTexture(1024);
+      await earth.ensureTexture(2048);
+      expect(compiled).toHaveLength(1);
+      earth.dispose();
+    });
+
+    it("compiles later layers from the variant the earlier ones left", async () => {
+      let calls = 0;
+      vi.spyOn(scientificTextures, "acquire").mockImplementation(async () => {
+        // The first layer arrives at once, the others 60 ms later, while it is still compiling.
+        if (calls++ > 0) await new Promise((resolve) => setTimeout(resolve, 60));
+        return { texture: new Texture(), release: () => {} };
+      });
+      const { earth, surface, compiled } = recordingEarth(100);
+      await earth.ensureTexture(512);
+      expect(compiled.length).toBeGreaterThanOrEqual(2);
+      // Each compile starts from the variant the previous one produced, and the live material
+      // ends on the last compiled variant: never on one that was not compiled first.
+      compiled.forEach((step, index) => expect(step.live).toBe(index ? compiled[index - 1].variant : ""));
+      expect(filled(surface)).toBe(compiled.at(-1)!.variant);
+      earth.dispose();
+    });
   });
 
   it("reports a failed source and retains a usable renderer", async () => {

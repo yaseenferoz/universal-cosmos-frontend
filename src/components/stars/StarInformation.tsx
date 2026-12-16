@@ -92,7 +92,7 @@ export function StarInformation() {
     ...(system?.massSolar !== undefined ? [{ label: "Mass", value: `${format(system.massSolar, 3)} × Sun` }] : []),
   ];
   return (
-    <section className="object-information is-expanded glass star-information" aria-label={`${starDisplayName(catalog, selected)} information`}>
+    <section data-hud="" className="object-information is-expanded glass star-information" aria-label={`${starDisplayName(catalog, selected)} information`}>
       <div className="panel-eyebrow">
         <span>{sun ? "OUR STAR" : system ? "STAR WITH PLANETS" : "STAR"}</span>
         <button className="icon-button" aria-label="Close star information" onClick={() => useStellarStore.getState().select(null)}>

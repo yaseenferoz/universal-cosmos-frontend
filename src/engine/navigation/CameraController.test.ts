@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PerspectiveCamera, Vector3 } from "three";
-import { CameraController } from "./CameraController";
+import { CameraController, FAR_ZOOM_SPEED, NEAR_ZOOM_SPEED, orbitZoomSpeed } from "./CameraController";
 
 // Keep navigation tests CPU-only. OrbitControls' browser gesture implementation
 // is upstream; exercise our free-flight pivot and input lifecycle around it.
@@ -63,5 +63,35 @@ describe("free-flight controller", () => {
     controller.update(0.1);
     expect(camera.position).toEqual(stopped);
     controller.dispose();
+  });
+});
+
+describe("orbit zoom speed across scales", () => {
+  it("keeps fine control near the body and speeds up by decades further out", () => {
+    expect(orbitZoomSpeed(5, 1)).toBe(NEAR_ZOOM_SPEED);
+    expect(orbitZoomSpeed(10, 1)).toBe(NEAR_ZOOM_SPEED);
+    expect(orbitZoomSpeed(100, 1)).toBeCloseTo(NEAR_ZOOM_SPEED + 1.5, 6);
+    expect(orbitZoomSpeed(1000, 1)).toBeCloseTo(NEAR_ZOOM_SPEED + 3, 6);
+    // Earth (0.64 units) seen from the Solar System's edge (10⁶ units).
+    expect(orbitZoomSpeed(1_000_000, 0.637)).toBe(FAR_ZOOM_SPEED);
+    expect(orbitZoomSpeed(Number.NaN, 1)).toBe(NEAR_ZOOM_SPEED);
+  });
+
+  it("brings Earth to the edge of the Solar System in far fewer wheel notches", () => {
+    // OrbitControls: one 100 px notch scales the distance by 0.95^-zoomSpeed.
+    const notches = (speed: (distance: number) => number) => {
+      let distance = 2;
+      let count = 0;
+      while (distance < 1_000_000) {
+        distance *= 0.95 ** -speed(distance);
+        count++;
+      }
+      return count;
+    };
+    const before = notches(() => NEAR_ZOOM_SPEED);
+    const after = notches((distance) => orbitZoomSpeed(distance, 0.637));
+    expect(before).toBeGreaterThan(300);
+    expect(after).toBeLessThan(before / 2.5);
+    expect(after).toBeLessThan(120);
   });
 });

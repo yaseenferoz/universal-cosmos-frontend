@@ -8,6 +8,7 @@
 @import "./mobile.css";
 @import "./station.css";
 @import "./stars.css";
+@import "./hud-layout.css";
 
 :root {
   font-family: Inter, "Segoe UI", Arial, sans-serif;

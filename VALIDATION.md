@@ -252,6 +252,54 @@ Draw calls are now 27 at start (baseline 40) and 127 in Overview (baseline 123).
 
 `npm run typecheck`, `npm run lint` and `npm run build` passed. The full suite passed 560 of 561 tests in 99 files. The CPU-heavy `GranulationTexture` test exceeded its 5-second timeout under host contention, then passed alone in 2.5 s. No timeout was changed. Earlier in the session, before the slowdown, the full suite passed 558 of 558.
 
+## 16 December 2026: continuous space and startup stalls
+
+The Solar System view and the star map now behave as one space on desktop. Zooming out past the Solar System view's outer limit (about 67 AU) continues into the star map at the same distance and direction from the Sun; both engines use the same ecliptic axes. Zooming in on the Sun in the star map returns. Clicking a catalogue star (magnitude 6.5 or brighter as seen from the Sun) in the Solar System sky shows its name, distance and magnitude, with a "Fly there" button. On desktop the hidden view stays alive but suspended (no frames), so switching back is instant; phones and Low quality unmount it. The overview is compressed, not to scale, so leaving from it starts the star map at a nominal 100 AU.
+
+Startup stalls came from shaders compiled at first draw and from large texture uploads. Shaders now compile in parallel (KHR_parallel_shader_compile) before the first draw. The galaxy maps are baked on the CPU in a Web Worker, because ANGLE D3D11 still compiled the procedural bake shaders at first draw (3.4–13 s) even after a parallel precompile. Screenshots of the Milky Way from outside and of Andromeda match the GPU-baked maps of 102da6f. Production builds, headless Chrome, high-performance GPU forced, medians of 3 interleaved runs against 102da6f:
+
+- Cold shader cache: ready 8,403 → 6,036 ms, total blocking time 4,889 → 3,092 ms, longest task 1,685 → 1,508 ms, tasks over 200 ms 6 → 4, longest task after ready 59 → 0 ms.
+- Warm driver cache (re-check after all changes): ready 1,416 → 1,141 ms, total blocking time 642 → 303 ms, longest task 327 → 288 ms, tasks over 200 ms 2 → 1.
+
+The switch between views was profiled with one continuous zoom-out from Earth's close view (100 px wheel notches every 60 ms). The exit came after 107 notches. Four changes keep the switch smooth:
+
+- The star map is now built hidden about 20 notches before the edge. Its construction is one task of 260–300 ms during the zoom-out.
+- The ray-marched galaxy volume's shader compiled during the first frame among the stars (~320 ms). Volume meshes were created on first need, so the warm-up never saw them; one galaxy and one nebula volume now exist, hidden, from the start.
+- The star map's 4096 × 2048 sky map uploaded whole in its first frame (~60 ms). It now uploads in strips of about 6 ms on a timer while the view is hidden.
+- Arriving at the Sun turned sunlight shadows off, so every lit material switched shader variant and stalled at first draw (~270 ms). The Sun neither casts nor receives shadows, so they now stay on throughout the exploration view.
+
+Results:
+
+- The exit's longest task fell from 369–445 ms to 103–119 ms.
+- The return fell from 406–415 ms to no long tasks.
+- A second round trip had no long tasks either way.
+
+A dev-server run left at 66.09 AU and arrived in the star map along the same direction, [-0.696, 0.163, 0.699]. It returned at 22.89 AU along that direction with the Sun selected. Clicking Menkar in the Solar System sky showed "249 light-years · magnitude 2.5", and "Fly there" arrived at Menkar. "Back to Solar System" restored the previous view. The page reported no errors.
+
+The wheel zoom speed now grows with distance (0.8 near a body up to 4 far out), so the edge is about 110 notches from Earth's close view rather than over 300. Unit tests cover the edge push and notch conversion, sky-star picking, zoom speed, the CPU bake, and the volume warm-up pool. Pinch-to-leave and tap-to-pick are covered only by unit tests and were not checked on a touch device. `npm run typecheck`, `npm run lint`, `npm test` (578/578 in 102 files) and `npm run build` passed. The existing Three.js bundle-size advisory remains. The main chunk is 814 kB; it was not split further, because the engines already load on demand.
+
+## 16 December 2026 (later): star-trip hand-over, HUD overlap, day phase, exoplanet limits
+
+**Hand-over to the star map.** On a star trip, the first frame among the stars froze for 1.6–2.5 s in a fresh browser profile. Most of that time Chrome's GPU process was compiling its own raster pipelines for the newly shown panels; those are cached on disk per profile. Our synchronous GL calls waited behind that queue: three.js reads uniforms on a program's first use, and the HDR targets re-checked framebuffer completeness after every resize. The hidden star map now renders one primed frame and reads every linked program's uniforms and attributes while it is still hidden. The HDR targets no longer re-check completeness on resize, since that depends on format and samples, not size. Galaxy-label selection fell from 10.6 to 5.5 ms per pass. Production build, headless Chrome, high-performance GPU forced:
+
+- Warm profile: the hand-over's animation-frame gap fell from 283–450 ms to 167–183 ms; longest task 145–160 ms.
+- Fresh profile: our main-thread task is about 174 ms, but a one-time gap of about 2.3 s remains. That gap is Chrome's own pipeline compilation, which the page cannot pre-warm; the second launch with the same profile shows none.
+
+**HUD overlap.** Star, planet and galaxy labels now hide where they would fall under a panel marked `data-hud`. Panel rectangles are measured every 250 ms, not every frame. The star-map captions, controls and hint share one dock: a three-column grid on desktop and a column on phones, with the information sheet placed above the measured dock. The Sun panel's title is one line. A Playwright audit checked six viewports (1917×885, 1536×730, 1366×768, 390×844, 348×512, 844×390). It covered the exploration view, the Sun, the star map with and without a selected star, and a landing. Before the change it found overlaps at several sizes in the Sun, star-map, selected-star and landing views. After it found none, and the page reported no errors.
+
+**Day phase on exoplanet surfaces.** After landing, "Sunrise", "Noon" and "Sunset" run a time-lapse to that moment at the explorer's site. Exoplanet rotation periods are unknown, so the day length is assumed and the panel says so. On tidally locked planets the star never moves, so "Twilight band" and "Star overhead" move the explorer across the surface instead, by the shorter way. Longitude telemetry includes that travel. A dev-server run gave these star altitudes:
+
+- Kepler-62 f, sunrise: −5.1° → 3.7° → 7.9° → 10.0°. Noon reached 89.9°.
+- Kepler-1093 c (tidally locked), "Star overhead": 89.2° at longitude 0.000°. That run came before the shorter-way change, which unit tests cover.
+
+Through the haze of sub-Neptune and giant-planet atmospheres, the star's disk and dawn colours are still not visible; this is a known limit.
+
+**Exoplanet mass and radius limits.** The NASA Exoplanet Archive flags some masses and radii as upper or lower limits (`pl_bmasselim`, `pl_radelim`). `scripts/prepare-exoplanets.py` now omits those values. The archive table is unchanged (same retrieval date and SHA-256); 237 masses and 5 radii were dropped. For example, Kepler-62 f's 35 M⊕ was an upper limit, which had given it 17.6 g surface gravity; gravity is now estimated from its radius (between 1 and 3 g). Thirty-four measured pairs remain denser than pure iron allows (Zeng et al. 2016, R ≈ 0.77 M^0.27). Where the mass exceeds 1.3 times that limit for its radius, the landing estimates gravity from the radius and says why.
+
+Planet surfaces outside the Solar System are illustrative. Every exoplanet of one class shares one procedural shader, varied only by seed, and none is an observation.
+
+`npm run typecheck`, `npm run lint`, `npm test` (589/589 in 104 files) and `npm run build` passed. The main chunk is 817 kB, against 811 kB for 102da6f built the same way.
+
 ## Dependency review
 
 The locked runtime dependencies have no reported audit findings. Twelve moderate development-tool entries stem from the same minimatch glob-pattern advisory; they are not browser-runtime code. The current ESLint toolchain requires an older major than the patched minimatch major. This is documented in README; no force downgrade or unverified transitive override was applied.

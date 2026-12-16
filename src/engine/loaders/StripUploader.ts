@@ -8,6 +8,8 @@ import { Box2, DataTexture, LinearFilter, LinearMipmapLinearFilter, Vector2, typ
  * the promise resolves.
  */
 export const STRIP_BUDGET_MS = 6;
+/** Longest a strip's GPU fence is waited for before the next strip goes anyway (lost context, no fences). */
+const FENCE_TIMEOUT_MS = 2000;
 
 /** Next strip height (multiple of 32 rows): scaled towards the time budget, at most 2x per step. */
 export function nextStripRows(rows: number, elapsedMs: number, budgetMs = STRIP_BUDGET_MS, min = 32, max = 1024): number {
@@ -35,13 +37,37 @@ function closeImage(texture: Texture): void {
   texture.dispose();
 }
 
+/**
+ * The GPU side of a strip can take far longer than the call that queues it (Chrome converts
+ * and copies the pixels in its GPU process, shared by every canvas). Without waiting for it,
+ * strips sent from a hidden view's timer piled up there and the next synchronous WebGL call
+ * froze the page for over a second. So each strip waits for the previous one's fence.
+ */
 export class StripUploader {
   private readonly jobs: StripJob[] = [];
   private readonly region = new Box2();
   private readonly position = new Vector2();
   private disposed = false;
+  private fence: WebGLSync | null = null;
+  private fenceSince = 0;
 
   constructor(private readonly renderer: WebGLRenderer) {}
+
+  private get gl(): WebGL2RenderingContext | null {
+    const gl = (this.renderer as Partial<Pick<WebGLRenderer, "getContext">>).getContext?.() as WebGL2RenderingContext | undefined;
+    return gl && typeof gl.fenceSync === "function" ? gl : null;
+  }
+
+  /** Whether the GPU has finished the previous strip (non-blocking; WebGL2 fences update between tasks). */
+  private previousStripDone(): boolean {
+    const fence = this.fence;
+    const gl = this.gl;
+    if (!fence || !gl) return true;
+    if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - this.fenceSince < FENCE_TIMEOUT_MS) return false;
+    gl.deleteSync(fence);
+    this.fence = null;
+    return true;
+  }
 
   /** Copy a decoded, not yet uploaded texture to the GPU over several frames (see step). */
   upload(source: Texture): Promise<Texture> {
@@ -67,10 +93,10 @@ export class StripUploader {
     });
   }
 
-  /** Upload one strip of the oldest job (call once per frame). */
+  /** Upload one strip of the oldest job (call once per frame), once the GPU has finished the last one. */
   step(): void {
     const job = this.jobs[0];
-    if (!job) return;
+    if (!job || !this.previousStripDone()) return;
     const rows = Math.min(job.rows, job.height - job.row);
     const last = job.row + rows >= job.height;
     this.region.min.set(0, job.row);
@@ -87,6 +113,11 @@ export class StripUploader {
       job.reject(error instanceof Error ? error : new Error("Texture upload failed."));
       return;
     }
+    const gl = this.gl;
+    if (gl) {
+      this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      this.fenceSince = performance.now();
+    }
     job.row += rows;
     job.rows = nextStripRows(rows, performance.now() - started);
     if (!last) return;
@@ -101,6 +132,8 @@ export class StripUploader {
 
   dispose(): void {
     this.disposed = true;
+    if (this.fence) this.gl?.deleteSync(this.fence);
+    this.fence = null;
     for (const job of this.jobs.splice(0)) {
       closeImage(job.source);
       job.target.dispose();

@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, Color, MathUtils, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial,
+  AdditiveBlending, Color, MathUtils, Mesh, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, ShaderMaterial,
   SphereGeometry, Vector3,
 } from "three";
 import type { Quality } from "../../types/celestial";
@@ -10,14 +10,19 @@ import { MILKY_WAY_REF, type DeepRef, type DeepSkyCatalog } from "../../data/dee
 import { RendererManager } from "../core/RendererManager";
 import { DeepSkyLayer, photographicSkyWeight } from "../deep/DeepSkyLayer";
 import { DeepSky } from "../effects/DeepSky";
+import { StripUploader } from "../loaders/StripUploader";
 import { ExoplanetDescent } from "./ExoplanetDescent";
 import { HostMarkers } from "./HostMarkers";
 import { julianDate } from "./keplerOrbit";
 import { LabelPool, type LabelItem } from "./LabelPool";
+import { HudShelter } from "./hudShelter";
+import type { DayPhaseTarget } from "./dayPhase";
 import { PlanetarySystemView } from "./PlanetarySystemView";
 import { StarCloud, starVisibility } from "./StarCloud";
 import { StellarCamera } from "./StellarCamera";
 import { apparentMagnitude, blackbodyLinearRgb, LY_PER_PC } from "./stellarPhysics";
+import { KM_PER_PC, SOLAR_RETURN_KM, type SpaceHandoff } from "../navigation/SpaceHandoff";
+import { departureTurnSeconds, lookQuaternion } from "../navigation/StarDeparture";
 
 export { LY_PER_PC } from "./stellarPhysics";
 const STAR_LABELS = 22;
@@ -45,6 +50,8 @@ export interface StellarTelemetry {
   /** Auto-exposure brightening of galaxies far from any large one, magnitudes. */
   exposureMag: number;
   flying: boolean;
+  /** Camera speed during a flight, parsecs per second (0 otherwise). */
+  speedPcPerS: number;
   /** A descent to (or exploration of) the focused planet is under way. */
   descending: boolean;
   fps: number;
@@ -62,15 +69,31 @@ export interface StellarEngineOptions {
   /** Descent/surface telemetry (shared format with Solar System descents). */
   onDescentTelemetry?: (telemetry: LunarTelemetry) => void;
   onReady: () => void;
+  /** The user zoomed in on the Sun past SOLAR_RETURN_KM: continue in the Solar System view. */
+  onEnterSolarSystem?: (handoff: SpaceHandoff) => void;
 }
+
+/** Zooming in on the Sun inside this distance returns to the Solar System view. */
+const SOLAR_RETURN_PC = SOLAR_RETURN_KM / KM_PER_PC;
+/** How recent (ms) a zoom-in must be to count as heading into the Solar System. */
+const INWARD_INTENT_MS = 500;
+/** Arriving from the Solar System view, the zoom carries on outward by this factor. */
+const DEPARTURE_GLIDE = 4;
+/** Longest the first frame waits for its shaders to compile in parallel. */
+const SHADER_WARMUP_LIMIT_MS = 10_000;
+/** Interval (ms) between upload strips while hidden; each strip takes about 6 ms. */
+const BACKGROUND_UPLOAD_MS = 50;
 
 interface Flight {
   start: number;
+  /** First the camera turns to face the destination where it is (ms; 0 when already facing it). */
+  turnMs: number;
+  fromQuaternion: Quaternion;
+  /** Then it travels (ms). */
   duration: number;
   /** Unit vectors from the destination to the camera, at departure and on arrival. */
   fromDirection: Vector3;
   toDirection: Vector3;
-  lookFrom: Vector3;
   fromDistance: number;
   toDistance: number;
 }
@@ -117,6 +140,8 @@ export class StellarEngine {
   private readonly planetSphere = new SphereGeometry(1, 64, 32);
   private readonly systems = new Map<number, PlanetarySystemView>();
   private readonly labelRoot = document.createElement("div");
+  /** Interface panels the sky labels keep out from under (measured, see hudShelter). */
+  private readonly shelter: HudShelter;
   private readonly starLabels: LabelPool;
   private readonly planetLabels: LabelPool;
   private planetLabelKeys: number[] = [];
@@ -148,9 +173,26 @@ export class StellarEngine {
   private jd = julianDate(Date.now());
   private timeRate = REAL_TIME_RATE;
   private disposed = false;
+  /** Another view has the screen: no frames, state kept for an instant return. */
+  private suspended = false;
+  /** False until the startup shaders have compiled; frames update but do not draw before. */
+  private shadersWarm = false;
+  /** Whether the scene was compiled again after the star clusters were built in the background. */
+  private clustersLinked = false;
+  /** The Solar System hand-off already fired (or the camera started inside its distance). */
+  private solarReturnLatched = false;
+  /** Large maps go to the GPU a strip at a time (see StripUploader). */
+  private readonly stripUploader: StripUploader;
+  private backgroundUpload = 0;
   private pointer: { id: number; x: number; y: number; moved: boolean; time: number } | null = null;
   private readonly projected = new Vector3();
   private readonly focusPoint = new Vector3();
+  /** Camera position in catalogue parsecs last frame, and the smoothed velocity (pc/s) from it. */
+  private readonly lastGlobal = new Vector3();
+  private hasLastGlobal = false;
+  private readonly velocity = new Vector3();
+  private streakStrength = 0;
+  private readonly lookScratch = new Quaternion();
 
   constructor(private readonly container: HTMLElement, private readonly options: StellarEngineOptions) {
     this.renderManager = new RendererManager(container);
@@ -163,6 +205,12 @@ export class StellarEngine {
     this.notable = notableSystems(options.catalog);
     // Listen on the container so wheel/drag over star labels still moves the camera.
     this.controls = new StellarCamera(this.camera, container);
+    this.stripUploader = new StripUploader(this.renderManager.renderer);
+    this.deepSky.uploader = (texture) => {
+      const uploaded = this.stripUploader.upload(texture);
+      this.workInBackground();
+      return uploaded;
+    };
     this.deepSky.setQuality(options.quality, this.renderManager.mobile);
     this.body = new Mesh(new SphereGeometry(1, 64, 32), new ShaderMaterial({
       uniforms: { starColor: { value: new Color(1, 1, 1) } },
@@ -205,8 +253,9 @@ export class StellarEngine {
     this.glare.renderOrder = 50;
     this.glare.visible = false;
     this.glare.frustumCulled = false;
-    this.scene.add(this.deepSky.mesh, this.cloud.points, this.markers.points, this.body, this.glare);
+    this.scene.add(this.deepSky.mesh, this.cloud.points, this.cloud.streaks.lines, this.markers.points, this.body, this.glare);
     this.labelRoot.className = "celestial-labels star-labels";
+    this.shelter = new HudShelter(container);
     container.appendChild(this.labelRoot);
     const signal = this.abort.signal;
     this.starLabels = new LabelPool(this.labelRoot, STAR_LABELS, "celestial-label star-label", signal, {
@@ -234,8 +283,43 @@ export class StellarEngine {
     // Start a few light-years out, looking back at the Sun: "you are here".
     this.controls.setOrientation(2.4, 0.35);
     this.focusInstant(0, 1.5);
+    this.warmShaders();
     this.frame = requestAnimationFrame(this.animate);
     this.options.onReady();
+  }
+
+  /**
+   * Compile the scene's shaders off the main thread (KHR_parallel_shader_compile) before the
+   * first draw; compiled at first use they froze the page for a second or more on arrival.
+   * Queued as its own task so it does not lengthen construction.
+   */
+  private warmShaders(): void {
+    const limit = new Promise<void>((resolve) => setTimeout(resolve, SHADER_WARMUP_LIMIT_MS));
+    const compiled = new Promise<void>((resolve) => setTimeout(resolve, 0))
+      .then(() => (this.disposed ? undefined : this.renderManager.compileAsync(this.scene, this.camera, this.scene)))
+      .catch(() => undefined);
+    void Promise.race([compiled, limit]).then(() => {
+      this.shadersWarm = true;
+      if (this.suspended && !this.disposed) this.primeHidden();
+    });
+  }
+
+  /**
+   * Built ahead and hidden (at 1 × 1): draw one frame and settle the programs so the first visible
+   * frame makes no synchronous GPU calls (the output pass's first compile, the HDR target's
+   * validation, each program's first use). Those wait behind everything the GPU process has queued,
+   * which at a hand-over includes the browser's own painting of the panels that appear with this
+   * view: measured 1.7–3 s on a browser profile whose shader cache was empty.
+   */
+  private primeHidden(): void {
+    this.camera.updateMatrixWorld();
+    this.renderManager.beginFrame();
+    try {
+      this.renderManager.renderer.render(this.scene, this.camera);
+    } finally {
+      this.renderManager.endFrame();
+    }
+    this.renderManager.settlePrograms();
   }
 
   get catalog(): StarCatalog {
@@ -253,6 +337,7 @@ export class StellarEngine {
   /** Attach the galaxy and nebula catalogue once it has loaded (the star map works without it). */
   setDeepSky(catalog: DeepSkyCatalog): void {
     this.deep.setCatalog(catalog);
+    if (this.suspended) this.workInBackground();
     const pending = this.pendingDeepFly;
     this.pendingDeepFly = null;
     if (pending) this.flyToDeep(pending.ref, pending.distancePc);
@@ -319,6 +404,90 @@ export class StellarEngine {
     this.controls.apply();
   }
 
+  /**
+   * Arrive from the Solar System view: around the Sun, the camera where that view's camera
+   * was (same axes, so the same direction; parsecs instead of kilometres). Then on to `star`,
+   * or a little further out, as the zoom that left the Solar System carries on.
+   */
+  enterFromSolarSystem(handoff: SpaceHandoff, star: number | null = null): void {
+    if (this.disposed) return;
+    const distancePc = Math.max(handoff.distanceKm / KM_PER_PC, 1e-12);
+    this.focusInstant(0, distancePc);
+    const direction = new Vector3(...handoff.direction);
+    if (direction.lengthSq() > 1e-12) this.controls.setViewDirection(direction);
+    this.controls.apply();
+    // Leaving for a star the camera already faces it: keep that view, so the switch is seamless.
+    const forward = handoff.forward ? new Vector3(...handoff.forward) : null;
+    if (forward && forward.lengthSq() > 1e-12) this.camera.quaternion.copy(lookQuaternion(forward.normalize()));
+    this.hasLastGlobal = false;
+    this.solarReturnLatched = distancePc < SOLAR_RETURN_PC;
+    if (star !== null && star > 0 && star < this.catalog.count) this.flyTo(star);
+    else this.controls.zoomBy(Math.log(DEPARTURE_GLIDE));
+  }
+
+  /** Hand the screen to another view and keep everything for an instant return (a descent ends). */
+  setSuspended(suspended: boolean): void {
+    if (suspended === this.suspended || this.disposed) return;
+    this.suspended = suspended;
+    cancelAnimationFrame(this.frame);
+    this.lastFrame = 0;
+    this.pointer = null;
+    if (suspended) {
+      this.pendingDescent = false;
+      this.stopDescent();
+      this.workInBackground();
+      return;
+    }
+    this.frames = 0;
+    this.lastTelemetry = performance.now();
+    this.lastLabels = 0;
+    // Programs linked since the hidden priming frame; before this view's panels are painted.
+    if (this.shadersWarm) this.renderManager.settlePrograms();
+    this.resize();
+    this.frame = requestAnimationFrame(this.animate);
+  }
+
+  /**
+   * Built ahead and hidden there are no frames to carry the strip uploads and the star-cluster
+   * build, so a timer does: otherwise the 4096 x 2048 sky map uploaded whole in the first frame of
+   * a visit (~60 ms) and the clusters were built during the arrival flight (4 ms a frame).
+   */
+  private workInBackground(): void {
+    if (this.backgroundUpload || this.disposed) return;
+    const tick = () => {
+      this.backgroundUpload = 0;
+      if (this.disposed || !this.suspended) return;
+      const uploading = this.stripUploader.pending > 0;
+      if (uploading) this.stripUploader.step();
+      const building = this.deep.buildInBackground();
+      // The finished clusters add a points cloud: link its program while still hidden.
+      if (this.deep.clustersBuilt && !this.clustersLinked) {
+        this.clustersLinked = true;
+        void this.renderManager.compileAsync(this.scene, this.camera, this.scene)
+          .then(() => { if (this.suspended && !this.disposed) this.renderManager.settlePrograms(); })
+          .catch(() => undefined);
+      }
+      if (uploading || building) this.backgroundUpload = window.setTimeout(tick, BACKGROUND_UPLOAD_MS);
+    };
+    this.backgroundUpload = window.setTimeout(tick, BACKGROUND_UPLOAD_MS);
+  }
+
+  /** Zooming in on the Sun (nothing else focused) past SOLAR_RETURN_PC hands over to the Solar System view. */
+  private checkSolarReturn(now: number): void {
+    if (this.focused !== 0 || this.focusedPlanet !== null || this.focusedDeep || !this.options.onEnterSolarSystem) return;
+    const distance = this.controls.distance;
+    if (this.solarReturnLatched) {
+      if (distance > SOLAR_RETURN_PC * 1.5) this.solarReturnLatched = false;
+      return;
+    }
+    if (distance >= SOLAR_RETURN_PC || now - this.controls.lastInwardZoom > INWARD_INTENT_MS) return;
+    this.solarReturnLatched = true;
+    const offset = this.camera.position.clone().sub(this.cloud.localPosition(0));
+    if (!(offset.lengthSq() > 0)) offset.set(0, 0, 1);
+    offset.normalize();
+    this.options.onEnterSolarSystem({ direction: [offset.x, offset.y, offset.z], distanceKm: distance * KM_PER_PC });
+  }
+
   /** Fly to a star, or to one of its planets, along a logarithmic-distance path (seconds, not years). */
   flyTo(index: number, planet: number | null = null): void {
     if (index < 0 || index >= this.catalog.count) return;
@@ -327,12 +496,10 @@ export class StellarEngine {
     const system = this.catalog.systems.get(index);
     const planetIndex = planet !== null && system && planet >= 0 && planet < system.planets.length ? planet : null;
     const eye = this.camera.position.clone();
-    const lookFrom = this.controls.target.clone();
     // Re-centre on the destination star so precision is best where the flight ends.
     const shift = this.cloud.localPosition(index);
     this.rebase(this.cloud.origin.clone().add(shift));
     eye.sub(shift);
-    lookFrom.sub(shift);
     this.focused = index;
     this.focusedPlanet = planetIndex;
     this.setDeepFocus(null);
@@ -344,9 +511,12 @@ export class StellarEngine {
     const fromDirection = offset.lengthSq() > 0 ? offset.normalize() : new Vector3(0, 0, 1);
     const toDistance = this.arrivalDistance(index, planetIndex);
     const span = Math.abs(Math.log(fromDistance / toDistance));
+    const forward = new Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
+    const turn = Math.acos(MathUtils.clamp(forward.dot(fromDirection.clone().negate()), -1, 1));
     this.flight = {
-      start: performance.now(), duration: MathUtils.clamp(1200 + span * 160, 1500, 5500),
-      fromDirection, toDirection: this.arrivalDirection(fromDirection, view, planetIndex), lookFrom, fromDistance, toDistance,
+      start: performance.now(), turnMs: departureTurnSeconds(turn) * 1000, fromQuaternion: this.camera.quaternion.clone(),
+      duration: MathUtils.clamp(1200 + span * 160, 1500, 5500),
+      fromDirection, toDirection: this.arrivalDirection(fromDirection, view, planetIndex), fromDistance, toDistance,
     };
     this.controls.enabled = false;
   }
@@ -369,11 +539,9 @@ export class StellarEngine {
     this.stopDescent();
     this.pendingDescent = false;
     const eye = this.camera.position.clone();
-    const lookFrom = this.controls.target.clone();
     const shift = target.clone().sub(this.cloud.origin);
     this.rebase(target);
     eye.sub(shift);
-    lookFrom.sub(shift);
     this.focusedPlanet = null;
     this.setDeepFocus(ref);
     const fromDistance = Math.max(eye.length(), 1e-12);
@@ -393,9 +561,12 @@ export class StellarEngine {
       toDirection.copy(normal).multiplyScalar(Math.sin(elevation)).addScaledVector(inPlane, Math.cos(elevation)).normalize();
     }
     const span = Math.abs(Math.log(fromDistance / toDistance));
+    const forward = new Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
+    const turn = Math.acos(MathUtils.clamp(forward.dot(fromDirection.clone().negate()), -1, 1));
     this.flight = {
-      start: performance.now(), duration: MathUtils.clamp(1200 + span * 160, 1500, 6500),
-      fromDirection, toDirection, lookFrom, fromDistance, toDistance,
+      start: performance.now(), turnMs: departureTurnSeconds(turn) * 1000, fromQuaternion: this.camera.quaternion.clone(),
+      duration: MathUtils.clamp(1200 + span * 160, 1500, 6500),
+      fromDirection, toDirection, fromDistance, toDistance,
     };
     this.controls.enabled = false;
     this.lastLabels = 0;
@@ -435,6 +606,11 @@ export class StellarEngine {
   /** On the surface: turn to face the host star (its azimuth if it is below the horizon). */
   faceStar(): boolean {
     return this.descent?.exploration.lookAtSun() ?? false;
+  }
+
+  /** On an exoplanet's surface: time-lapse to sunrise, noon or sunset where the explorer stands. */
+  showDayPhase(target: DayPhaseTarget): boolean {
+    return this.descent?.setDayPhase(target, this.jd) ?? false;
   }
 
   /** Climb back to orbit (or cancel a descent that is still loading). */
@@ -562,8 +738,11 @@ export class StellarEngine {
   }
 
   private readonly animate = (now: number): void => {
-    if (this.disposed) return;
+    if (this.disposed || this.suspended) return;
     this.frame = requestAnimationFrame(this.animate);
+    // Layout reads first: this frame's label writes come later.
+    this.shelter.update(now);
+    this.stripUploader.step();
     const delta = this.lastFrame ? Math.min((now - this.lastFrame) / 1000, 0.1) : 0;
     this.lastFrame = now;
     this.jd += delta * this.timeRate;
@@ -575,8 +754,10 @@ export class StellarEngine {
       // The orbit target rides along with a moving planet.
       this.controls.target.copy(this.focusPoint);
       this.controls.update(delta);
+      this.checkSolarReturn(now);
     }
     this.camera.updateMatrixWorld();
+    this.trackVelocity(delta);
     const focalPx = this.focalPx();
     const pixelRatio = this.renderManager.renderer.getPixelRatio();
     this.updateBody();
@@ -624,15 +805,17 @@ export class StellarEngine {
         this.lastLabels = now;
       }
       this.positionLabels();
-      this.deep.positionLabels(this.camera, this.width, this.height);
+      this.deep.positionLabels(this.camera, this.width, this.height, this.shelter.covers);
     }
-    this.deep.renderVolumes(this.renderManager.renderer, this.camera);
-    this.renderManager.beginFrame();
-    try {
-      this.renderManager.renderer.render(this.scene, this.camera);
-      descent?.render(this.renderManager.renderer);
-    } finally {
-      this.renderManager.endFrame();
+    if (this.shadersWarm) {
+      this.deep.renderVolumes(this.renderManager.renderer, this.camera);
+      this.renderManager.beginFrame();
+      try {
+        this.renderManager.renderer.render(this.scene, this.camera);
+        descent?.render(this.renderManager.renderer);
+      } finally {
+        this.renderManager.endFrame();
+      }
     }
     this.frames++;
     if (now - this.lastTelemetry > 300) {
@@ -651,6 +834,7 @@ export class StellarEngine {
         focusedDeep: this.focusedDeep,
         exposureMag: this.deep.exposureMag,
         flying: !!this.flight,
+        speedPcPerS: this.flight ? this.velocity.length() : 0,
         descending: !!this.descent,
         fps: this.fps,
         jd: this.jd,
@@ -684,19 +868,29 @@ export class StellarEngine {
 
   private stepFlight(now: number): void {
     const flight = this.flight!;
-    const t = MathUtils.clamp((now - flight.start) / flight.duration, 0, 1);
-    const s = t * t * (3 - 2 * t);
     const destination = this.focusPoint;
+    const elapsed = now - flight.start;
+    if (elapsed < flight.turnMs) {
+      // Face the destination first, where the camera is (as a pilot would), then go.
+      this.camera.position.copy(destination).addScaledVector(flight.fromDirection, flight.fromDistance);
+      const ahead = this.projected.copy(destination).sub(this.camera.position).normalize();
+      const u = MathUtils.clamp(elapsed / flight.turnMs, 0, 1);
+      this.camera.quaternion.slerpQuaternions(flight.fromQuaternion, lookQuaternion(ahead, this.lookScratch), u * u * u * (u * (u * 6 - 15) + 10));
+      this.camera.near = Math.max(1e-16, flight.fromDistance * 1e-3);
+      this.camera.far = Math.max(1e4, flight.fromDistance * 10);
+      this.camera.updateProjectionMatrix();
+      return;
+    }
+    const t = MathUtils.clamp((elapsed - flight.turnMs) / flight.duration, 0, 1);
+    const s = t * t * (3 - 2 * t);
     // Swing round to the arrival side while closing in (normalised lerp of the two directions).
     const direction = flight.fromDirection.clone().lerp(flight.toDirection, s);
     if (direction.lengthSq() < 1e-8) direction.copy(flight.toDirection);
     direction.normalize();
     const distance = Math.exp(MathUtils.lerp(Math.log(flight.fromDistance), Math.log(flight.toDistance), s));
     this.camera.position.copy(destination).addScaledVector(direction, distance);
-    // Turn toward the destination during the first third of the trip.
-    const turn = MathUtils.smoothstep(t, 0, 0.35);
     this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(flight.lookFrom.clone().lerp(destination, turn));
+    this.camera.lookAt(destination);
     this.camera.near = Math.max(1e-16, distance * 1e-3);
     this.camera.far = Math.max(1e4, distance * 10);
     this.camera.updateProjectionMatrix();
@@ -714,6 +908,24 @@ export class StellarEngine {
         this.beginDescent();
       }
     }
+  }
+
+  /**
+   * Camera velocity from frame to frame (catalogue parsecs, independent of rebasing), smoothed
+   * over a few frames, and the star streaks it drives while flying.
+   */
+  private trackVelocity(delta: number): void {
+    const global = this.projected.copy(this.cloud.origin).add(this.camera.position);
+    if (this.hasLastGlobal && delta > 0) {
+      const instant = this.lastGlobal.sub(global).multiplyScalar(-1 / delta);
+      this.velocity.lerp(instant, 1 - Math.exp(-delta * 12));
+    } else this.velocity.set(0, 0, 0);
+    this.lastGlobal.copy(global);
+    this.hasLastGlobal = true;
+    const goal = this.flight && !this.descent ? 1 : 0;
+    this.streakStrength += (goal - this.streakStrength) * (1 - Math.exp(-delta * 6));
+    const limit = this.cloud.points.material.uniforms.magnitudeLimit.value as number;
+    this.cloud.streaks.update(this.velocity, this.streakStrength, limit, this.width, this.height);
   }
 
   private focalPx(): number {
@@ -898,7 +1110,7 @@ export class StellarEngine {
       const local = this.cloud.localPosition(index, star);
       const at = this.screen(local);
       return at && !covered(at, eye.distanceTo(local)) ? at : null;
-    });
+    }, this.shelter.covers);
     const view = this.systems.get(this.focused);
     const focalPx = this.focalPx();
     this.planetLabels.place((i) => {
@@ -909,7 +1121,7 @@ export class StellarEngine {
       // Beside a resolved disk rather than on top of it.
       const diskPx = (entry.radiusPc / Math.max(eye.distanceTo(entry.local), 1e-15)) * focalPx;
       return { x: at.x + Math.min(diskPx * 0.75, this.width * 0.3), y: at.y - Math.min(diskPx * 0.75, this.height * 0.3) };
-    });
+    }, this.shelter.covers);
   }
 
   /** Nearest planet marker or disk of the focused system to a click, within a few pixels. */
@@ -999,6 +1211,8 @@ export class StellarEngine {
   }
 
   private resize(): void {
+    // A hidden (suspended) view measures 0 × 0; it is resized again when it resumes.
+    if (this.suspended) return;
     this.width = Math.max(1, this.container.clientWidth);
     this.height = Math.max(1, this.container.clientHeight);
     this.camera.aspect = this.width / this.height;
@@ -1010,6 +1224,8 @@ export class StellarEngine {
     if (this.disposed) return;
     this.disposed = true;
     cancelAnimationFrame(this.frame);
+    clearTimeout(this.backgroundUpload);
+    this.stripUploader.dispose();
     this.descent?.dispose();
     this.descent = null;
     this.abort.abort();

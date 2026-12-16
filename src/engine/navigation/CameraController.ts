@@ -1,6 +1,22 @@
 import { PerspectiveCamera, Spherical, TOUCH, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+/** Zoom speed (OrbitControls units) within ten radii of the orbited body: fine control. */
+export const NEAR_ZOOM_SPEED = 0.8;
+/** Zoom speed far out, where the scale changes by orders of magnitude (wheel ≈ ×1.23 per notch). */
+export const FAR_ZOOM_SPEED = 4;
+
+/**
+ * Orbit zoom speed for the camera's distance from the target, in radii of the orbited body:
+ * unchanged close in, then faster by 1.5 per decade, so zooming out from a planet to the
+ * edge of the Solar System takes about a hundred wheel notches rather than over three hundred.
+ */
+export function orbitZoomSpeed(distance: number, referenceRadius: number): number {
+  const radii = distance / Math.max(referenceRadius, 1e-9);
+  if (!(radii > 10)) return NEAR_ZOOM_SPEED;
+  return Math.min(FAR_ZOOM_SPEED, NEAR_ZOOM_SPEED + 1.5 * Math.log10(radii / 10));
+}
+
 export class CameraController {
   readonly controls: OrbitControls;
   private keys = new Set<string>();
@@ -12,6 +28,10 @@ export class CameraController {
   private right = new Vector3();
   private referenceRadius = 1;
   private enabled = true;
+  /** Orbiting a target (wheel and pinch zoom toward or away from it), not free flight. */
+  get orbiting(): boolean {
+    return this.mode === "orbit" && this.enabled;
+  }
   constructor(
     readonly camera: PerspectiveCamera,
     readonly element: HTMLElement,
@@ -20,7 +40,7 @@ export class CameraController {
     this.controls = new OrbitControls(camera, element);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.065;
-    this.controls.zoomSpeed = 0.8;
+    this.controls.zoomSpeed = NEAR_ZOOM_SPEED;
     this.controls.rotateSpeed = 0.5;
     this.controls.minDistance = 0.15;
     this.controls.maxDistance = 420;
@@ -151,6 +171,9 @@ export class CameraController {
       this.camera.position.add(translation);
       this.controls.target.add(translation);
     }
+    this.controls.zoomSpeed = this.mode === "orbit"
+      ? orbitZoomSpeed(this.camera.position.distanceTo(this.controls.target), this.referenceRadius)
+      : NEAR_ZOOM_SPEED;
     this.controls.update(delta);
     if (this.mode === "free") {
       // OrbitControls still supplies smooth wheel/pinch dolly and two-finger pan.
