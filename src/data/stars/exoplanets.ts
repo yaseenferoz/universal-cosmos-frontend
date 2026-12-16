@@ -51,6 +51,11 @@ export interface PlanetarySystem {
   inHyg: boolean;
   /** Our own Solar System (the Sun's planets). */
   solarSystem?: boolean;
+  /**
+   * Not observed: planets imagined for a star with none known (engine/stars/imaginedSystems).
+   * Never stored in the catalogue's `systems`, so search, host markers and counts stay real.
+   */
+  imagined?: boolean;
   temperatureK?: number;
   /** Temperature from a main-sequence mass relation (no measured value). */
   temperatureEstimated: boolean;

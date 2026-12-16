@@ -6,7 +6,7 @@ import type { ObjectId, Quality } from "../../types/celestial";
 import type { TerrainDataProvider } from "../../types/terrain";
 import { cartesianToGeodetic } from "./coordinates";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { configureSurfaceDetail, SurfaceDetailMaps } from "./SurfaceDetailMaterial";
+import { configureSurfaceDetail, setSurfaceSolarCosine, SurfaceDetailMaps, type SurfaceGroundUniforms } from "./SurfaceDetailMaterial";
 import { hexToLinear, surfaceProfileFor, type SurfaceProfile } from "../../data/surfaceProfiles";
 import type { Linear } from "./siteColor";
 import type { SurfaceAtmosphere } from "../effects/SurfaceAtmosphere";
@@ -50,6 +50,8 @@ export class SurfaceScatter {
   private count: number;
   /** Surface class for synthesized sites; undefined keeps the dedicated Moon/Mars/Earth rocks. */
   private readonly profile: SurfaceProfile | undefined;
+  /** The rocks' class uniforms (their glow on a lava world). */
+  private readonly ground: SurfaceGroundUniforms | undefined;
   private groundLinear: Linear = [0.2, 0.2, 0.2];
 
   constructor(private readonly provider: TerrainDataProvider, quality: Quality, mobile: boolean, atmosphere?: SurfaceAtmosphere) {
@@ -73,7 +75,7 @@ export class SurfaceScatter {
     }
     geometry.computeVertexNormals();
     const material = new MeshStandardMaterial({ color: "#ffffff", roughness: 1, metalness: 0 });
-    configureSurfaceDetail(material, this.detailMaps, new Vector3(), provider.manifest.bodyId, true);
+    this.ground = configureSurfaceDetail(material, this.detailMaps, new Vector3(), provider.manifest.bodyId, true);
     atmosphere?.configure(material);
     // The neutral shaded geometry remains usable if the optional texture cannot load.
     void this.detailMaps.load(true, mobile || quality === "low", quality === "high").catch(() => undefined);
@@ -85,6 +87,11 @@ export class SurfaceScatter {
     this.rocks.count = this.count;
     this.group.visible = false;
     this.group.add(this.rocks);
+  }
+
+  /** The star's zenith cosine at the explorer's site (hot rocks glow by day). */
+  setSolarCosine(cosine: number): void {
+    setSurfaceSolarCosine(this.ground, cosine);
   }
 
   setQuality(quality: Quality, mobile: boolean): void {

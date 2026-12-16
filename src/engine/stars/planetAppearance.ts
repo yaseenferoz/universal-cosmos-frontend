@@ -121,8 +121,8 @@ export function planetSeed(name: string): number {
   return (hash >>> 0) / 4294967296;
 }
 
-/** Mulberry32 stream from a 0..1 seed. */
-function stream(seed: number): () => number {
+/** Mulberry32 pseudo-random stream (0..1) from a 0..1 seed: the same seed gives the same sequence. */
+export function seededStream(seed: number): () => number {
   let state = Math.floor(seed * 4294967296) >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -201,7 +201,7 @@ function giantRedistribution(t: number): number {
 
 export function planetLook(radiusEarth: number, equilibriumK: number | undefined, massEarth?: number, densityRatio?: number, seed = 0): PlanetLook {
   const t = equilibriumK ?? 300;
-  const rng = stream(seed);
+  const rng = seededStream(seed);
   const airless = { clouds: false, banded: 0, bands: 0, turbulence: 0, spot: 0, spotLatitude: 0, haze: 0, redistribution: 0, crust: 0, seed };
   const rocky = radiusEarth < 1.75 || (radiusEarth < 2.5 && densityRatio !== undefined && densityRatio >= 0.7);
   if (rocky) {
@@ -285,6 +285,23 @@ export function thermalModel(equilibriumK: number | undefined, starK: number, di
   return {
     substellarK: Math.SQRT2 * equilibriumK,
     scale: THERMAL_WAVELENGTH_M.map((lambda, i) => (displayGain * THERMAL_WEIGHT[i]) / (lambda ** 5 * peak * dilution)) as Rgb,
+    exponent: THERMAL_WAVELENGTH_M.map((lambda) => C2 / lambda) as Rgb,
+  };
+}
+
+/**
+ * Thermal emission for a landing's ground, in the exploration renderer's units: a directional
+ * light of `intensity` × `lightColor` gives a diffuse radiance A μ intensity lightColor / π. As for
+ * the globe (thermalModel), reflected radiance is A μ B★ (R★/a)² and thermal radiance B(T), with
+ * (R★/a)² = 4 (T_eq/T★)⁴, so glowing lava and sunlit rock keep their true ratio.
+ */
+export function groundThermalModel(equilibriumK: number | undefined, starK: number, lightColor: readonly number[], intensity = 3.1): ThermalModel | null {
+  if (equilibriumK === undefined || !(equilibriumK > 0) || !(starK > 0)) return null;
+  const star = blackbodyRadianceRgb(starK);
+  const dilution = 4 * (equilibriumK / starK) ** 4;
+  return {
+    substellarK: Math.SQRT2 * equilibriumK,
+    scale: THERMAL_WAVELENGTH_M.map((lambda, i) => ((intensity / Math.PI) * lightColor[i] * THERMAL_WEIGHT[i]) / (lambda ** 5 * star[i] * dilution)) as Rgb,
     exponent: THERMAL_WAVELENGTH_M.map((lambda) => C2 / lambda) as Rgb,
   };
 }

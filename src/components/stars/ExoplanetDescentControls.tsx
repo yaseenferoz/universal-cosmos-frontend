@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ChevronUp, RotateCcw, Sun, Sunrise, Sunset } from "lucide-react";
 import { useMemo, useState } from "react";
 import { exoplanetLanding, landingId } from "../../engine/stars/exoplanetLanding";
+import { systemFor } from "../../engine/stars/imaginedSystems";
 import { useLunarStore } from "../../stores/lunarStore";
 import { useStellarStore } from "../../stores/stellarStore";
 import { initialLunarTelemetry } from "../../types/lunar";
@@ -15,8 +16,9 @@ export function ExoplanetDescentControls() {
   const [collapsed, setCollapsed] = useState(true);
   const catalog = useStarCatalog();
   const stellar = useStellarStore((s) => s.telemetry);
+  const imagine = useStellarStore((s) => s.imaginedPlanets);
   const lunar = useLunarStore((s) => s.telemetry);
-  const system = catalog && stellar ? catalog.systems.get(stellar.focused) : undefined;
+  const system = catalog && stellar ? systemFor(catalog, stellar.focused, imagine) : undefined;
   const index = stellar?.focusedPlanet ?? null;
   // Our own planets are explored in the Solar System view.
   const landing = useMemo(() => (system && !system.solarSystem && index !== null && system.planets[index] ? exoplanetLanding(system, index) : null), [system, index]);
@@ -38,7 +40,7 @@ export function ExoplanetDescentControls() {
           <span>{name}</span>{collapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
         </button>
       </h2>
-      <p className="lunar-coverage">Illustrative reconstruction · archive measurements</p>
+      <p className="lunar-coverage">{system?.imagined ? "Imagined planet · not observed" : "Illustrative reconstruction · archive measurements"}</p>
       {t.error && <p className="lunar-error" role="alert">{t.error}</p>}
       <button className="lunar-primary" disabled={t.phase === "ascending"}
         onClick={() => active ? useLunarStore.getState().returnToOrbit() : useLunarStore.getState().beginDescent()}>

@@ -124,6 +124,8 @@
 }
 .planet-label { color: #b9cdea; font-size: 10px; }
 .planet-label.is-selected { color: #fff; }
+.planet-label.is-imagined { color: #c4b5f2; }
+.planet-label.is-imagined.is-selected { color: #ece6ff; }
 /* Galaxies warm, nebulae rose: distinguishable from star names at a glance. */
 .galaxy-label { color: #e3cfa8; }
 .nebula-label { color: #e9b4c4; }
@@ -133,11 +135,11 @@
 .deep-information .text-link { display: inline-flex; align-items: center; gap: 3px; }
 .planet-list h3 { margin: 12px 0 6px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #7f8ea2; font-weight: 500; }
 .planet-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 210px; overflow-y: auto; }
-.planet-list button {
+.planet-list li > button {
   display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 6px;
   text-align: left; color: #d5dde8; background: #ffffff08;
 }
-.planet-list button:hover, .planet-list button:focus-visible { background: #ffffff17; }
+.planet-list li > button:hover, .planet-list li > button:focus-visible { background: #ffffff17; }
 .planet-list strong { display: block; font-size: 12px; font-weight: 500; }
 .planet-list small { display: block; font-size: 10px; color: #8392a6; }
 .planet-swatch { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #8a7a6a; }
@@ -148,6 +150,10 @@
 .planet-swatch.kind-sub-neptune { background: #9fb2c2; }
 .planet-swatch.kind-neptune { background: #4f86c0; }
 .planet-swatch.kind-giant { background: repeating-linear-gradient(0deg, #c9b08a 0 2px, #8f6f50 2px 4px); }
+/* Imagined planets: a violet note, dashed swatches. */
+.imagined-note { margin: 4px 0 6px; padding: 6px 8px; border-radius: 6px; font-size: 11px; line-height: 1.45; color: #d6cdf0; background: #3d2f6633; }
+.imagined-note .text-link { display: inline-flex; align-items: center; gap: 3px; }
+.planet-list.is-imagined .planet-swatch { outline: 1px dashed #b9a6ef; outline-offset: 1px; }
 .planet-warning { margin: 0 0 6px; padding: 6px 8px; border-radius: 6px; font-size: 11px; color: #f1d39a; background: #5a43142e; }
 .star-actions .lunar-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Phones in either orientation: icon buttons (names stay available to assistive tech). */

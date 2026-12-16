@@ -17,17 +17,32 @@ const PHASE_NOTE = {
   illustrative: "illustrative (no published timing)",
 } as const;
 
-/** Archive facts for one exoplanet, with what is measured, calculated or assumed spelled out. */
+/**
+ * Archive facts for one exoplanet, with what is measured, calculated or assumed spelled out;
+ * for an imagined planet, its generated values, labelled as such.
+ */
 export function PlanetInformation({ catalog, system, index }: { catalog: StarCatalog; system: PlanetarySystem; index: number }) {
   const planet = system.planets[index];
   if (!planet) return null;
   const orbit = resolveOrbit(planet, system.massSolar);
   const { size, equilibriumK, look } = describePlanet(planet, system, orbit?.semiMajorAxisAu);
   const host = starDisplayName(catalog, system.star);
+  const imagined = system.imagined === true;
   const mass = planet.massEarth === undefined ? "Unknown"
     : planet.massKind === "minimum" ? `≥ ${formatNumber(planet.massEarth)} × Earth (minimum, M sin i)`
       : `${formatNumber(planet.massEarth)} × Earth${planet.massKind === "relation" ? " (from a mass–radius relation)" : ""}`;
-  const facts: { label: string; value: string }[] = [
+  const locked = orbit ? expectedTidallyLocked(orbit.semiMajorAxisAu, system.massSolar) : false;
+  const temperatureText = (kelvin: number) => `${Math.round(kelvin)} K (${Math.round(kelvin - 273.15)} °C)`;
+  const facts: { label: string; value: string }[] = imagined ? [
+    { label: "Radius", value: `${formatNumber(size.radiusEarth)} × Earth` },
+    { label: "Mass", value: `${formatNumber(planet.massEarth ?? 0)} × Earth` },
+    { label: "Orbital period", value: orbit ? periodText(orbit.periodDays) : "—" },
+    { label: "Distance from star", value: orbit ? `${formatNumber(orbit.semiMajorAxisAu, 4)} AU` : "—" },
+    { label: "Eccentricity", value: formatNumber(planet.eccentricity ?? 0, 3) },
+    { label: "Equilibrium temp.", value: equilibriumK !== undefined ? temperatureText(equilibriumK) : "—" },
+    { label: "Starlight received", value: planet.insolationEarth !== undefined ? `${formatNumber(planet.insolationEarth)} × Earth` : "—" },
+    { label: "Rotation", value: locked ? "Tidally locked (expected this close)" : "Illustrative day" },
+  ] : [
     { label: "Radius", value: size.from === "unknown" ? "Unknown" : `${formatNumber(size.radiusEarth)} × Earth${SIZE_NOTE[size.from]}` },
     { label: "Mass", value: mass },
     { label: "Orbital period", value: orbit ? periodText(orbit.periodDays) + (planet.periodDays === undefined ? " (from Kepler's law)" : "") : "Unknown" },
@@ -37,7 +52,7 @@ export function PlanetInformation({ catalog, system, index }: { catalog: StarCat
     { label: "Equilibrium temp.", value: equilibriumK !== undefined ? `${Math.round(equilibriumK)} K (${Math.round(equilibriumK - 273.15)} °C)${planet.equilibriumK === undefined || planet.equilibriumCalculated ? " est." : ""}` : "Unknown" },
     { label: "Starlight received", value: planet.insolationEarth !== undefined ? `${formatNumber(planet.insolationEarth)} × Earth` : "Unknown" },
     { label: "Discovered", value: `${planet.year ?? "—"} · ${planet.method}` },
-    { label: "Rotation", value: orbit && expectedTidallyLocked(orbit.semiMajorAxisAu, system.massSolar) ? "Likely tidally locked" : "Unknown" },
+    { label: "Rotation", value: locked ? "Likely tidally locked" : "Unknown" },
     { label: "Facility", value: planet.facility ?? "—" },
   ];
   const back = () => useStellarStore.getState().select(system.star);
@@ -52,13 +67,13 @@ export function PlanetInformation({ catalog, system, index }: { catalog: StarCat
   return (
     <section data-hud="" className="object-information is-expanded glass star-information planet-information" aria-label={`${planet.name} information`}>
       <div className="panel-eyebrow">
-        <span>EXOPLANET · {host.toUpperCase()}</span>
+        <span>{imagined ? "IMAGINED PLANET" : "EXOPLANET"} · {host.toUpperCase()}</span>
         <button className="icon-button" aria-label="Close planet information" onClick={() => useStellarStore.getState().select(null)}>
           <X size={14} />
         </button>
       </div>
       <h2>{planet.name}</h2>
-      <p className="star-designations">{look.label}</p>
+      <p className="star-designations">{look.label}{imagined && " · imagined, not observed"}</p>
       {planet.controversial && <p className="planet-warning">The archive flags this planet's existence as questioned in the literature.</p>}
       <dl className="physical-grid star-facts">
         {facts.map((fact) => (
@@ -76,11 +91,17 @@ export function PlanetInformation({ catalog, system, index }: { catalog: StarCat
           <ArrowLeft size={14} /> {host}
         </button>
       </div>
-      <p className="star-provenance">
+      {imagined ? (
+        <p className="star-provenance">
+          Imagined: no planets are known around {host}. Its orbit, mass and size are drawn from the statistics of known
+          planets, on a Hill-stable orbit around a star of this catalogue temperature and brightness; its looks are illustrative.
+          It is not an observation.
+        </p>
+      ) : <p className="star-provenance">
         Parameters: {catalog.exoplanets?.source ?? "NASA Exoplanet Archive"} (retrieved {catalog.exoplanets?.retrieved ?? "—"}).
         {orbit && ` Position along the orbit ${PHASE_NOTE[orbit.phaseFrom]}; the orbit's rotation about our line of sight is unknown.`}
         {" "}The planet's appearance is illustrative, inferred from its size and temperature; no exoplanet has been imaged as a disk.
-      </p>
+      </p>}
     </section>
   );
 }

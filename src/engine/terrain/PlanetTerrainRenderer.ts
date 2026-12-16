@@ -14,7 +14,7 @@ import {
 import { buildTerrainGeometry, type TerrainGeometry } from "./TerrainGeometry";
 import { TerrainImageryLayers } from "./TerrainImageryLayers";
 import type { SurfaceAtmosphere } from "../effects/SurfaceAtmosphere";
-import { configureSurfaceDetail, SurfaceDetailMaps, updateSurfaceGround, wrappedDetailOrigin, type SurfaceGroundUniforms } from "./SurfaceDetailMaterial";
+import { configureSurfaceDetail, setSurfaceSolarCosine, SurfaceDetailMaps, updateSurfaceGround, wrappedDetailOrigin, type SurfaceGroundUniforms } from "./SurfaceDetailMaterial";
 import { surfaceProfileFor } from "../../data/surfaceProfiles";
 import type { Linear } from "./siteColor";
 import { selectTerrainTiles, terrainBudget, type TerrainBudget, type TerrainSelection } from "./TerrainSelection";
@@ -85,6 +85,11 @@ export class PlanetTerrainRenderer {
     this.ground = configureSurfaceDetail(this.material, this.detailMaps, this.materialOriginM,
       provider.manifest.bodyId, false, !provider.manifest.reconstruction);
     atmosphere?.configure(this.material);
+  }
+
+  /** The star's zenith cosine at the explorer's site (a hot surface glows by day). */
+  setSolarCosine(cosine: number): void {
+    setSurfaceSolarCosine(this.ground, cosine);
   }
 
   /** Landing-site ground colour sampled from the body's global map. */

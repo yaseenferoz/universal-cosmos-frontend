@@ -54,6 +54,7 @@ export function StellarViewport({ active = true }: { active?: boolean }) {
         const state = useStellarStore.getState();
         engine.setMagnitudeLimit(state.magnitudeLimit);
         engine.setHostMarkers(state.showPlanetHosts);
+        engine.setImaginedPlanets(state.imaginedPlanets);
         engine.setTimeRate(TIME_RATES[state.timeRate].daysPerSecond);
         engine.select(state.selected, state.selectedPlanet);
         engine.selectDeep(state.selectedDeep);
@@ -83,6 +84,7 @@ export function StellarViewport({ active = true }: { active?: boolean }) {
           if (next.selected !== previous.selected || next.selectedPlanet !== previous.selectedPlanet) engine.select(next.selected, next.selectedPlanet);
           if (next.magnitudeLimit !== previous.magnitudeLimit) engine.setMagnitudeLimit(next.magnitudeLimit);
           if (next.showPlanetHosts !== previous.showPlanetHosts) engine.setHostMarkers(next.showPlanetHosts);
+          if (next.imaginedPlanets !== previous.imaginedPlanets) engine.setImaginedPlanets(next.imaginedPlanets);
           if (next.timeRate !== previous.timeRate) engine.setTimeRate(TIME_RATES[next.timeRate].daysPerSecond);
           if (next.timeResetRequest !== previous.timeResetRequest) engine.resetTime();
           if (next.faceStarRequest !== previous.faceStarRequest) engine.faceStar();

@@ -70,6 +70,15 @@ export interface RockPopulation {
   brightnessSpread: number;
 }
 
+/** Thermal emission of a hot (lava-world) surface, in the exploration renderer's light units. */
+export interface SurfaceThermal {
+  /** Substellar temperature of bare rock (K); at a site where the star's zenith cosine is μ, T = this × μ^¼. */
+  substellarK: number;
+  /** Per channel (linear RGB), radiance = scale / (exp(exponent / T) − 1). */
+  scale: [number, number, number];
+  exponent: [number, number, number];
+}
+
 export interface SurfaceProfile {
   kind: SurfaceKind;
   /** Base ground colour when no landing-site map colour is available. */
@@ -79,6 +88,8 @@ export interface SurfaceProfile {
   rocks: RockPopulation;
   /** One-line description of the reconstructed surface for the UI. */
   summary: string;
+  /** Hot enough to glow (lava worlds); undefined for ordinary surfaces. */
+  thermal?: SurfaceThermal;
 }
 
 const KIND_BY_ID: Partial<Record<ObjectId, SurfaceKind>> = {

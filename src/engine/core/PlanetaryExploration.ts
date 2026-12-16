@@ -287,6 +287,8 @@ export class PlanetaryExploration {
     const irradiance = relativeSolarIrradiance(distanceAu);
     this.sky?.update(observer, sunDirection, altitude, irradiance);
     const solarCosine = observer.clone().normalize().dot(sunDirection);
+    this.terrain?.setSolarCosine(solarCosine);
+    this.scatter?.setSolarCosine(solarCosine);
     this.surfaceAtmosphere?.update(solarCosine, irradiance, altitude);
     const illumination = localIllumination(solarCosine, altitude, environment?.hazeHeightM ?? 0, localAtmosphereModel(this.bodyId));
     this.starVisibility = localStarVisibility(solarCosine, environment);

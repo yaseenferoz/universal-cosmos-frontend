@@ -25,6 +25,8 @@ export interface SurfaceGroundUniforms {
   shape: { value: Vector4 };
   /** patch scale (m), grain, gloss, unused */
   finish: { value: Vector4 };
+  /** Hot surfaces (lava worlds): Planck emission per channel; state = substellar K, the star's zenith cosine at the site. */
+  glow?: { scale: { value: Vector3 }; exponent: { value: Vector3 }; state: { value: Vector4 } };
 }
 
 export function surfaceGroundUniforms(profile: SurfaceProfile, groundLinear?: readonly [number, number, number]): SurfaceGroundUniforms {
@@ -40,7 +42,17 @@ export function surfaceGroundUniforms(profile: SurfaceProfile, groundLinear?: re
     accent: { value: color(g.accentColor) },
     shape: { value: new Vector4(g.mottle, g.slopeExposure, g.patchAmount, threshold) },
     finish: { value: new Vector4(g.patchScaleM, g.grain, g.gloss, 0) },
+    glow: profile.thermal ? {
+      scale: { value: new Vector3(...profile.thermal.scale) },
+      exponent: { value: new Vector3(...profile.thermal.exponent) },
+      state: { value: new Vector4(profile.thermal.substellarK, 0, 0, 0) },
+    } : undefined,
   };
+}
+
+/** The star's zenith cosine at the explorer's site, for a hot surface's glow. */
+export function setSurfaceSolarCosine(uniforms: SurfaceGroundUniforms | undefined, cosine: number): void {
+  if (uniforms?.glow) uniforms.glow.state.value.y = cosine;
 }
 
 /** Re-derive the palette from a new base colour (landing-site map colour), in place. */
@@ -71,6 +83,7 @@ export function configureSurfaceDetail(material: MeshStandardMaterial, maps: Sur
   // which then only contributes fine grain and bump.
   const profile = dedicated ? undefined : surfaceProfileFor(bodyId);
   const kind = profile ? (ground ?? surfaceGroundUniforms(profile)) : undefined;
+  const glow = kind?.glow;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
     Object.assign(shader.uniforms, {
@@ -83,6 +96,7 @@ export function configureSurfaceDetail(material: MeshStandardMaterial, maps: Sur
       kindBase: kind.base, kindSlopeColor: kind.slope, kindPatchColor: kind.patch,
       kindAccentColor: kind.accent, kindShape: kind.shape, kindFinish: kind.finish,
     });
+    if (glow) Object.assign(shader.uniforms, { kindGlowScale: glow.scale, kindGlowExponent: glow.exponent, kindGlowState: glow.state });
     shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>
       uniform vec3 detailOriginM;
       ${rock ? "" : "attribute float terrainElevationM, terrainSlope, terrainMaterial; varying float detailElevationM, detailSlope, detailMaterialValue;"}
@@ -118,6 +132,14 @@ export function configureSurfaceDetail(material: MeshStandardMaterial, maps: Sur
         float h = kindHash(mod(i + vec3(0, 1, 1), period)), k = kindHash(mod(i + vec3(1, 1, 1), period));
         return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, g, f.x), mix(h, k, f.x), f.y), f.z);
       }` : ""}
+      ${glow ? `uniform vec3 kindGlowScale, kindGlowExponent;
+      uniform vec4 kindGlowState;
+      // Planck emission at a temperature, in the reflected light's units (planetAppearance: groundThermalModel).
+      vec3 kindGlow(float kelvin) {
+        return kindGlowScale / (exp(min(kindGlowExponent / max(kelvin, 1.0), vec3(80.0))) - 1.0);
+      }
+      // Bare rock: T = T_ss μ^¼ by day, cold at night.
+      float kindSiteK() { return kindGlowState.x * pow(max(kindGlowState.y, 0.0), 0.25); }` : ""}
       vec3 detailWeights() {
         vec3 w = pow(abs(normalize(detailNormal)), vec3(6.0));
         return w / max(0.0001, w.x + w.y + w.z);
@@ -168,7 +190,8 @@ export function configureSurfaceDetail(material: MeshStandardMaterial, maps: Sur
           ` : ""}
         }
         ${kind && rock ? `// Rock colour comes from the instance palette; the photograph adds grain only.
-          diffuseColor.rgb *= mix(1.0, kindGrainValue, 0.8);` : ""}
+          diffuseColor.rgb *= mix(1.0, kindGrainValue, 0.8);
+          ${glow ? "// Solid blocks, a little cooler than the ground around them.\n          totalEmissiveRadiance += kindGlow(kindSiteK() * 0.9);" : ""}` : ""}
         ${kind && !rock ? `{
           // Class-specific ground (illustrative): mottled base, fresh material on slopes,
           // patchy secondary deposits, and the relief's feature material (accent).
@@ -183,6 +206,17 @@ export function configureSurfaceDetail(material: MeshStandardMaterial, maps: Sur
           ground = mix(ground, kindPatchColor, kindShape.z * patchMask);
           ground = mix(ground, kindAccentColor, clamp(detailMaterialValue, 0.0, 1.0));
           diffuseColor.rgb = ground * mix(1.0, kindGrainValue, kindFinish.y);
+          ${glow ? `// Lava (procedural pattern, physical brightness): above basalt's melting range the
+            // crust breaks into glowing cracks and pools, hotter than the crust, which glows too.
+            float siteK = kindSiteK();
+            float melt = smoothstep(1300.0, 1700.0, siteK);
+            float coarse = kindNoise(kp + 7.0, 128.0), fine = kindNoise(kp + 23.0, 16.0);
+            float wide = mix(0.006, 0.05, melt), narrow = mix(0.004, 0.03, melt);
+            float crack = max(1.0 - smoothstep(wide, wide + fwidth(coarse) + 1e-4, abs(coarse - 0.5)),
+              0.6 * (1.0 - smoothstep(narrow, narrow + fwidth(fine) + 1e-4, abs(fine - 0.5))));
+            float hot = melt * max(max(crack, patchMask), clamp(detailMaterialValue, 0.0, 1.0));
+            diffuseColor.rgb *= mix(1.0, 0.55, hot);
+            totalEmissiveRadiance += kindGlow(siteK * mix(0.9, 1.06, hot));` : ""}
         }` : ""}
         #include <roughnessmap_fragment>`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
@@ -214,6 +248,6 @@ export function configureSurfaceDetail(material: MeshStandardMaterial, maps: Sur
         material.specularF90 = mix(0.05, 0.55, kindFinish.z);
         material.roughness = mix(material.roughness, 0.42, kindFinish.z);` : ""}`);
   };
-  material.customProgramCacheKey = () => `${previousKey}-surface-detail-v5-${bodyId}-${rock}-${measured}-${kind ? "kind" : "photo"}`;
+  material.customProgramCacheKey = () => `${previousKey}-surface-detail-v5-${bodyId}-${rock}-${measured}-${kind ? "kind" : "photo"}${glow ? "-glow" : ""}`;
   return kind;
 }

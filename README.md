@@ -84,6 +84,7 @@ Where no measurements exist, such as the ground on Venus, the look of an exoplan
 ### Stars and exoplanets
 - **113,331 stars** from the HYG v4.1 catalogue, in 3D at their measured distances. You can fly to any of them.
 - **6,447 confirmed planets** in 4,837 systems, from the NASA Exoplanet Archive. Planet surfaces and colours are illustrative.
+- **Imagined planets for every other star:** stars with no known planets get a plausible system, drawn from the statistics of known planets and the star's own light, on stable orbits. They are labelled "imagined" everywhere (violet in the view), never appear in search or the planet counts, and can be hidden from the star's panel.
 - **Planetary systems from galaxy scale:** zoom out and every known system stays marked, so you can see that they all crowd around the Sun inside the Milky Way. Select one to fly to it.
 
 ### Galaxies, nebulae and star clusters
@@ -102,6 +103,7 @@ Where no measurements exist, such as the ground on Venus, the look of an exoplan
 - **Measured** values are shown with their source, units and epoch in the information panel.
 - **Modelled** values say they are models. Examples are planet positions from ephemerides, the ISS orbit, and galaxy distances estimated from redshift.
 - **Illustrative** content is labelled on screen. This covers exoplanet surfaces, planetary landscapes, nebula interiors and the Galaxy's fine structure.
+- **Imagined** planets, around stars with none known, are not observations of any kind. They are labelled as imagined wherever they appear.
 - Scientific coordinates and display coordinates are kept separate, and every deliberate exaggeration is disclosed.
 
 The full source, processing and limits of every image, model and catalogue are documented in [ASSET_SOURCES.md](ASSET_SOURCES.md).

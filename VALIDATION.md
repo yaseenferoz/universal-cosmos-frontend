@@ -344,6 +344,39 @@ Now, while the exploration scene is active, the host's disk radiance is set so t
 
 `npm run typecheck`, `npm run lint` and `npm run build` passed. `npm test` with four workers: one test failed in the first of four runs (its name was not captured); the next three full runs passed 594/594.
 
+## 16 December 2026 (late): imagined planets, lava glow on the ground
+
+**Imagined planets.** Stars with no known planets now get an imagined system (`engine/stars/imaginedSystems.ts`), so any star can be explored. It is built from the star as the star map draws it (temperature from B−V, luminosity and radius from the magnitude), with:
+
+- the star's stage (dwarf, giant, supergiant, white dwarf) and mass;
+- orbits outside the star and its 2000 K zone, and beyond the engulfed region of giants and white dwarfs;
+- compact inner systems with similar neighbouring masses and period ratios of mostly 1.3–2.5;
+- hot Jupiters around 1% of stars;
+- giants beyond the snow line, more often around heavier stars, and otherwise ice giants;
+- radii from rock-and-iron plus hydrogen-envelope relations, with photoevaporation stripping envelopes from small, hot planets;
+- every neighbouring pair at least 8 mutual Hill radii apart, with no crossing orbits;
+- orbits kept within a quarter of a catalogued companion's projected separation.
+
+Sources are cited in the module. Stars above 8 M☉ get none. Systems are seeded by the Hipparcos number, so a star always gets the same one.
+
+Imagined systems are never added to the catalogue's `systems`, so search, the "stars with planets" rings, the galaxy-scale census and the star's measured facts stay real. Each planet's name ends in "(imagined)", and the panels, captions and descent controls say "imagined, not observed". Orbits and labels are violet. The star panel can hide them; hiding ends a descent to one and flies back to its star.
+
+Checks, in headless Chrome against the dev server:
+
+- **Vega:** 2 imagined planets, at 16 AU (a 3.6 R⊕ sub-Neptune) and beyond. Fly-to, the planet panel, a descent into the atmosphere, hiding (the engine dropped the system and flew back to Vega) and showing again all worked.
+- **Arcturus:** imagined planets beyond the engulfed zone.
+- **Betelgeuse:** none, with the reason given.
+- **Spread:** across 390 catalogue stars, 388 got systems (2.2 planets on average). Generation took 0.6 ms median and 5.8 ms at most, on the main thread at first selection, then cached.
+- No page errors.
+
+Unit tests cover the stage and mass relations, limits, determinism, Hill stability, photoevaporation, the mass–radius relations, the companion limit, and separation from the real catalogue.
+
+**Lava glow on the ground.** Descents to lava worlds now glow. The ground's temperature at the site is T_ss μ^¼ (bare rock, μ the star's zenith cosine there). Above basalt's 1300–1700 K melting range, procedural cracks, pools and the terrain's channels melt. The glow is Planck emission at that temperature (hot zones 6% above it, crust 10% below), scaled against the descent's own starlight, so molten rock and sunlit rock keep their true ratio. A unit test checks that scaling.
+
+On 55 Cnc e (T_ss ≈ 2750 K), the site was orange between dark crust plates with the star at 25°, yellow-hot with the star overhead, and near dark at 10° (about 1780 K, where emission is 1% of the overhead value). The night side is solid and dark. Terrain and rock programs are already compiled per landing body, so the glow adds no extra programs.
+
+`npm run typecheck`, `npm run lint` and `npm run build` passed. `npm test` passed 608/608 in 105 files with four workers. In one run of a subset, PlanetTerrainRenderer hit its 5-second timeout under parallel load and passed alone (the known flake). The main chunk is 828 kB, up from 820 kB: the panels import the generator.
+
 ## Dependency review
 
 The locked runtime dependencies have no reported audit findings. Twelve moderate development-tool entries stem from the same minimatch glob-pattern advisory; they are not browser-runtime code. The current ESLint toolchain requires an older major than the patched minimatch major. This is documented in README; no force downgrade or unverified transitive override was applied.

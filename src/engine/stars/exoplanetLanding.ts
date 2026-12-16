@@ -5,7 +5,7 @@ import { hexToLinear, surfaceClassProfile } from "../../data/surfaceProfiles";
 import type { GiantAtmosphereProfile } from "../effects/GiantPlanetAtmosphere";
 import type { CelestialObject } from "../../types/celestial";
 import { resolveOrbit } from "./keplerOrbit";
-import { describePlanet, hasSurface, type PlanetLook } from "./planetAppearance";
+import { describePlanet, groundThermalModel, hasSurface, type PlanetLook } from "./planetAppearance";
 import { blackbodyLinearRgb, SOLAR_TEMPERATURE_K } from "./stellarPhysics";
 
 /**
@@ -164,6 +164,7 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   const rotationHours = tidallyLocked && orbit ? orbit.periodDays * 24 : solid ? 24 : 10;
   const id = landingId(planet.name);
   const assumptions: string[] = [];
+  if (system.imagined) assumptions.push(`Imagined planet: none are known around ${system.host}. Its orbit, mass and size are drawn from the statistics of known planets.`);
   if (size.from !== "archive") assumptions.push(size.from === "unknown" ? "Size unknown: drawn at Earth's radius." : "Radius estimated from mass (Chen & Kipping 2017).");
   if (gravityFrom !== "mass") assumptions.push(gravityFrom === "minimum-mass" ? "Gravity uses the minimum mass (M sin i); the true value may be higher."
     : gravityFrom === "inconsistent-mass" ? "The archive's mass and radius disagree (denser than pure iron; they come from different studies), so gravity uses a mass estimated from the radius."
@@ -177,10 +178,13 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   if (solid) {
     const { reliefM, featureScaleM } = reliefScaleFor(radiusKm);
     const surface = look.kind === "lava"
-      ? surfaceClassProfile("volcanic", "#4d4540", 0, {
-        ground: { slopeColor: "+20%", patchColor: "-35%", patchAmount: 0.55, patchCoverage: 0.35, accentColor: "#120f0e", gloss: 0.1 },
-        summary: "Dark basalt plains and lava channels; at this temperature the dayside may be partly molten.",
-      })
+      ? {
+        ...surfaceClassProfile("volcanic", "#4d4540", 0, {
+          ground: { slopeColor: "+20%", patchColor: "-35%", patchAmount: 0.55, patchCoverage: 0.35, accentColor: "#120f0e", gloss: 0.1 },
+          summary: "Basalt crust and lava: where the star stands high the rock melts and glows; the night side is solid.",
+        }),
+        thermal: groundThermalModel(equilibriumK, system.temperatureK ?? SOLAR_TEMPERATURE_K, tint) ?? undefined,
+      }
       : look.kind === "hot-rocky"
         ? surfaceClassProfile("regolith", "#5e5650", 0.5, { summary: "Scorched dark rock and dust with craters." })
         : look.kind === "cold-rocky"
@@ -195,6 +199,7 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
     descriptor = { environment, surface, optics: { directOpticalDepth: 0, diffuseStrength: 0, extinctionPerM: 0, asymmetry: 0 } };
     summary = surface.summary;
     assumptions.push("Shown airless with a bare rocky surface. Whether it has an atmosphere, water or life is unknown; the terrain is procedural.");
+    if (look.kind === "lava") assumptions.push("Molten where bare rock under this star (no heat carried to the night side) exceeds basalt's 1300–1700 K melting range. The glow is Planck emission at that temperature, at its true brightness relative to the starlight; the crack pattern is procedural.");
   } else {
     scale = scaleHeightKm(temperature, gravityMs2);
     const colors = giantSky(look.kind, temperature);
@@ -221,11 +226,12 @@ export function exoplanetLanding(system: PlanetarySystem, index: number): Exopla
   }
   const object: CelestialObject = {
     id, name: planet.name, category: "Exoplanet", parentId: null,
-    description: `${planet.name}, a planet of ${system.host} (NASA Exoplanet Archive).`,
+    description: system.imagined ? `${planet.name}: an imagined planet of ${system.host}, not an observation.` : `${planet.name}, a planet of ${system.host} (NASA Exoplanet Archive).`,
     radiusKm, massKg: massEarth * EARTH_MASS_KG, gravityMs2,
     orbitalPeriodDays: orbit?.periodDays ?? 0, rotationPeriodHours: rotationHours,
     semiMajorAxisKm: (orbit?.semiMajorAxisAu ?? 0) * AU_KM, axialTiltDeg: 0, color: linearToHex(look.base),
-    source: { label: "NASA Exoplanet Archive", url: "https://exoplanetarchive.ipac.caltech.edu/" },
+    source: system.imagined ? { label: "Imagined from the statistics of known planets", url: "https://exoplanetarchive.ipac.caltech.edu/" }
+      : { label: "NASA Exoplanet Archive", url: "https://exoplanetarchive.ipac.caltech.edu/" },
     display: { radius: 1, orbitRadius: 0, initialPhase: 0, inclination: 0 }, facts: [],
   };
   return {

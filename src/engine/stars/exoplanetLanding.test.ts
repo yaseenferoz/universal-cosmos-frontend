@@ -56,6 +56,14 @@ describe("exoplanet landings from archive values", () => {
     const landing = exoplanetLanding(cancri, planet(cancri, "55 Cnc e"));
     expect(landing.mode).toBe("surface");
     expect(landing.descriptor.surface?.kind).toBe("volcanic");
+    // Hot enough to glow: the ground carries its thermal emission, from √2 T_eq at the substellar point.
+    const thermal = landing.descriptor.surface?.thermal;
+    expect(thermal).toBeDefined();
+    expect(thermal!.substellarK).toBeGreaterThan(1700);
+    expect(landing.assumptions.some((text) => text.includes("Planck emission"))).toBe(true);
+    // A temperate rocky planet does not glow.
+    const trappist = system("TRAPPIST-1");
+    expect(exoplanetLanding(trappist, planet(trappist, "TRAPPIST-1 e")).descriptor.surface?.thermal).toBeUndefined();
   });
 
   it("never takes an archive mass limit, or a mass too dense for its radius, as the planet's mass", () => {

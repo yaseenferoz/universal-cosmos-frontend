@@ -29,6 +29,9 @@ export interface SystemPlanet {
 }
 
 const UP = new Vector3(0, 1, 0);
+/** Orbit outlines: blue for known planets, violet for imagined ones (as in the panels). */
+const ORBIT_COLOR = new Color(0.42, 0.6, 0.85);
+const IMAGINED_ORBIT_COLOR = new Color(0.6, 0.5, 0.9);
 
 /**
  * One planetary system around its host, drawn relative to the host's floating-origin position.
@@ -77,7 +80,7 @@ export class PlanetarySystemView {
         const geometry = new BufferGeometry();
         geometry.setAttribute("position", new BufferAttribute(path, 3));
         line = new LineLoop(geometry, new LineBasicMaterial({
-          color: new Color(0.42, 0.6, 0.85), transparent: true, opacity: 0.4, depthTest: false, depthWrite: false,
+          color: system.imagined ? IMAGINED_ORBIT_COLOR : ORBIT_COLOR, transparent: true, opacity: 0.4, depthTest: false, depthWrite: false,
         }));
         line.renderOrder = 0;
         line.frustumCulled = false;

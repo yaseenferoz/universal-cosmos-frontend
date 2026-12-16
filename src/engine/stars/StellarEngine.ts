@@ -14,6 +14,7 @@ import { StripUploader } from "../loaders/StripUploader";
 import { ExoplanetDescent } from "./ExoplanetDescent";
 import { descentStarRadiance } from "./exoplanetLanding";
 import { HostMarkers } from "./HostMarkers";
+import { systemFor } from "./imaginedSystems";
 import { julianDate } from "./keplerOrbit";
 import { LabelPool, type LabelItem } from "./LabelPool";
 import { HudShelter } from "./hudShelter";
@@ -175,6 +176,8 @@ export class StellarEngine {
   private quality: Quality;
   private eyeHeightM = 1.7;
   private hostMarkersWanted = false;
+  /** Stars with no known planets get imagined ones (never stored in the catalogue). */
+  private imagine = true;
   /** 0 among the stars, 1 at galaxy scale (see GALAXY_HOSTS_FROM_PC). */
   private hostGalaxyMix = 0;
   private readonly notable: NotableSystem[];
@@ -377,6 +380,39 @@ export class StellarEngine {
     this.lastLabels = 0;
   }
 
+  /**
+   * Show imagined planets around stars with none known, or remove them: a descent to one ends
+   * and a view or flight centred on one returns to its star.
+   */
+  setImaginedPlanets(imagine: boolean): void {
+    if (imagine === this.imagine || this.disposed) return;
+    this.imagine = imagine;
+    this.lastLabels = 0;
+    if (imagine) {
+      if (!this.focusedDeep) this.ensureSystem(this.focused);
+      return;
+    }
+    for (const [index, view] of this.systems) {
+      if (!view.system.imagined) continue;
+      if (this.descent?.star === index) this.stopDescent();
+      const centred = this.focused === index && !this.focusedDeep && (this.focusedPlanet !== null || this.flight !== null);
+      if (this.selected === index) this.selectedPlanet = null;
+      if (this.focused === index) {
+        this.focusedPlanet = null;
+        this.pendingDescent = false;
+      }
+      view.dispose();
+      this.systems.delete(index);
+      if (centred) this.flyTo(index);
+      else if (this.focused === index) this.updateLimits();
+    }
+  }
+
+  /** The star's known planetary system, or its imagined one while those are shown. */
+  private systemOf(index: number) {
+    return systemFor(this.catalog, index, this.imagine);
+  }
+
   /** Planet hosts are marked (and count as bright for labels and picking). */
   private get hostsMarked(): boolean {
     return !this.descent && (this.hostMarkersWanted || this.hostGalaxyMix > 0.25);
@@ -391,7 +427,7 @@ export class StellarEngine {
 
   select(index: number | null, planet: number | null = null): void {
     this.selected = index;
-    this.selectedPlanet = index !== null && planet !== null && (this.catalog.systems.get(index)?.planets.length ?? 0) > planet ? planet : null;
+    this.selectedPlanet = index !== null && planet !== null && (this.systemOf(index)?.planets.length ?? 0) > planet ? planet : null;
     this.lastLabels = 0;
   }
 
@@ -500,7 +536,7 @@ export class StellarEngine {
     if (index < 0 || index >= this.catalog.count) return;
     this.stopDescent();
     this.pendingDescent = false;
-    const system = this.catalog.systems.get(index);
+    const system = this.systemOf(index);
     const planetIndex = planet !== null && system && planet >= 0 && planet < system.planets.length ? planet : null;
     const eye = this.camera.position.clone();
     // Re-centre on the destination star so precision is best where the flight ends.
@@ -590,7 +626,7 @@ export class StellarEngine {
       return this.pendingDescent;
     }
     const view = this.systems.get(this.focused);
-    const system = this.catalog.systems.get(this.focused);
+    const system = this.systemOf(this.focused);
     const index = this.focusedPlanet;
     // Solar System planets are explored in the Solar System view (real maps and ephemerides).
     if (!view || !system || system.solarSystem || index === null || !view.planets[index]?.track) return false;
@@ -677,7 +713,7 @@ export class StellarEngine {
   private ensureSystem(index: number): PlanetarySystemView | undefined {
     const existing = this.systems.get(index);
     if (existing) return existing;
-    const system = this.catalog.systems.get(index);
+    const system = this.systemOf(index);
     if (!system) return undefined;
     const temperatureK = this.cloud.temperatureK[index];
     const view = new PlanetarySystemView(system, this.starPosition(index), new Color(...blackbodyLinearRgb(temperatureK)), this.planetSphere, temperatureK,
@@ -1020,6 +1056,7 @@ export class StellarEngine {
     this.planetLabels.assign(this.planetLabelKeys.map((i) => ({
       key: i, text: view!.planets[i].planet.name,
       selected: this.selected === this.focused && this.selectedPlanet === i,
+      variant: view!.system.imagined ? "is-imagined" : undefined,
     })));
   }
 

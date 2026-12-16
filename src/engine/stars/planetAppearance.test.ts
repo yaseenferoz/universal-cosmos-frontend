@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Exoplanet } from "../../data/stars/exoplanets";
 import {
   blackbodyRadianceRgb, describePlanet, equilibriumTemperature, hasSurface, localTemperature, planetLook, planetSeed, planetSize,
-  radiusFromMass, rockDensityRatio, thermalEmission, thermalModel,
+  groundThermalModel, radiusFromMass, rockDensityRatio, thermalEmission, thermalModel,
 } from "./planetAppearance";
 import { blackbodyLinearRgb } from "./stellarPhysics";
 
@@ -115,5 +115,20 @@ describe("thermal glow", () => {
     const temperate = thermalModel(280, 5772)!;
     expect(thermalEmission(temperate, temperate.substellarK)[0]).toBeLessThan(1e-12);
     expect(thermalModel(undefined, 5772)).toBeNull();
+  });
+
+  it("scales a landing's ground glow against the descent's own starlight", () => {
+    // Rock at the star's own temperature, with no dilution, would shine like a white ground lit
+    // by the light: intensity × colour / π per channel.
+    const light = [1.3, 0.95, 0.6];
+    const model = groundThermalModel(1500, 4500, light)!;
+    const dilution = 4 * (1500 / 4500) ** 4;
+    thermalEmission(model, 4500).forEach((channel, i) => expect(channel * dilution).toBeCloseTo((3.1 / Math.PI) * light[i], 6));
+    expect(model.substellarK).toBeCloseTo(Math.SQRT2 * 1500, 6);
+    // The glow of molten rock is orange-red: red above green above blue.
+    const [r, g, b] = thermalEmission(model, 1600);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b);
+    expect(groundThermalModel(undefined, 4500, light)).toBeNull();
   });
 });

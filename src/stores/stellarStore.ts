@@ -29,6 +29,8 @@ interface StellarState {
   magnitudeLimit: number;
   /** Rings around stars with known planets. */
   showPlanetHosts: boolean;
+  /** Imagined (clearly labelled) planets around stars with none known. */
+  imaginedPlanets: boolean;
   /** Index into TIME_RATES. */
   timeRate: number;
   /** Increments to ask the engine to return planet positions to the present. */
@@ -54,6 +56,7 @@ interface StellarState {
   flyToDeep: (ref: DeepRef, distancePc?: number) => void;
   setMagnitudeLimit: (limit: number) => void;
   setShowPlanetHosts: (visible: boolean) => void;
+  setImaginedPlanets: (shown: boolean) => void;
   setTimeRate: (rate: number) => void;
   resetTime: () => void;
   faceStar: () => void;
@@ -70,6 +73,7 @@ export const useStellarStore = create<StellarState>((set) => ({
   telemetry: null,
   magnitudeLimit: 6.5,
   showPlanetHosts: false,
+  imaginedPlanets: true,
   timeRate: 0,
   timeResetRequest: 0,
   faceStarRequest: 0,
@@ -93,6 +97,7 @@ export const useStellarStore = create<StellarState>((set) => ({
   })),
   setMagnitudeLimit: (limit) => set({ magnitudeLimit: Number.isFinite(limit) ? Math.min(12, Math.max(2, limit)) : 6.5 }),
   setShowPlanetHosts: (showPlanetHosts) => set({ showPlanetHosts }),
+  setImaginedPlanets: (imaginedPlanets) => set({ imaginedPlanets }),
   setTimeRate: (rate) => set({ timeRate: Number.isInteger(rate) && rate >= 0 && rate < TIME_RATES.length ? rate : 0 }),
   resetTime: () => set((state) => ({ timeRate: 0, timeResetRequest: state.timeResetRequest + 1 })),
   faceStar: () => set((state) => ({ faceStarRequest: state.faceStarRequest + 1 })),
