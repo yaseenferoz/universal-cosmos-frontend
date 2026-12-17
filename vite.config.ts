@@ -4,11 +4,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
 import { sitePages, siteSeo } from "./scripts/site-seo.ts";
+import { siteAnalytics } from "./scripts/site-analytics.ts";
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), ["SITE_URL", "GOOGLE_SITE_VERIFICATION"]);
+  const env = loadEnv(mode, process.cwd(), ["SITE_URL", "GOOGLE_SITE_VERIFICATION", "GOATCOUNTER_CODE"]);
   return {
-    plugins: [react(), tailwindcss(), siteSeo(env.SITE_URL, env.GOOGLE_SITE_VERIFICATION)],
+    plugins: [react(), tailwindcss(), siteSeo(env.SITE_URL, env.GOOGLE_SITE_VERIFICATION), siteAnalytics(env.GOATCOUNTER_CODE)],
     test: { environment: "node", include: ["src/**/*.test.ts"] },
     build: {
       chunkSizeWarningLimit: 650,

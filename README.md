@@ -149,6 +149,7 @@ Copy `.env.example` to `.env.local` and restart the dev server after any change.
 | `VITE_API_BASE_URL` | `http://localhost:4000` | Backend origin or same-origin prefix; `/api/v1` is appended. |
 | `SITE_URL` | none | Public HTTPS origin, used for canonical links and the sitemap in production builds. |
 | `GOOGLE_SITE_VERIFICATION` | none | Optional Google Search Console verification tag. |
+| `GOATCOUNTER_CODE` | none | Optional [GoatCounter](https://www.goatcounter.com) site code. Production builds then count page views (no cookies, no IP addresses stored), and the About page says so. |
 
 `VITE_*` values become public in the built site, so never put secrets in them.
 
@@ -208,7 +209,7 @@ npm test
 npm run build
 ```
 
-Every push to `main` runs these checks in GitHub Actions, then publishes `dist/` to Amazon S3 behind CloudFront.
+Every push to `main` runs these checks in GitHub Actions, then publishes `dist/` to Amazon S3 behind CloudFront. The build reads `SITE_URL`, `GOOGLE_SITE_VERIFICATION` and `GOATCOUNTER_CODE` from the repository's Actions variables.
 
 ## Documentation
 

@@ -68,6 +68,7 @@ jobs:
           VITE_API_BASE_URL: /
           SITE_URL: ${{ vars.SITE_URL }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
 
       # 9. Verify generated SEO files
       - name: Verify generated SEO files
