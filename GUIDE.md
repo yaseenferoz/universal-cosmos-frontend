@@ -423,7 +423,7 @@ src/
 **What gets published.** The production build includes:
 - the homepage;
 - an About page at `/about.html`;
-- three linked HTML guides: `/solar-system.html`, `/moon-landing.html` and `/iss.html`.
+- four linked HTML guides: `/solar-system.html`, `/moon-landing.html`, `/iss.html` and `/stars-and-galaxies.html`.
 
 They work without JavaScript or WebGL, and deployment publishes them from `dist/`.
 

@@ -1,7 +1,9 @@
 import { basename } from "node:path";
 import type { HtmlTagDescriptor, Plugin } from "vite";
 
-export const sitePages = ["index.html", "solar-system.html", "moon-landing.html", "iss.html", "about.html"] as const;
+export const sitePages = [
+  "index.html", "solar-system.html", "moon-landing.html", "iss.html", "stars-and-galaxies.html", "about.html",
+] as const;
 
 const creator = {
   "@type": "Person",
