@@ -3,7 +3,7 @@
 # Universal Cosmos
 
 **A space explorer in your browser, built on real data.**<br>
-Float through the ISS, walk on measured lunar terrain, then fly past 113,000 real stars to galaxies hundreds of millions of light-years away.
+Float through the ISS, land on measured terrain on the Moon, Mars and Earth, then fly past 924,000 real stars to galaxies billions of light-years away.
 
 ### [Open the live site →](https://www.universalcosmos.space)
 
