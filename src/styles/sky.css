@@ -1,0 +1,785 @@
+/*
+ * The night sky from the ground (features/sky). Panels are instrument plates (console.css) placed so
+ * that none overlaps another at any size: the header and the tools share the top edge, the sheet
+ * sits between them and the time bar, and on phones the sheet spans the width above the bar.
+ */
+.universe-app .sky-experience {
+  --sky-edge: 12px;
+  --sky-tools-w: 214px;
+  --sky-tools-h: 52px;
+  --sky-bar-h: 88px;
+  --sky-sheet-w: 340px;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  background: #000;
+  color: var(--hud-ink);
+}
+.sky-viewport {
+  position: absolute;
+  inset: 0;
+}
+.sky-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.sky-canvas:active {
+  cursor: grabbing;
+}
+.sky-canvas:focus-visible {
+  outline: 2px solid #a9c9f1;
+  outline-offset: -6px;
+}
+
+/* ---------- Names, compass and the reticle (written each frame by the engine) ---------- */
+.sky-label-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--hud-mono);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: rgba(214, 228, 246, 0.8);
+  text-shadow: 0 0 3px #000, 0 0 6px #000;
+  will-change: transform;
+}
+.sky-label[hidden],
+.sky-reticle[hidden] {
+  display: none;
+}
+.sky-label.is-body {
+  color: var(--hud-warm);
+}
+.sky-label.is-star {
+  font-size: 10.5px;
+  color: rgba(200, 218, 240, 0.74);
+}
+.sky-label.is-constellation {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(127, 166, 230, 0.72);
+}
+.sky-label.is-compass {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--hud-accent);
+}
+.sky-reticle {
+  --r: 10px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.sky-reticle::before,
+.sky-reticle::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--r));
+  top: calc(-1 * var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  border-radius: 50%;
+}
+.sky-reticle::before {
+  border: 1px solid var(--hud-line-hot);
+  box-shadow: 0 0 10px var(--hud-glow);
+}
+.sky-reticle::after {
+  border: 1px dashed rgba(155, 213, 255, 0.35);
+  transform: scale(1.45);
+}
+
+/* ---------- Header and tools ---------- */
+.universe-app .sky-header {
+  position: absolute;
+  z-index: 3;
+  top: var(--sky-edge);
+  left: var(--sky-edge);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(440px, calc(100vw - 3 * var(--sky-edge) - var(--sky-tools-w)));
+  padding: 10px 16px 10px 10px;
+}
+/* With the sheet open, the header stays clear of it too. */
+.universe-app .sky-experience.has-sheet .sky-header {
+  max-width: min(440px, calc(100vw - 3 * var(--sky-edge) - max(var(--sky-tools-w), var(--sky-sheet-w))));
+}
+.sky-heading {
+  min-width: 0;
+}
+.sky-heading .eyebrow {
+  display: block;
+  font-size: 9.5px;
+}
+.sky-place-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 2px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--hud-ink);
+  text-align: left;
+}
+.sky-place-button > svg {
+  flex: none;
+  color: var(--hud-accent);
+}
+.sky-place-button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px dashed var(--hud-line-mid);
+}
+.sky-clock {
+  margin: 0;
+  font-family: var(--hud-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sky-clock time {
+  font-size: 13px;
+  color: var(--hud-accent);
+  text-shadow: 0 0 10px var(--hud-glow);
+}
+.universe-app .sky-tools {
+  position: absolute;
+  z-index: 3;
+  top: var(--sky-edge);
+  right: var(--sky-edge);
+  display: flex;
+  gap: 6px;
+  width: var(--sky-tools-w);
+  height: var(--sky-tools-h);
+  padding: 8px;
+}
+.sky-tools button,
+.sky-chip,
+.sky-selection-actions button,
+.sky-coordinates button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--hud-line-mid);
+  background: rgba(10, 18, 30, 0.6);
+  font-family: var(--hud-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+.sky-tools button {
+  flex: 1;
+}
+.sky-tools button:hover,
+.sky-chip:hover,
+.sky-selection-actions button:hover {
+  color: var(--hud-ink);
+  border-color: var(--hud-line-hot);
+}
+.sky-tools button[aria-pressed="true"],
+.sky-chip.is-on {
+  color: var(--hud-ink);
+  border-color: var(--hud-line-hot);
+  box-shadow: inset 0 0 0 1px var(--hud-glow), 0 0 10px rgba(104, 176, 255, 0.18);
+}
+
+/* ---------- The sheet: tonight, layers, places ---------- */
+.universe-app .sky-sheet {
+  position: absolute;
+  z-index: 3;
+  top: calc(2 * var(--sky-edge) + var(--sky-tools-h) - 2px);
+  right: var(--sky-edge);
+  bottom: calc(var(--sky-bar-h) + 2 * var(--sky-edge));
+  width: var(--sky-sheet-w);
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 10px 16px;
+}
+/* Title and close button in a fixed row: nothing scrolls underneath the button. */
+.sky-sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--hud-line);
+}
+.sky-sheet-head h2.eyebrow {
+  margin: 0;
+  font-size: 10px;
+  color: var(--hud-accent);
+}
+.sky-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 10px;
+}
+.sky-sheet-body section + section,
+.sky-sheet-body h2.eyebrow:not(:first-child) {
+  margin-top: 16px;
+}
+.sky-sheet-body h2.eyebrow {
+  margin: 0 0 8px;
+  font-size: 9.5px;
+  font-weight: 500;
+}
+.sky-note,
+.sky-zone {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--hud-dim);
+}
+.sky-zone {
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--hud-faint);
+}
+
+.sky-selection {
+  margin: -2px 0 4px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--hud-line);
+}
+.sky-selection-head .eyebrow {
+  display: block;
+  font-size: 9.5px;
+  color: var(--hud-warm);
+}
+.sky-selection h2 {
+  margin: 4px 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.sky-facts,
+.sky-night-rows {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+.sky-facts > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 12px;
+}
+.sky-facts dt,
+.sky-night-rows dt {
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud-faint);
+  padding-top: 2px;
+}
+.sky-facts dd,
+.sky-night-rows dd {
+  margin: 0;
+  color: var(--hud-ink);
+}
+.sky-selection-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sky-selection-actions button {
+  flex: 1;
+}
+.sky-selection-actions .sky-selection-clear {
+  flex: 0 0 34px;
+  padding: 0;
+}
+.sky-night-rows {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.sky-night-rows > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sky-night-rows dd {
+  font-family: var(--hud-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-accent);
+}
+
+.sky-planet-list,
+.sky-toggle-list,
+.sky-place-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sky-body-row,
+.sky-toggle,
+.sky-locate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  background: none;
+  text-align: left;
+  color: var(--hud-ink);
+}
+.sky-body-row:hover,
+.sky-toggle:hover,
+.sky-locate:hover,
+.sky-body-row[aria-pressed="true"] {
+  border-color: var(--hud-line-mid);
+  background: rgba(104, 176, 255, 0.06);
+}
+.sky-body-row > span:last-child,
+.sky-toggle > span:last-child,
+.sky-locate > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.sky-body-row strong {
+  font-weight: 600;
+}
+.sky-body-row em {
+  font-style: normal;
+  font-family: var(--hud-mono);
+  font-size: 10px;
+  color: var(--hud-dim);
+}
+.sky-body-row small,
+.sky-toggle small,
+.sky-locate small,
+.sky-segments small {
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  color: var(--hud-dim);
+}
+.sky-body-row.is-faint {
+  opacity: 0.62;
+}
+.sky-planet-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: #f4ead8;
+  box-shadow: 0 0 8px rgba(255, 240, 210, 0.6);
+}
+.sky-planet-dot[data-planet="mars"] { background: #ff9c6e; }
+.sky-planet-dot[data-planet="jupiter"] { background: #f3dfc0; }
+.sky-planet-dot[data-planet="saturn"] { background: #f0d79e; }
+.sky-planet-dot[data-planet="uranus"] { background: #bfeef6; width: 7px; height: 7px; }
+.sky-planet-dot[data-planet="neptune"] { background: #9db7ff; width: 6px; height: 6px; }
+.sky-planet-dot[data-planet="mercury"] { background: #e7d6c4; width: 7px; height: 7px; }
+/* The Moon's phase: the lit share of a disc, from the right while waxing (northern-hemisphere habit). */
+.sky-moon-icon {
+  --lit: 50%;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #232a35 calc(100% - var(--lit)), #e9e4d8 calc(100% - var(--lit)));
+  box-shadow: 0 0 10px rgba(233, 228, 216, 0.25);
+}
+.sky-moon-icon[data-waxing="false"] {
+  background: linear-gradient(90deg, #e9e4d8 var(--lit), #232a35 var(--lit));
+}
+
+/* Layers */
+.sky-toggle-box {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--hud-line-hot);
+}
+.sky-toggle[aria-pressed="true"] .sky-toggle-box {
+  background: var(--hud-accent);
+  box-shadow: 0 0 8px var(--hud-glow), inset 0 0 0 2px #0a121e;
+}
+.sky-segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sky-segments button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--hud-line-mid);
+  background: rgba(10, 18, 30, 0.6);
+  font-size: 12px;
+  text-align: left;
+  color: var(--hud-ink);
+}
+.sky-segments button[aria-checked="true"] {
+  border-color: var(--hud-line-hot);
+  box-shadow: inset 0 0 0 1px var(--hud-glow);
+}
+
+/* Places */
+.sky-locate {
+  border-color: var(--hud-line-mid);
+  margin-bottom: 10px;
+}
+.sky-locate > svg {
+  flex: none;
+  color: var(--hud-accent);
+}
+.sky-filter input,
+.sky-coordinates input,
+.sky-rate select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--hud-line-mid);
+  background: rgba(6, 11, 19, 0.85);
+  color: var(--hud-ink);
+}
+.sky-filter {
+  display: block;
+  margin-bottom: 12px;
+}
+.sky-place-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.sky-place-list button {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--hud-line);
+  background: none;
+  font-size: 12px;
+  text-align: left;
+  color: var(--hud-ink);
+}
+.sky-place-list button:hover,
+.sky-place-list button[aria-current="true"] {
+  border-color: var(--hud-line-hot);
+  background: rgba(104, 176, 255, 0.07);
+}
+.sky-coordinates {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 6px;
+  margin-top: 16px;
+}
+.sky-coordinates h2.eyebrow,
+.sky-coordinates small {
+  grid-column: 1 / -1;
+}
+.sky-coordinates small {
+  font-size: 10.5px;
+  color: var(--hud-faint);
+}
+.sky-coordinates label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+
+/* ---------- Time bar ---------- */
+.universe-app .sky-timebar {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: var(--sky-edge);
+  width: min(720px, calc(100vw - 2 * var(--sky-edge)));
+  height: var(--sky-bar-h);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-rows: 34px 22px;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.sky-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sky-time-steps,
+.sky-zoom {
+  display: flex;
+  gap: 2px;
+}
+.sky-zoom {
+  margin-left: auto;
+}
+.sky-play {
+  color: var(--hud-accent);
+}
+.sky-rate select {
+  width: auto;
+  min-height: 34px;
+  font-family: var(--hud-mono);
+  font-size: 10.5px;
+}
+.sky-scrub {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.sky-scrub-edge {
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--hud-faint);
+  white-space: nowrap;
+}
+.sky-scrub input[type="range"] {
+  --sky-track: rgba(150, 205, 255, 0.3);
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.sky-scrub input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  background: var(--sky-track);
+  border: 1px solid var(--hud-line-mid);
+}
+.sky-scrub input[type="range"]::-moz-range-track {
+  height: 8px;
+  background: var(--sky-track);
+  border: 1px solid var(--hud-line-mid);
+}
+.sky-scrub input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 4px;
+  height: 20px;
+  margin-top: -7px;
+  border: 0;
+  background: var(--hud-accent);
+  box-shadow: 0 0 10px var(--hud-glow);
+}
+.sky-scrub input[type="range"]::-moz-range-thumb {
+  width: 4px;
+  height: 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--hud-accent);
+  box-shadow: 0 0 10px var(--hud-glow);
+}
+
+.universe-app .sky-status {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  max-width: min(420px, calc(100vw - 48px));
+  margin: 0;
+  padding: 12px 18px;
+  transform: translate(-50%, -50%);
+  font-size: 12.5px;
+  text-align: center;
+  pointer-events: none;
+}
+.universe-app .sky-status.is-error {
+  color: #ffd2c2;
+}
+
+/* Earth's information sheet: the sky and eclipse launchers. */
+.universe-app .earth-launches {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.universe-app .earth-launches > .eclipse-launch {
+  margin: 0;
+}
+.universe-app .sky-launch {
+  border-color: rgba(155, 213, 255, 0.34);
+  background: rgba(155, 213, 255, 0.06);
+}
+.universe-app .sky-launch > svg {
+  color: var(--hud-accent);
+}
+
+/* ---------- Phones: top bar, full-width sheet above a full-width time bar ---------- */
+@media (max-width: 700px) {
+  .universe-app .sky-experience {
+    --sky-edge: 8px;
+    --sky-tools-w: 98px;
+    --sky-tools-h: 52px;
+    --sky-bar-h: 88px;
+  }
+  .universe-app .sky-header,
+  .universe-app .sky-experience.has-sheet .sky-header {
+    height: var(--sky-tools-h);
+    padding: 6px 12px 6px 6px;
+    align-items: center;
+    max-width: none;
+    right: calc(2 * var(--sky-edge) + var(--sky-tools-w));
+  }
+  .sky-heading .eyebrow,
+  .sky-clock-detail {
+    display: none;
+  }
+  .sky-place-button {
+    font-size: 14px;
+    margin: 0;
+  }
+  .sky-tools button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .sky-tools button {
+    padding: 0;
+  }
+  .universe-app .sky-sheet {
+    left: var(--sky-edge);
+    width: auto;
+  }
+  .universe-app .sky-timebar {
+    left: var(--sky-edge);
+    right: var(--sky-edge);
+    width: auto;
+    transform: none;
+    padding: 10px 10px;
+  }
+  .sky-time-row {
+    gap: 5px;
+  }
+  .sky-chip {
+    padding: 0 7px;
+    letter-spacing: 0.06em;
+  }
+  .sky-night-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Phones: the sheet rises from the time bar to at most about half the screen, so the sky stays in view. */
+@media (max-width: 700px) {
+  .universe-app .sky-sheet {
+    top: auto;
+    max-height: min(56%, calc(100% - var(--sky-tools-h) - var(--sky-bar-h) - 4 * var(--sky-edge)));
+  }
+}
+/* Narrow phones: pinch zooms, so the zoom buttons make room for the clock controls; the narrowest
+   also leave the hour steps to the scrubber. */
+@media (max-width: 519px) {
+  .sky-zoom {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .sky-step {
+    display: none;
+  }
+}
+/* Touch: full-size targets without the negative margins used elsewhere, so neighbours never share a tap area. */
+@media (pointer: coarse) {
+  .universe-app .sky-experience {
+    --sky-bar-h: 94px;
+  }
+  .universe-app .sky-experience .icon-button.small {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+  .universe-app .sky-timebar {
+    grid-template-rows: 40px 22px;
+  }
+  .sky-time-steps,
+  .sky-zoom {
+    gap: 4px;
+  }
+  .sky-rate select,
+  .sky-chip {
+    min-height: 40px;
+  }
+  .sky-place-button {
+    /* A 30 px tall tap area that keeps the header's height. */
+    padding: 4px 0;
+    margin: -4px 0;
+  }
+  .sky-clock {
+    line-height: 16px;
+  }
+}
+/* Short landscape screens: everything tighter, the sheet still between the top edge and the bar. */
+@media (max-height: 550px) and (min-width: 701px) {
+  .universe-app .sky-experience {
+    --sky-edge: 8px;
+    --sky-tools-h: 48px;
+    --sky-bar-h: 84px;
+  }
+  .universe-app .sky-header {
+    height: var(--sky-tools-h);
+    padding: 4px 12px 4px 6px;
+    align-items: center;
+  }
+  .sky-heading .eyebrow {
+    display: none;
+  }
+  .sky-place-button {
+    font-size: 14px;
+  }
+  .universe-app .sky-experience {
+    --sky-sheet-w: 320px;
+  }
+  .universe-app .sky-timebar {
+    width: min(640px, calc(100vw - 2 * var(--sky-edge)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-label {
+    will-change: auto;
+  }
+}

@@ -1,0 +1,98 @@
+
+
+@media (max-width: 720px) {
+  .top-actions .icon-button { width: 44px; min-width: 44px; height: 44px; }
+  .has-exploration-controls .scene-caption { display: none; }
+
+  /* An orbit view starts with only a small, reachable exploration launcher. */
+  .lunar-controls.is-collapsed:not(.is-active) {
+    top: auto;
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    left: 16px;
+    right: auto;
+    width: min(218px, calc(100% - 32px));
+    max-height: none;
+    padding: 2px 12px;
+    border-radius: 9px;
+    background: #080c13e8;
+  }
+  .lunar-controls.is-collapsed > .eyebrow { display: none; }
+  .lunar-controls.is-collapsed h2 { margin: 0; font-size: 14px; }
+  .lunar-controls.is-collapsed .lunar-collapse { min-height: 46px; }
+  .lunar-controls.is-collapsed .lunar-primary { min-height: 44px; margin: 6px 0 10px; }
+  .lunar-controls.is-collapsed .lunar-collapse::before {
+    content: "Explore";
+    font-size: 10px;
+    color: #92a7bf;
+    margin-right: 2px;
+  }
+  .lunar-controls.is-active.is-collapsed {
+    top: 124px;
+    bottom: auto;
+    left: 16px;
+    right: auto;
+    width: min(218px, calc(100% - 32px));
+    max-height: none;
+    padding: 2px 12px;
+  }
+  .lunar-controls.is-active.is-collapsed .lunar-collapse::before { content: "Surface"; }
+  .lunar-controls[data-exploration-mode="atmosphere"].is-active.is-collapsed .lunar-collapse::before { content: "Atmosphere"; }
+  .lunar-controls.ring-controls.is-active.is-collapsed .lunar-collapse::before { content: "Saturn"; }
+  .lunar-controls.is-expanded {
+    top: auto;
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(58dvh, calc(100dvh - 250px));
+    padding: 15px 18px 18px;
+    overflow-y: auto;
+    z-index: 20;
+    background: #080c13f5;
+    box-shadow: 0 16px 44px #000a;
+  }
+  .lunar-controls.is-expanded h2 { margin: 4px 0 10px; }
+  .lunar-controls.is-expanded .lunar-collapse { min-height: 44px; }
+  .lunar-controls.is-expanded ~ .surface-movement { display: none; }
+
+  .viewing-actions {
+    top: auto;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  .viewing-action-row button { min-height: 44px; font-size: 11px; }
+
+}
+
+@media (max-width: 720px) and (max-height: 540px) {
+  .lunar-controls.is-collapsed:not(.is-active) { bottom: 126px; }
+  .lunar-controls.is-active.is-collapsed { top: 100px; }
+  /* Open, the card's top stays at about 150 px, below the mode dial and the information button. */
+  .lunar-controls.is-expanded {
+    bottom: 126px;
+    max-height: calc(100dvh - 278px);
+  }
+  /* The open card (or the Sun's open panel) is the focus; the target's tag, under its top edge,
+     steps aside. */
+  .universe-app:has(.lunar-controls.is-expanded) .reticle-tag,
+  .universe-app:has(.solar-controls.is-expanded) .reticle-tag { visibility: hidden; }
+  .viewing-actions { bottom: 66px; }
+}
+
+/* Phones 360 px wide or less: five 44 px top buttons and the logo need 352 px; 42 px wide fits. */
+@media (max-width: 360px) {
+  .top-actions .icon-button { width: 42px; min-width: 42px; }
+}
+
+/* Landscape phones: the Explore panel already names the body, so the caption would only hide behind it. */
+@media (max-height: 540px) {
+  .has-exploration-controls .scene-caption { display: none; }
+}
+
+/* Touch screens: fingers need targets of about 44px whatever the window size. */
+@media (pointer: coarse) {
+  .scene-switcher button { min-height: 40px; }
+  .search-trigger kbd { display: none; }
+}

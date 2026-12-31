@@ -1,0 +1,209 @@
+/*
+ * Phone sheets: on narrow or short screens the panels fold away so the view stays clear.
+ * Loaded last. The fold state is stores/sheetStore (information sheets) or each Explore panel's
+ * own toggle; wider screens never fold.
+ */
+
+/* The arrow sits with the close button at the right of a sheet's title row. */
+.object-information .sheet-fold {
+  margin-left: auto;
+}
+
+@media (max-width: 720px), (max-height: 540px) {
+  .universe-app .object-information .sheet-fold {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    margin: -8px 0;
+  }
+
+  /* Information sheets, folded: one bar with the label, the name, the arrow and the close
+     button. The rows of the title area take the label and the name; the buttons span both. */
+  .universe-app .object-information.is-folded {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "label fold close"
+      "title fold close";
+    align-items: center;
+    column-gap: 0;
+    max-height: none;
+    overflow: hidden;
+    padding: 9px 4px 9px 14px;
+  }
+  .universe-app .object-information.is-folded > .panel-eyebrow {
+    display: contents;
+  }
+  .universe-app .object-information.is-folded > .panel-eyebrow > span {
+    grid-area: label;
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .universe-app .object-information.is-folded .sheet-fold {
+    grid-area: fold;
+    position: static;
+    margin: 0;
+  }
+  .universe-app .object-information.is-folded > .panel-eyebrow > button:not(.sheet-fold) {
+    grid-area: close;
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .universe-app .object-information.is-folded > h2,
+  .universe-app .object-information.is-folded > .eclipse-heading {
+    grid-area: title;
+    min-width: 0;
+    margin: 3px 0 0;
+  }
+  .universe-app .object-information.is-folded > h2,
+  .universe-app .object-information.is-folded > .eclipse-heading > h1 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .universe-app .object-information.is-folded > :not(.panel-eyebrow, h2, .eclipse-heading),
+  .universe-app .object-information.is-folded > .eclipse-heading > :not(h1) {
+    display: none;
+  }
+  /* While folded the whole bar opens the sheet (the close button stays above it). */
+  .universe-app .object-information.is-folded .sheet-fold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The Explore panel before a landing, folded: its title and arrow only (an error still shows).
+     The arrow opens the landing sites and descents. */
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) > :not(h2, .lunar-error) {
+    display: none;
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) {
+    width: auto;
+    max-width: calc(100% - 16px);
+    padding: 0 6px 0 12px;
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) > h2 {
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) .lunar-collapse {
+    gap: 8px;
+    min-height: 44px;
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) .lunar-collapse::before {
+    content: "Explore";
+    font-size: 10px;
+    color: #92a7bf;
+    margin-right: 2px;
+  }
+}
+
+/* The solar panel, folded on a phone: a small tab like the Explore panel's. */
+@media (max-width: 720px), (max-height: 540px) {
+  .universe-app .solar-controls.is-collapsed {
+    right: auto;
+    width: auto;
+    max-width: calc(100% - 16px);
+    padding: 0 6px 0 12px;
+  }
+  .universe-app .solar-controls.is-collapsed > .eyebrow {
+    display: none;
+  }
+  .universe-app .solar-controls.is-collapsed > h2 {
+    margin: 0;
+  }
+  .universe-app .solar-controls.is-collapsed .lunar-collapse {
+    gap: 8px;
+    min-height: 44px;
+  }
+  .universe-app .solar-controls.is-collapsed .lunar-collapse::before {
+    content: "Observe";
+    font-size: 10px;
+    color: #92a7bf;
+    margin-right: 2px;
+  }
+}
+
+/* Upright phones: the Explore panel and the solar panel rest on the time console, so their arrows
+   point up to open and down to fold. */
+@media (max-width: 720px) {
+  .universe-app .lunar-controls:not(.is-active) .lunar-collapse > svg:last-child {
+    transform: rotate(180deg);
+  }
+}
+@media (max-width: 720px) and (min-height: 541px), (max-width: 520px) {
+  .universe-app .solar-controls .lunar-collapse > svg:last-child {
+    transform: rotate(180deg);
+  }
+}
+
+/* A landing on a phone opens on a clear view. The surface card (top left), folded, is its title
+   and arrow only (an error still shows); the arrow opens the place, credits, readouts and Return
+   to orbit. The time console and the walking pad fold behind one arrow tab (bottom right). */
+@media (max-width: 720px), (max-height: 540px) {
+  .universe-app .lunar-controls.is-active.is-collapsed > :not(h2, .lunar-error) {
+    display: none;
+  }
+  .universe-app .lunar-controls.is-active.is-collapsed {
+    width: auto;
+    max-width: calc(100% - 16px);
+    padding: 0 6px 0 12px;
+  }
+  .universe-app .lunar-controls.is-active.is-collapsed > h2 {
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  .universe-app .lunar-controls.is-active.is-collapsed .lunar-collapse {
+    gap: 8px;
+    min-height: 44px;
+  }
+  .universe-app.is-lunar-active.surface-chrome-folded .time-console,
+  .universe-app.is-lunar-active.surface-chrome-folded .surface-movement {
+    display: none;
+  }
+  .surface-chrome-fold {
+    position: absolute;
+    z-index: 9;
+    right: 12px;
+    bottom: calc(var(--console-top, 124px) + 8px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px 0 12px;
+    border: 1px solid #7f9ab855;
+    border-radius: 9px;
+    background: #080c13e8;
+    color: #e4ecf6;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .surface-chrome-fold > span {
+    color: #92a7bf;
+  }
+  .surface-chrome-folded .surface-chrome-fold {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  /* The open surface card is the focus: the arrow steps aside, as the walking pad does. */
+  .universe-app:has(.lunar-controls.is-expanded) .surface-chrome-fold {
+    display: none;
+  }
+}
+/* Short screens put the walking pad on the right, so the open arrow waits on the left. */
+@media (max-height: 540px) {
+  .universe-app:not(.surface-chrome-folded) .surface-chrome-fold {
+    left: 12px;
+    right: auto;
+  }
+}

@@ -1,0 +1,4375 @@
+{
+  "id": "mars-jezero",
+  "version": "2026-12-28-v1",
+  "bodyId": "mars",
+  "radiusM": 3396190.0,
+  "minElevationM": -8068.0,
+  "maxElevationM": 21134.0,
+  "globalResolutionM": 14818.674380826555,
+  "coordinates": "Planetocentric latitude/east-positive longitude in degrees on the IAU Mars 2000 sphere (3396190 m). Heights are metres above the MOLA areoid, drawn above that sphere, so absolute radii differ from the true ones by the local areoid undulation. Body-fixed +Y north, +X lon0, east-positive longitude toward -Z. Grids contain inclusive posts, row0 north.",
+  "elevationUnits": "meters",
+  "encoding": "float32-le",
+  "landingRegion": {
+    "id": "octavia-e-butler",
+    "label": "Jezero Crater · Perseverance landing site",
+    "latDeg": 18.4447,
+    "lonDeg": 77.4508,
+    "radiusM": 400,
+    "desiredResolutionM": 1,
+    "headingDeg": 262
+  },
+  "sources": [
+    {
+      "id": "mola-megdr-4ppd",
+      "title": "MOLA Mission Experiment Gridded Data Record, 4 pixels per degree",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html",
+      "assetUrl": "https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/megt90n000cb.img",
+      "attribution": "NASA/GSFC MOLA Science Team (Smith et al.)",
+      "license": "NASA PDS publicly released mission data; cite the MOLA team.",
+      "nativeResolutionM": 14818.674380826555,
+      "notes": "Median topography per 0.25 degree bin, metres above the GMM3 areoid; interpolated where a bin holds no shot. Global context only."
+    },
+    {
+      "id": "ctx-jezero-dem",
+      "title": "Mars 2020 science investigation CTX DEM mosaic of Jezero Crater, 20 m",
+      "sourceUrl": "https://astrogeology.usgs.gov/search/map/mars_2020_science_investigation_ctx_dem_mosaic",
+      "assetUrl": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/CTX/ScienceInvestigationMaps_JPL/M20_JezeroCrater_CTXDEM_20m.tif",
+      "attribution": "NASA/JPL-Caltech/MSSS; USGS Astrogeology; Mars 2020 science team (Stack et al. 2020)",
+      "license": "Public domain USGS/NASA mission product; please cite the authors.",
+      "nativeResolutionM": 20,
+      "notes": "Box-averaged to 120 m over the crater. Its heights sit -1.4 m (median) from the HiRISE DTM in their overlap; the tiers blend rather than adjust."
+    },
+    {
+      "id": "hirise-jezero-dtm",
+      "title": "Mars 2020 terrain-relative-navigation HiRISE DTM mosaic, 1 m",
+      "sourceUrl": "https://astrogeology.usgs.gov/search/map/mars_2020_terrain_relative_navigation_hirise_dtm_mosaic",
+      "assetUrl": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/HiRISE/JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif",
+      "attribution": "NASA/JPL-Caltech/University of Arizona; USGS Astrogeology (Fergason et al. 2020)",
+      "license": "Public domain USGS/NASA mission product; please cite the authors.",
+      "nativeResolutionM": 1,
+      "notes": "Stereo heights tied to MOLA topography relative to the areoid. 1 m posts within 256 m of the landing site, 4 m box averages within about 2 km. Stereo matching smooths features smaller than a few posts."
+    },
+    {
+      "id": "hirise-jezero-25cm",
+      "title": "Mars 2020 terrain-relative-navigation HiRISE orthomosaic, 25 cm",
+      "sourceUrl": "https://astrogeology.usgs.gov/search/map/mars_2020_terrain_relative_navigation_hirise_dtm_mosaic",
+      "assetUrl": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/HiRISE/JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif",
+      "attribution": "NASA/JPL-Caltech/University of Arizona; USGS Astrogeology (Fergason et al. 2020)",
+      "license": "Public domain USGS/NASA mission product; please cite the authors.",
+      "nativeResolutionM": 0.25,
+      "notes": "Single-band RED-filter brightness with the illumination of its acquisitions. Colour comes from the rover panorama ground, not from this image."
+    },
+    {
+      "id": "ctx-jezero-5m",
+      "title": "Mars 2020 science investigation CTX orthomosaic of Jezero Crater, 5 m",
+      "sourceUrl": "https://astrogeology.usgs.gov/search/map/mars_2020_science_investigation_ctx_dem_mosaic",
+      "assetUrl": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/mars2020_trn/CTX/ScienceInvestigationMaps_JPL/M20_JezeroCrater_CTXortho_mosaic_5m.tif",
+      "attribution": "NASA/JPL-Caltech/MSSS; USGS Astrogeology; Mars 2020 science team",
+      "license": "Public domain USGS/NASA mission product; please cite the authors.",
+      "nativeResolutionM": 5,
+      "notes": "Single-band brightness box-averaged to 30 m over the crater."
+    }
+  ],
+  "tiles": [
+    {
+      "id": "mola-global-4ppd",
+      "url": "/terrain/mars/mola-global-4ppd.f32",
+      "bounds": {
+        "west": -179.875,
+        "east": 179.875,
+        "south": -89.875,
+        "north": 89.875
+      },
+      "width": 1440,
+      "height": 720,
+      "resolutionM": 14818.674380826555,
+      "sourceId": "mola-megdr-4ppd",
+      "byteLength": 4147200,
+      "tier": "global"
+    },
+    {
+      "id": "jezero-regional-0-0",
+      "url": "/terrain/mars/jezero-regional-0-0.f32",
+      "bounds": {
+        "west": 77.03336564147023,
+        "east": 77.30656514095372,
+        "south": 18.639319071440063,
+        "north": 18.898451562060714
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-1-0",
+      "url": "/terrain/mars/jezero-regional-1-0.f32",
+      "bounds": {
+        "west": 77.30656514095372,
+        "east": 77.5797646404372,
+        "south": 18.639319071440063,
+        "north": 18.898451562060714
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-2-0",
+      "url": "/terrain/mars/jezero-regional-2-0.f32",
+      "bounds": {
+        "west": 77.5797646404372,
+        "east": 77.85296413992069,
+        "south": 18.639319071440063,
+        "north": 18.898451562060714
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-3-0",
+      "url": "/terrain/mars/jezero-regional-3-0.f32",
+      "bounds": {
+        "west": 77.85296413992069,
+        "east": 78.12616363940418,
+        "south": 18.639319071440063,
+        "north": 18.898451562060714
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-0-1",
+      "url": "/terrain/mars/jezero-regional-0-1.f32",
+      "bounds": {
+        "west": 77.03336564147023,
+        "east": 77.30656514095372,
+        "south": 18.380186580819412,
+        "north": 18.639319071440063
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-1-1",
+      "url": "/terrain/mars/jezero-regional-1-1.f32",
+      "bounds": {
+        "west": 77.30656514095372,
+        "east": 77.5797646404372,
+        "south": 18.380186580819412,
+        "north": 18.639319071440063
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-2-1",
+      "url": "/terrain/mars/jezero-regional-2-1.f32",
+      "bounds": {
+        "west": 77.5797646404372,
+        "east": 77.85296413992069,
+        "south": 18.380186580819412,
+        "north": 18.639319071440063
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-3-1",
+      "url": "/terrain/mars/jezero-regional-3-1.f32",
+      "bounds": {
+        "west": 77.85296413992069,
+        "east": 78.12616363940418,
+        "south": 18.380186580819412,
+        "north": 18.639319071440063
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-0-2",
+      "url": "/terrain/mars/jezero-regional-0-2.f32",
+      "bounds": {
+        "west": 77.03336564147023,
+        "east": 77.30656514095372,
+        "south": 18.121054090198765,
+        "north": 18.380186580819412
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-1-2",
+      "url": "/terrain/mars/jezero-regional-1-2.f32",
+      "bounds": {
+        "west": 77.30656514095372,
+        "east": 77.5797646404372,
+        "south": 18.121054090198765,
+        "north": 18.380186580819412
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-2-2",
+      "url": "/terrain/mars/jezero-regional-2-2.f32",
+      "bounds": {
+        "west": 77.5797646404372,
+        "east": 77.85296413992069,
+        "south": 18.121054090198765,
+        "north": 18.380186580819412
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-3-2",
+      "url": "/terrain/mars/jezero-regional-3-2.f32",
+      "bounds": {
+        "west": 77.85296413992069,
+        "east": 78.12616363940418,
+        "south": 18.121054090198765,
+        "north": 18.380186580819412
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-0-3",
+      "url": "/terrain/mars/jezero-regional-0-3.f32",
+      "bounds": {
+        "west": 77.03336564147023,
+        "east": 77.30656514095372,
+        "south": 17.861921599578114,
+        "north": 18.121054090198765
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-1-3",
+      "url": "/terrain/mars/jezero-regional-1-3.f32",
+      "bounds": {
+        "west": 77.30656514095372,
+        "east": 77.5797646404372,
+        "south": 17.861921599578114,
+        "north": 18.121054090198765
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-2-3",
+      "url": "/terrain/mars/jezero-regional-2-3.f32",
+      "bounds": {
+        "west": 77.5797646404372,
+        "east": 77.85296413992069,
+        "south": 17.861921599578114,
+        "north": 18.121054090198765
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-regional-3-3",
+      "url": "/terrain/mars/jezero-regional-3-3.f32",
+      "bounds": {
+        "west": 77.85296413992069,
+        "east": 78.12616363940418,
+        "south": 17.861921599578114,
+        "north": 18.121054090198765
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 120,
+      "sourceId": "ctx-jezero-dem",
+      "byteLength": 66564,
+      "tier": "regional",
+      "imagery": {
+        "url": "/terrain/mars/jezero-regional-image.webp",
+        "bounds": {
+          "west": 77.0322454336237,
+          "east": 78.12775456637631,
+          "south": 17.860993910273724,
+          "north": 18.89825084715445
+        },
+        "sourceResolutionM": 30.0,
+        "sourceId": "ctx-jezero-5m",
+        "plane": {
+          "latDeg": 18.38,
+          "lonDeg": 77.58,
+          "west": -30720.0,
+          "east": 30720.0,
+          "south": -30720.0,
+          "north": 30720.0
+        },
+        "monochrome": {
+          "meanLinear": 0.41297588791924067,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-0",
+      "url": "/terrain/mars/jezero-context-0-0.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-0",
+      "url": "/terrain/mars/jezero-context-1-0.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-0",
+      "url": "/terrain/mars/jezero-context-2-0.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-0",
+      "url": "/terrain/mars/jezero-context-3-0.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-0",
+      "url": "/terrain/mars/jezero-context-4-0.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-0",
+      "url": "/terrain/mars/jezero-context-5-0.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-0",
+      "url": "/terrain/mars/jezero-context-6-0.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-0",
+      "url": "/terrain/mars/jezero-context-7-0.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.470629893463723,
+        "north": 18.47926764315108
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-1",
+      "url": "/terrain/mars/jezero-context-0-1.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-1",
+      "url": "/terrain/mars/jezero-context-1-1.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-1",
+      "url": "/terrain/mars/jezero-context-2-1.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-1",
+      "url": "/terrain/mars/jezero-context-3-1.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-1",
+      "url": "/terrain/mars/jezero-context-4-1.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-1",
+      "url": "/terrain/mars/jezero-context-5-1.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-1",
+      "url": "/terrain/mars/jezero-context-6-1.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-1",
+      "url": "/terrain/mars/jezero-context-7-1.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.46199214377637,
+        "north": 18.470629893463723
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-2",
+      "url": "/terrain/mars/jezero-context-0-2.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-2",
+      "url": "/terrain/mars/jezero-context-1-2.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-2",
+      "url": "/terrain/mars/jezero-context-2-2.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-2",
+      "url": "/terrain/mars/jezero-context-3-2.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-2",
+      "url": "/terrain/mars/jezero-context-4-2.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-2",
+      "url": "/terrain/mars/jezero-context-5-2.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-2",
+      "url": "/terrain/mars/jezero-context-6-2.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-2",
+      "url": "/terrain/mars/jezero-context-7-2.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.453354394089015,
+        "north": 18.46199214377637
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-3",
+      "url": "/terrain/mars/jezero-context-0-3.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-3",
+      "url": "/terrain/mars/jezero-context-1-3.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-3",
+      "url": "/terrain/mars/jezero-context-2-3.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-3",
+      "url": "/terrain/mars/jezero-context-3-3.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-3",
+      "url": "/terrain/mars/jezero-context-4-3.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-3",
+      "url": "/terrain/mars/jezero-context-5-3.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-3",
+      "url": "/terrain/mars/jezero-context-6-3.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-3",
+      "url": "/terrain/mars/jezero-context-7-3.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.44471664440166,
+        "north": 18.453354394089015
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-4",
+      "url": "/terrain/mars/jezero-context-0-4.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-4",
+      "url": "/terrain/mars/jezero-context-1-4.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-4",
+      "url": "/terrain/mars/jezero-context-2-4.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-4",
+      "url": "/terrain/mars/jezero-context-3-4.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-4",
+      "url": "/terrain/mars/jezero-context-4-4.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-4",
+      "url": "/terrain/mars/jezero-context-5-4.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-4",
+      "url": "/terrain/mars/jezero-context-6-4.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-4",
+      "url": "/terrain/mars/jezero-context-7-4.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.436078894714303,
+        "north": 18.44471664440166
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-5",
+      "url": "/terrain/mars/jezero-context-0-5.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-5",
+      "url": "/terrain/mars/jezero-context-1-5.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-5",
+      "url": "/terrain/mars/jezero-context-2-5.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-5",
+      "url": "/terrain/mars/jezero-context-3-5.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-5",
+      "url": "/terrain/mars/jezero-context-4-5.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-5",
+      "url": "/terrain/mars/jezero-context-5-5.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-5",
+      "url": "/terrain/mars/jezero-context-6-5.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-5",
+      "url": "/terrain/mars/jezero-context-7-5.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.427441145026947,
+        "north": 18.436078894714303
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-6",
+      "url": "/terrain/mars/jezero-context-0-6.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-6",
+      "url": "/terrain/mars/jezero-context-1-6.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-6",
+      "url": "/terrain/mars/jezero-context-2-6.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-6",
+      "url": "/terrain/mars/jezero-context-3-6.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-6",
+      "url": "/terrain/mars/jezero-context-4-6.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-6",
+      "url": "/terrain/mars/jezero-context-5-6.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-6",
+      "url": "/terrain/mars/jezero-context-6-6.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-6",
+      "url": "/terrain/mars/jezero-context-7-6.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.418803395339594,
+        "north": 18.427441145026947
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-0-7",
+      "url": "/terrain/mars/jezero-context-0-7.f32",
+      "bounds": {
+        "west": 77.41623646743571,
+        "east": 77.42487421712306,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-1-7",
+      "url": "/terrain/mars/jezero-context-1-7.f32",
+      "bounds": {
+        "west": 77.42487421712306,
+        "east": 77.43351196681041,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-2-7",
+      "url": "/terrain/mars/jezero-context-2-7.f32",
+      "bounds": {
+        "west": 77.43351196681041,
+        "east": 77.44214971649777,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-3-7",
+      "url": "/terrain/mars/jezero-context-3-7.f32",
+      "bounds": {
+        "west": 77.44214971649777,
+        "east": 77.45078746618512,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-4-7",
+      "url": "/terrain/mars/jezero-context-4-7.f32",
+      "bounds": {
+        "west": 77.45078746618512,
+        "east": 77.45942521587249,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-5-7",
+      "url": "/terrain/mars/jezero-context-5-7.f32",
+      "bounds": {
+        "west": 77.45942521587249,
+        "east": 77.46806296555984,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-6-7",
+      "url": "/terrain/mars/jezero-context-6-7.f32",
+      "bounds": {
+        "west": 77.46806296555984,
+        "east": 77.47670071524719,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-context-7-7",
+      "url": "/terrain/mars/jezero-context-7-7.f32",
+      "bounds": {
+        "west": 77.47670071524719,
+        "east": 77.48533846493454,
+        "south": 18.41016564565224,
+        "north": 18.418803395339594
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 4,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "context",
+      "imagery": {
+        "url": "/terrain/mars/jezero-context-image.webp",
+        "bounds": {
+          "west": 77.41437066086382,
+          "east": 77.48722933913616,
+          "south": 18.410145537909766,
+          "north": 18.47925099456134
+        },
+        "sourceResolutionM": 2.0,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -2048.0,
+          "east": 2048.0,
+          "south": -2048.0,
+          "north": 2048.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3805395508322812,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-0-0",
+      "url": "/terrain/mars/jezero-local-0-0.f32",
+      "bounds": {
+        "west": 77.44647702664388,
+        "east": 77.44863646406571,
+        "south": 18.446867646521067,
+        "north": 18.449027083942905
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-1-0",
+      "url": "/terrain/mars/jezero-local-1-0.f32",
+      "bounds": {
+        "west": 77.44863646406571,
+        "east": 77.45079590148755,
+        "south": 18.446867646521067,
+        "north": 18.449027083942905
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-2-0",
+      "url": "/terrain/mars/jezero-local-2-0.f32",
+      "bounds": {
+        "west": 77.45079590148755,
+        "east": 77.45295533890939,
+        "south": 18.446867646521067,
+        "north": 18.449027083942905
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-3-0",
+      "url": "/terrain/mars/jezero-local-3-0.f32",
+      "bounds": {
+        "west": 77.45295533890939,
+        "east": 77.45511477633123,
+        "south": 18.446867646521067,
+        "north": 18.449027083942905
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-0-1",
+      "url": "/terrain/mars/jezero-local-0-1.f32",
+      "bounds": {
+        "west": 77.44647702664388,
+        "east": 77.44863646406571,
+        "south": 18.44470820909923,
+        "north": 18.446867646521067
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-1-1",
+      "url": "/terrain/mars/jezero-local-1-1.f32",
+      "bounds": {
+        "west": 77.44863646406571,
+        "east": 77.45079590148755,
+        "south": 18.44470820909923,
+        "north": 18.446867646521067
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-2-1",
+      "url": "/terrain/mars/jezero-local-2-1.f32",
+      "bounds": {
+        "west": 77.45079590148755,
+        "east": 77.45295533890939,
+        "south": 18.44470820909923,
+        "north": 18.446867646521067
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-3-1",
+      "url": "/terrain/mars/jezero-local-3-1.f32",
+      "bounds": {
+        "west": 77.45295533890939,
+        "east": 77.45511477633123,
+        "south": 18.44470820909923,
+        "north": 18.446867646521067
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-0-2",
+      "url": "/terrain/mars/jezero-local-0-2.f32",
+      "bounds": {
+        "west": 77.44647702664388,
+        "east": 77.44863646406571,
+        "south": 18.44254877167739,
+        "north": 18.44470820909923
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-1-2",
+      "url": "/terrain/mars/jezero-local-1-2.f32",
+      "bounds": {
+        "west": 77.44863646406571,
+        "east": 77.45079590148755,
+        "south": 18.44254877167739,
+        "north": 18.44470820909923
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-2-2",
+      "url": "/terrain/mars/jezero-local-2-2.f32",
+      "bounds": {
+        "west": 77.45079590148755,
+        "east": 77.45295533890939,
+        "south": 18.44254877167739,
+        "north": 18.44470820909923
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-3-2",
+      "url": "/terrain/mars/jezero-local-3-2.f32",
+      "bounds": {
+        "west": 77.45295533890939,
+        "east": 77.45511477633123,
+        "south": 18.44254877167739,
+        "north": 18.44470820909923
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-0-3",
+      "url": "/terrain/mars/jezero-local-0-3.f32",
+      "bounds": {
+        "west": 77.44647702664388,
+        "east": 77.44863646406571,
+        "south": 18.440389334255553,
+        "north": 18.44254877167739
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-1-3",
+      "url": "/terrain/mars/jezero-local-1-3.f32",
+      "bounds": {
+        "west": 77.44863646406571,
+        "east": 77.45079590148755,
+        "south": 18.440389334255553,
+        "north": 18.44254877167739
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-2-3",
+      "url": "/terrain/mars/jezero-local-2-3.f32",
+      "bounds": {
+        "west": 77.45079590148755,
+        "east": 77.45295533890939,
+        "south": 18.440389334255553,
+        "north": 18.44254877167739
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    },
+    {
+      "id": "jezero-local-3-3",
+      "url": "/terrain/mars/jezero-local-3-3.f32",
+      "bounds": {
+        "west": 77.45295533890939,
+        "east": 77.45511477633123,
+        "south": 18.440389334255553,
+        "north": 18.44254877167739
+      },
+      "width": 129,
+      "height": 129,
+      "resolutionM": 1,
+      "sourceId": "hirise-jezero-dtm",
+      "byteLength": 66564,
+      "tier": "local",
+      "imagery": {
+        "url": "/terrain/mars/jezero-local-image.webp",
+        "bounds": {
+          "west": 77.44624713339293,
+          "east": 77.45535286660707,
+          "south": 18.440381070888904,
+          "north": 18.449018874835495
+        },
+        "sourceResolutionM": 0.25,
+        "sourceId": "hirise-jezero-25cm",
+        "plane": {
+          "latDeg": 18.4447,
+          "lonDeg": 77.4508,
+          "west": -256.0,
+          "east": 256.0,
+          "south": -256.0,
+          "north": 256.0
+        },
+        "monochrome": {
+          "meanLinear": 0.3783004460684613,
+          "tintLinear": [
+            1.8502,
+            0.8141,
+            0.338
+          ],
+          "tintSource": "Chromaticity of the sunlit ground in the Mastcam-Z natural-colour panorama; brightness from the global map"
+        }
+      }
+    }
+  ],
+  "regionalBounds": {
+    "west": 77.03336564147023,
+    "east": 78.12616363940418,
+    "north": 18.898451562060714,
+    "south": 17.861921599578114
+  },
+  "contextBounds": {
+    "west": 77.41623646743571,
+    "east": 77.48533846493454,
+    "north": 18.47926764315108,
+    "south": 18.41016564565224
+  },
+  "localBounds": {
+    "west": 77.44647702664388,
+    "east": 77.45511477633123,
+    "north": 18.449027083942905,
+    "south": 18.440389334255553
+  },
+  "regionalBlendM": 5000,
+  "contextBlendM": 400,
+  "localBlendM": 60,
+  "panoramas": [
+    {
+      "id": "mastcam-z-butler-360-1",
+      "title": "Mastcam-Z 360° panorama at the Octavia E. Butler landing site",
+      "acquired": "Sols 3 and 11 (21 February and 2 March 2021): 34 mm right-eye frames in natural colour",
+      "credit": "NASA/JPL-Caltech/ASU/MSSS",
+      "reference": "Mastcam-Z team, 56th Lunar and Planetary Science Conference (2025), abstract 1719",
+      "sourceUrl": "https://mastcamz.asu.edu/mastcam-zs-360-panorama-collection/",
+      "assetUrl": "https://mcz-images.sese.asu.edu/Mastcam-Z_360_Butler_Landing_1_Sols03-11_R0_natural.jpg",
+      "latDeg": 18.4447,
+      "lonDeg": 77.4508,
+      "cameraHeightM": 2.0,
+      "leftAzimuthDeg": 132.58,
+      "topElevationDeg": 10.244,
+      "heightDeg": 80.232,
+      "registrationRmsDeg": 0.139,
+      "registration": "Pointing fitted by matching the photographed skyline to the horizon computed from the HiRISE, CTX and MOLA heights at the rover; the published cylindrical projection is taken to span 360 degrees with square angular pixels.",
+      "levels": [
+        {
+          "width": 4096,
+          "height": 913,
+          "slices": [
+            "/terrain/mars/butler-panorama-4096-0.jpg",
+            "/terrain/mars/butler-panorama-4096-1.jpg"
+          ]
+        },
+        {
+          "width": 8192,
+          "height": 1826,
+          "slices": [
+            "/terrain/mars/butler-panorama-8192-0.jpg",
+            "/terrain/mars/butler-panorama-8192-1.jpg",
+            "/terrain/mars/butler-panorama-8192-2.jpg",
+            "/terrain/mars/butler-panorama-8192-3.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

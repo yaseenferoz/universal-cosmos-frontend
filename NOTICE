@@ -1,0 +1,69 @@
+Universal Cosmos
+Copyright (C) 2026 Yaseen Feroz
+https://github.com/yaseenferoz/universal-cosmos-frontend
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License, version 3, as
+published by the Free Software Foundation, together with the additional
+terms and permission below.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program in the LICENSE file. If not, see
+<https://www.gnu.org/licenses/>.
+
+
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU AGPL VERSION 3
+
+These terms apply to every file in this repository that is covered by
+the License, and to every work based on the Program.
+
+1. Author attribution (section 7(b)).
+   You must preserve the following attribution:
+
+       Universal Cosmos by Yaseen Feroz
+       https://github.com/yaseenferoz/universal-cosmos-frontend
+
+   (a) in this NOTICE file and in the copyright notices of the source
+       code; and
+   (b) in the Appropriate Legal Notices displayed by every interactive
+       user interface of the work. For this program, these are its About
+       page (about.html) and the "About Universal Cosmos" credit in its
+       navigation menu. A modified version may reword or restyle these,
+       but the attribution must remain visible to its users there.
+
+2. Modified versions (section 7(c)).
+   A modified version must be marked in a reasonable way as different
+   from the original, for example "Based on Universal Cosmos by Yaseen
+   Feroz". It must not present itself as the original Universal Cosmos,
+   or suggest that Yaseen Feroz made or endorses it.
+
+3. Name and logo (section 7(e)).
+   This License grants no rights to use the name "Universal Cosmos" or
+   its logo as the name or branding of a modified version, product or
+   service, except as needed to give the attribution required above.
+
+
+ADDITIONAL PERMISSION UNDER SECTION 7 OF THE GNU AGPL VERSION 3
+
+If you modify this Program, or any covered work, by linking or combining
+it with GSAP (GreenSock, https://gsap.com) (or a modified version of that
+library), containing parts covered by the terms of the GSAP Standard
+"No Charge" License, the licensors of this Program grant you additional
+permission to convey the resulting work. Corresponding Source for a
+non-source form of such a combination shall include the source code for
+the parts of GSAP used as well as that of the covered work.
+
+
+THIRD-PARTY MATERIAL
+
+Data, imagery and 3D models in public/, and the libraries listed in
+package.json, keep their own licenses and terms, recorded in
+ASSET_SOURCES.md. They are not covered by the GNU AGPL. In particular,
+files derived from CC BY-SA 4.0 sources (the HYG star catalogue and
+OpenNGC data) remain under CC BY-SA 4.0, and NASA imagery and models
+follow NASA's media usage guidelines.

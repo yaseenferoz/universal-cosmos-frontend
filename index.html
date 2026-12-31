@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05070b" />
+    <meta
+      name="description"
+      content="Explore space in 3D: the planets and moons, measured landing sites on the Moon, Mars and Earth, the ISS, 924,000 real stars, 6,462 exoplanets and 44,200 galaxies at measured distances."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The loading screen's styles, here so that it is drawn at first paint (src/brand/bootMarkup.ts). -->
+    <style>
+      html { background: #05070b; }
+      .boot { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 50% 40%, #0b1422 0, #05070b 62%); color: #e8edf5; font-family: Inter, "Segoe UI", Arial, sans-serif; text-align: center; transition: opacity 0.7s ease-out, visibility 0.7s; }
+      .boot.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+      .boot-spin { width: 96px; height: 96px; transform-origin: var(--lm-origin); animation: lm-turn 20s linear infinite; will-change: transform; }
+      .boot-mark { display: block; width: 96px; height: 96px; color: #9bd5ff; overflow: visible; filter: drop-shadow(0 0 12px rgb(104 176 255 / 0.4)); transform-origin: var(--lm-origin, 50% 50%); animation: lm-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      .boot-mark .lm-point { transform-box: fill-box; transform-origin: center; animation: lm-pulse 6s ease-in-out infinite both; }
+      .boot-mark .lm-primary { animation: lm-breathe 6s ease-in-out infinite; }
+      .boot-mark .lm-l1, .boot-legend span:nth-child(1) { animation-delay: 0.4s; }
+      .boot-mark .lm-l2, .boot-legend span:nth-child(2) { animation-delay: 1.6s; }
+      .boot-mark .lm-l3, .boot-legend span:nth-child(3) { animation-delay: 2.8s; }
+      .boot-mark .lm-l4, .boot-legend span:nth-child(4) { animation-delay: 4s; }
+      .boot-mark .lm-l5, .boot-legend span:nth-child(5) { animation-delay: 5.2s; }
+      .boot-eyebrow { margin: 30px 0 0; color: #93a7bf; font: 600 10px/1 "Cascadia Mono", "SF Mono", "Roboto Mono", Menlo, Consolas, monospace; letter-spacing: 3.5px; text-transform: uppercase; }
+      .boot-title { margin: 14px 0 0; font-size: 30px; font-weight: 300; letter-spacing: -0.5px; }
+      .boot-line { max-width: 480px; margin: 10px 0 0; color: #8b98ab; font-size: 13px; }
+      .boot-track { width: 140px; height: 2px; margin-top: 26px; background: #18202e; overflow: hidden; }
+      .boot-track span { display: block; width: 45%; height: 100%; background: #b6ccec; animation: boot-load 1.6s ease-in-out infinite; }
+      .boot-legend { display: flex; gap: 14px; margin: 18px 0 0; color: #4f6178; font: 500 10px/1 "Cascadia Mono", "SF Mono", "Roboto Mono", Menlo, Consolas, monospace; letter-spacing: 1.5px; }
+      .boot-legend span { animation: lm-label 6s ease-in-out infinite both; }
+      .boot.is-still .boot-mark, .boot.is-still .boot-mark * { animation: none; }
+      .boot.is-still .boot-mark { margin: 0 auto; }
+      @keyframes lm-in { from { opacity: 0; transform: scale(0.6); } }
+      @keyframes lm-turn { to { transform: rotate(-360deg); } }
+      @keyframes lm-pulse { 0%, 22%, 100% { opacity: 0.45; transform: scale(1); } 7% { opacity: 1; transform: scale(1.75); } }
+      @keyframes lm-breathe { 50% { opacity: 0.8; } }
+      @keyframes lm-label { 0%, 22%, 100% { color: #4f6178; } 7% { color: #c4e6ff; text-shadow: 0 0 8px rgb(104 176 255 / 0.65); } }
+      @keyframes boot-load { from { transform: translateX(-100%); } to { transform: translateX(320%); } }
+      @media (max-width: 480px), (max-height: 480px) { .boot-spin, .boot-mark { width: 80px; height: 80px; } .boot-title { font-size: 26px; } .boot-line { font-size: 12px; } }
+      @media (prefers-reduced-motion: reduce) { .boot-spin, .boot-mark, .boot-mark *, .boot-legend span, .boot-track span { animation: none !important; } }
+    </style>
+    <noscript>
+      <link rel="stylesheet" href="/guide.css" />
+      <style>.boot { display: none; }</style>
+    </noscript>
+    <title>Universal Cosmos | Explore Planets, Stars and Galaxies in 3D</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- boot-screen -->
+    <noscript>
+      <main class="cosmos-guide">
+        <p class="guide-brand">Universal Cosmos</p>
+        <h1>Explore space in 3D</h1>
+        <p>Fly around the eight planets, visit moons and asteroids, land at measured sites on the Moon, Mars and Earth, or watch Earth turn beneath the International Space Station. Then leave the Solar System for real stars, exoplanets, nebulae and galaxies, each at its measured distance.</p>
+        <nav aria-label="Exploration guides">
+          <ul class="guide-links">
+            <li><a href="/solar-system.html">Explore the planets and moons</a></li>
+            <li><a href="/moon-landing.html">Land on the Moon, Mars and Earth</a></li>
+            <li><a href="/iss.html">Visit the International Space Station</a></li>
+            <li><a href="/stars-and-galaxies.html">Fly to stars, exoplanets and galaxies</a></li>
+            <li><a href="/about.html">About Universal Cosmos</a></li>
+          </ul>
+        </nav>
+        <p>Enable JavaScript and use a browser with WebGL 2 to open the 3D explorer. The guides work without JavaScript.</p>
+        <p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms of use</a> · <a href="/credits.html">Credits and licences</a></p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

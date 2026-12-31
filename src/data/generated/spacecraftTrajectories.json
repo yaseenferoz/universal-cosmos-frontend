@@ -1,0 +1,530 @@
+{
+ "generated": "2026-12-11",
+ "source": "https://ssd.jpl.nasa.gov/api/horizons.api",
+ "format": "little-endian float64 per sample: TDB ms since 1970 (TDB scale), x, y, z km, vx, vy, vz km/s; ecliptic J2000 (ICRF); relative to the segment center",
+ "tolerance": "max(1 km, 1e-05 x distance from the segment center)",
+ "asset": "/ephemeris/spacecraft-trajectories.bin",
+ "bytes": 931336,
+ "craft": {
+  "jwst": {
+   "horizonsId": "-170",
+   "parentFrame": "earth",
+   "startTdb": 1640437320000.0198,
+   "stopTdb": 1954281600000.0,
+   "phases": [
+    {
+     "until": 1796601660000.0,
+     "kind": "reconstructed",
+     "note": "Goddard Flight Dynamics Facility definitive (as-flown) ephemeris from tracking"
+    },
+    {
+     "until": null,
+     "kind": "predicted",
+     "note": "Goddard prediction, including planned station-keeping, beyond the last tracking data"
+    }
+   ],
+   "trail": {
+    "pastDays": 90,
+    "futureDays": 90
+   },
+   "segments": [
+    {
+     "center": "earth",
+     "startTdb": 1640437320000.0198,
+     "stopTdb": 1954281600000.0,
+     "rampIn": 0.0,
+     "rampOut": 0.0,
+     "offset": 0,
+     "count": 1131
+    }
+   ],
+   "validation": {
+    "points": 60,
+    "maxErrorKm": 7.153,
+    "maxErrorToTolerance": 0.471
+   }
+  },
+  "voyager-1": {
+   "horizonsId": "-31",
+   "parentFrame": "sun",
+   "startTdb": 242316000000.0134,
+   "stopTdb": 4102358400000.0,
+   "phases": [
+    {
+     "until": 347155200000.0,
+     "kind": "mission-design",
+     "note": "patched-conic mission-design trajectory built to match the encounters roughly; not a tracking solution"
+    },
+    {
+     "until": 704073600000.0,
+     "kind": "reconstructed",
+     "note": "2022 refit by R. Jacobson of the 1981\u20131992 two-way tracking data (DE440)"
+    },
+    {
+     "until": null,
+     "kind": "predicted",
+     "note": "extrapolation of the 2022 refit: no two-way tracking has been possible since 1992 (formal pointing uncertainty about 1.7 arcseconds in 2030)"
+    }
+   ],
+   "trail": null,
+   "segments": [
+    {
+     "center": "sun",
+     "startTdb": 242316000000.0134,
+     "stopTdb": 4102358400000.0,
+     "rampIn": 0.0,
+     "rampOut": 0.0,
+     "offset": 1131,
+     "count": 61
+    },
+    {
+     "center": "earth",
+     "startTdb": 242316000000.0134,
+     "stopTdb": 242467199999.97318,
+     "rampIn": 0.0,
+     "rampOut": 37799999.98994446,
+     "closestApproach": {
+      "tdbMs": 242316000000,
+      "distanceKm": 7703.5
+     },
+     "offset": 1192,
+     "count": 18
+    },
+    {
+     "center": "jupiter",
+     "startTdb": 285170399999.9732,
+     "stopTdb": 293788799999.9732,
+     "rampIn": 2154600000.0,
+     "rampOut": 2154600000.0,
+     "closestApproach": {
+      "tdbMs": 289483525581,
+      "distanceKm": 348435.3
+     },
+     "offset": 1210,
+     "count": 71
+    },
+    {
+     "center": "saturn",
+     "startTdb": 339667199999.9732,
+     "stopTdb": 346190399999.9732,
+     "rampIn": 1630800000.0,
+     "rampOut": 1630800000.0,
+     "closestApproach": {
+      "tdbMs": 342920788768,
+      "distanceKm": 184030.0
+     },
+     "offset": 1281,
+     "count": 57
+    }
+   ],
+   "validation": {
+    "points": 149,
+    "maxErrorKm": 296663.828,
+    "maxErrorToTolerance": 0.499
+   }
+  },
+  "voyager-2": {
+   "horizonsId": "-32",
+   "parentFrame": "sun",
+   "startTdb": 240939180000.0027,
+   "stopTdb": 4102358400000.0,
+   "phases": [
+    {
+     "until": 620352000000.0,
+     "kind": "mission-design",
+     "note": "patched-conic mission-design trajectory built to match the encounters roughly; not a tracking solution"
+    },
+    {
+     "until": 711331200000.0,
+     "kind": "reconstructed",
+     "note": "2022 refit by R. Jacobson of the 1989\u20131992 two-way tracking data (DE440)"
+    },
+    {
+     "until": null,
+     "kind": "predicted",
+     "note": "extrapolation of the 2022 refit: no two-way tracking has been possible since 1992"
+    }
+   ],
+   "trail": null,
+   "segments": [
+    {
+     "center": "sun",
+     "startTdb": 240939180000.0027,
+     "stopTdb": 4102358400000.0,
+     "rampIn": 0.0,
+     "rampOut": 0.0,
+     "offset": 1338,
+     "count": 70
+    },
+    {
+     "center": "earth",
+     "startTdb": 240939180000.0027,
+     "stopTdb": 241090380000.0429,
+     "rampIn": 0.0,
+     "rampOut": 37800000.01005554,
+     "closestApproach": {
+      "tdbMs": 240939180000,
+      "distanceKm": 7701.2
+     },
+     "offset": 1408,
+     "count": 18
+    },
+    {
+     "center": "jupiter",
+     "startTdb": 294615180000.0429,
+     "stopTdb": 306257580000.0429,
+     "rampIn": 2910600000.0,
+     "rampOut": 2910600000.0,
+     "closestApproach": {
+      "tdbMs": 300407391274,
+      "distanceKm": 721375.5
+     },
+     "offset": 1426,
+     "count": 65
+    },
+    {
+     "center": "saturn",
+     "startTdb": 363087180000.0429,
+     "stopTdb": 372202380000.0429,
+     "rampIn": 2278800000.0,
+     "rampOut": 2278800000.0,
+     "closestApproach": {
+      "tdbMs": 367644296774,
+      "distanceKm": 160691.3
+     },
+     "offset": 1491,
+     "count": 66
+    },
+    {
+     "center": "uranus",
+     "startTdb": 504934380000.0429,
+     "stopTdb": 509016780000.0429,
+     "rampIn": 1020600000.0,
+     "rampOut": 1020600000.0,
+     "closestApproach": {
+      "tdbMs": 506973586536,
+      "distanceKm": 107154.2
+     },
+     "offset": 1557,
+     "count": 43
+    },
+    {
+     "center": "neptune",
+     "startTdb": 618226380000.043,
+     "stopTdb": 621811980000.043,
+     "rampIn": 896400000.0,
+     "rampOut": 896400000.0,
+     "closestApproach": {
+      "tdbMs": 620020596087,
+      "distanceKm": 29235.8
+     },
+     "offset": 1600,
+     "count": 62
+    }
+   ],
+   "validation": {
+    "points": 214,
+    "maxErrorKm": 234342.467,
+    "maxErrorToTolerance": 0.499
+   }
+  },
+  "new-horizons": {
+   "horizonsId": "-98",
+   "parentFrame": "sun",
+   "startTdb": 1137700320000.0017,
+   "stopTdb": 2524521600000.0,
+   "phases": [
+    {
+     "until": 1784574715000.0,
+     "kind": "reconstructed",
+     "note": "New Horizons navigation (KinetX) trajectory fitted to tracking"
+    },
+    {
+     "until": null,
+     "kind": "predicted",
+     "note": "navigation prediction beyond the last tracking data"
+    }
+   ],
+   "trail": null,
+   "segments": [
+    {
+     "center": "sun",
+     "startTdb": 1137700320000.0017,
+     "stopTdb": 2524521600000.0,
+     "rampIn": 0.0,
+     "rampOut": 0.0,
+     "offset": 1662,
+     "count": 41
+    },
+    {
+     "center": "earth",
+     "startTdb": 1137700320000.0017,
+     "stopTdb": 1137829920000.0017,
+     "rampIn": 0.0,
+     "rampOut": 32400000.0,
+     "closestApproach": {
+      "tdbMs": 1137700320000,
+      "distanceKm": 13213.9
+     },
+     "offset": 1703,
+     "count": 15
+    },
+    {
+     "center": "jupiter",
+     "startTdb": 1169970720000.0017,
+     "stopTdb": 1175305920000.0017,
+     "rampIn": 1333800000.0,
+     "rampOut": 1333800000.0,
+     "closestApproach": {
+      "tdbMs": 1172641485479,
+      "distanceKm": 2304504.8
+     },
+     "offset": 1718,
+     "count": 29
+    },
+    {
+     "center": "pluto",
+     "startTdb": 1433231520000.0017,
+     "stopTdb": 1440510720000.0017,
+     "rampIn": 1819800000.0,
+     "rampOut": 1819800000.0,
+     "closestApproach": {
+      "tdbMs": 1436874577126,
+      "distanceKm": 13676.2
+     },
+     "offset": 1747,
+     "count": 47
+    },
+    {
+     "center": "arrokoth",
+     "startTdb": 1545616320000.0017,
+     "stopTdb": 1547020320000.0017,
+     "rampIn": 351000000.0,
+     "rampOut": 351000000.0,
+     "closestApproach": {
+      "tdbMs": 1546320871573,
+      "distanceKm": 3536.9
+     },
+     "offset": 1794,
+     "count": 3
+    }
+   ],
+   "validation": {
+    "points": 181,
+    "maxErrorKm": 83462.088,
+    "maxErrorToTolerance": 0.499
+   }
+  },
+  "parker-solar-probe": {
+   "horizonsId": "-96",
+   "parentFrame": "sun",
+   "startTdb": 1534061819999.993,
+   "stopTdb": 1988064000000.0,
+   "phases": [
+    {
+     "until": 1794700800000.0,
+     "kind": "reconstructed",
+     "note": "mission trajectory fitted to post-launch tracking"
+    },
+    {
+     "until": 1794787200000.0,
+     "kind": "predicted",
+     "note": "navigation prediction beyond the last tracking data"
+    },
+    {
+     "until": 1806886800000.0,
+     "kind": "bridged",
+     "note": "Horizons serves no Parker states from 16 November 2026 to 5 April 2027, so this stretch is a two-body orbit about the Sun, propagated from the Horizons states on either side and blended. Over spans this long such an orbit drifts by about 10,000 km from Horizons"
+    },
+    {
+     "until": null,
+     "kind": "predicted",
+     "note": "reference planning trajectory beyond the last tracking data"
+    }
+   ],
+   "trail": {
+    "pastDays": 180,
+    "futureDays": 90
+   },
+   "segments": [
+    {
+     "center": "sun",
+     "startTdb": 1534061819999.993,
+     "stopTdb": 1988064000000.0,
+     "rampIn": 0.0,
+     "rampOut": 0.0,
+     "offset": 1797,
+     "count": 3708
+    },
+    {
+     "center": "earth",
+     "startTdb": 1534061819999.993,
+     "stopTdb": 1534191416595.0625,
+     "rampIn": 0.0,
+     "rampOut": 32399148.76739502,
+     "closestApproach": {
+      "tdbMs": 1534061820000,
+      "distanceKm": 11489.1
+     },
+     "offset": 5505,
+     "count": 16
+    },
+    {
+     "center": "venus",
+     "startTdb": 1538511279039.0193,
+     "stopTdb": 1538619276996.1013,
+     "rampIn": 26999489.270507812,
+     "rampOut": 26999489.270507812,
+     "closestApproach": {
+      "tdbMs": 1538556337231,
+      "distanceKm": 8480.0
+     },
+     "offset": 5521,
+     "count": 24
+    },
+    {
+     "center": "venus",
+     "startTdb": 1577325255334.2908,
+     "stopTdb": 1577433253291.373,
+     "rampIn": 26999489.270568848,
+     "rampOut": 26999489.270568848,
+     "closestApproach": {
+      "tdbMs": 1577384154885,
+      "distanceKm": 9055.4
+     },
+     "offset": 5545,
+     "count": 24
+    },
+    {
+     "center": "venus",
+     "startTdb": 1594388717367.223,
+     "stopTdb": 1594496715324.2646,
+     "rampIn": 26999489.26043701,
+     "rampOut": 26999489.26043701,
+     "closestApproach": {
+      "tdbMs": 1594437889485,
+      "distanceKm": 6885.0
+     },
+     "offset": 5569,
+     "count": 23
+    },
+    {
+     "center": "venus",
+     "startTdb": 1613806505174.4058,
+     "stopTdb": 1613914503131.4478,
+     "rampIn": 26999489.260498047,
+     "rampOut": 26999489.260498047,
+     "closestApproach": {
+      "tdbMs": 1613851614516,
+      "distanceKm": 8435.0
+     },
+     "offset": 5592,
+     "count": 24
+    },
+    {
+     "center": "venus",
+     "startTdb": 1634325858251.9844,
+     "stopTdb": 1634433856209.147,
+     "rampIn": 26999489.290649414,
+     "rampOut": 26999489.290649414,
+     "closestApproach": {
+      "tdbMs": 1634376718733,
+      "distanceKm": 9859.4
+     },
+     "offset": 5616,
+     "count": 24
+    },
+    {
+     "center": "venus",
+     "startTdb": 1692557622354.439,
+     "stopTdb": 1692665620311.521,
+     "rampIn": 26999489.270507812,
+     "rampOut": 26999489.270507812,
+     "closestApproach": {
+      "tdbMs": 1692619443233,
+      "distanceKm": 10057.3
+     },
+     "offset": 5640,
+     "count": 23
+    },
+    {
+     "center": "venus",
+     "startTdb": 1730874814311.987,
+     "stopTdb": 1730982812269.1497,
+     "rampIn": 26999489.290649414,
+     "rampOut": 26999489.290649414,
+     "closestApproach": {
+      "tdbMs": 1730918689843,
+      "distanceKm": 6425.9
+     },
+     "offset": 5663,
+     "count": 24
+    },
+    {
+     "center": "venus",
+     "startTdb": 1983398492274.6956,
+     "stopTdb": 1983506490987.1548,
+     "rampIn": 26999678.11480713,
+     "rampOut": 26999678.11480713,
+     "closestApproach": {
+      "tdbMs": 1983455561922,
+      "distanceKm": 340762.5
+     },
+     "offset": 5687,
+     "count": 7
+    }
+   ],
+   "validation": {
+    "points": 339,
+    "maxErrorKm": 440.255,
+    "maxErrorToTolerance": 0.64
+   },
+   "bridges": [
+    {
+     "startTdb": 1794787200000.0,
+     "stopTdb": 1806886799999.9866,
+     "method": "two-body bridge",
+     "endpointMissKm": 1938.6
+    }
+   ]
+  },
+  "juno-spacecraft": {
+   "horizonsId": "-61",
+   "parentFrame": "jupiter",
+   "startTdb": 1464739200000.0,
+   "stopTdb": 1851469199999.9866,
+   "phases": [
+    {
+     "until": 1795392000000.0,
+     "kind": "reconstructed",
+     "note": "JPL navigation reconstruction from tracking"
+    },
+    {
+     "until": null,
+     "kind": "predicted",
+     "note": "JPL navigation planning prediction"
+    }
+   ],
+   "trail": {
+    "pastDays": 40,
+    "futureDays": 10
+   },
+   "segments": [
+    {
+     "center": "jupiter",
+     "startTdb": 1464739200000.0,
+     "stopTdb": 1851469199999.9866,
+     "rampIn": 0.0,
+     "rampOut": 0.0,
+     "offset": 5694,
+     "count": 10937
+    }
+   ],
+   "validation": {
+    "points": 60,
+    "maxErrorKm": 40.435,
+    "maxErrorToTolerance": 0.505
+   }
+  }
+ }
+}

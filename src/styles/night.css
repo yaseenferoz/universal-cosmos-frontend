@@ -1,0 +1,192 @@
+/*
+ * Night prompt (components/controls/NightPrompt), phones only: a landing at night shows a
+ * horizon instrument in the clear view with the way to daylight, then a chip under the top bar.
+ * Both are instrument plates (console.css) and sit clear of the folded card, the information
+ * button and the Controls tab; opening any panel hides them (the component's rule).
+ */
+.universe-app .night-prompt {
+  --cut: 11px;
+  --needle: 46px;
+  --ticks: 60px;
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 14px;
+  width: min(320px, calc(100% - 32px));
+  padding: 16px 16px 14px;
+}
+/* While the briefing is open the viewing actions, which repeat its way to daylight, step aside:
+   on a short screen at the Moon their bar reaches the plate. */
+.universe-app:has(.night-prompt) .viewing-actions.glass {
+  visibility: hidden;
+}
+.night-horizon { width: 64px; height: 64px; }
+.night-sky { fill: rgba(78, 132, 204, 0.2); }
+.night-ground { fill: rgba(3, 6, 11, 0.9); }
+.night-line { stroke: var(--hud-line-hot); stroke-width: 1; }
+.night-tick { stroke: var(--hud-line-mid); stroke-width: 0.8; }
+.night-rim { fill: none; stroke: var(--hud-line-mid); stroke-width: 1; }
+.night-star {
+  fill: var(--hud-warm);
+  transform: translateY(var(--star-y));
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.night-text { display: grid; gap: 4px; min-width: 0; }
+.night-text strong {
+  color: var(--hud-ink);
+  font-family: var(--hud-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.night-actions { grid-column: 1 / -1; display: grid; gap: 6px; }
+.universe-app .night-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--hud-line-hot);
+  background: rgba(155, 213, 255, 0.1);
+  color: var(--hud-ink);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+.universe-app .night-go:disabled { opacity: 0.72; }
+.universe-app .night-stay {
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--hud-dim);
+  font-family: var(--hud-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* After sunrise the star has climbed the dial; the instrument then fades away. */
+.universe-app .night-prompt.is-risen { animation: night-risen 0.6s ease 1.4s forwards; }
+@keyframes night-risen { to { opacity: 0; } }
+
+/* The chip: one button with the star's altitude and the way to daylight. */
+.universe-app .night-chip {
+  --cut: 8px;
+  --needle: 30px;
+  --ticks: 0px;
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 182px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  color: var(--hud-ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.night-chip > svg { color: var(--hud-accent); flex: none; }
+.night-chip-reading { color: var(--hud-dim); font-family: var(--hud-mono); font-size: 11px; }
+.night-chip-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 9px;
+  border-left: 1px solid var(--hud-line-mid);
+  color: var(--hud-warm);
+}
+/* Its plate's cut corners would clip an outside focus frame: draw it inside. */
+.universe-app .night-chip:focus-visible { outline-offset: -4px; }
+
+/* Short screens: the folded card's tab sits lower, and the chip shares the row below the dial. */
+@media (max-height: 540px) {
+  .universe-app .night-chip { top: 100px; }
+}
+@media (max-height: 540px) and (max-width: 560px) {
+  .universe-app .night-chip { top: 156px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-star { transition: none; }
+  .universe-app .night-prompt.is-risen { animation-duration: 1ms; animation-delay: 0s; }
+}
+
+/*
+ * Landing progress (components/controls/LandingProgress), phones only: the folded card's
+ * progress, shown under the top bar until touchdown, where the night chip waits afterwards.
+ */
+.universe-app .landing-progress {
+  --cut: 9px;
+  --needle: 36px;
+  --ticks: 48px;
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 182px;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 10px;
+  width: min(340px, calc(100% - 24px));
+  padding: 10px 6px 10px 14px;
+}
+.landing-progress-text { display: grid; gap: 3px; min-width: 0; }
+/* A long stage name wraps to a second line rather than being cut off. */
+.landing-progress-text strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--hud-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.landing-progress-readout { color: var(--hud-accent); font-family: var(--hud-mono); font-size: 13px; white-space: nowrap; }
+.universe-app .landing-progress-skip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hud-line-mid);
+  background: rgba(155, 213, 255, 0.06);
+  color: var(--hud-ink);
+}
+.landing-progress-bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 2px;
+  margin-right: 8px;
+  overflow: hidden;
+  background: var(--hud-line);
+}
+.landing-progress-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--fraction, 0) * 100%);
+  background: var(--hud-accent);
+  box-shadow: 0 0 6px var(--hud-glow);
+  transition: width 0.4s linear;
+}
+.landing-progress-bar.is-sweeping > span { width: 30%; animation: landing-sweep 1.6s ease-in-out infinite; }
+@keyframes landing-sweep { from { translate: -100% 0; } to { translate: 340% 0; } }
+.universe-app .landing-progress.is-landed { grid-template-columns: minmax(0, 1fr); animation: night-risen 0.6s ease 2.6s forwards; }
+@media (max-height: 540px) {
+  .universe-app .landing-progress { top: 100px; }
+}
+@media (max-height: 540px) and (max-width: 560px) {
+  .universe-app .landing-progress { top: 156px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-progress-bar.is-sweeping > span { width: 100%; opacity: 0.45; animation: none; }
+  .landing-progress-bar > span { transition: none; }
+  .universe-app .landing-progress.is-landed { animation-duration: 1ms; animation-delay: 2s; }
+}

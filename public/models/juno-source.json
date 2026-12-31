@@ -1,0 +1,10 @@
+{
+  "source": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/juno-(a)/Juno%20(A).glb",
+  "page": "https://science.nasa.gov/3d-resources/juno-a/",
+  "credit": "NASA 3D Resources",
+  "usage": "NASA images and media usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "retrieved": "2026-12-11",
+  "sourceSha256": "13f6bd48ff830a1890b21ef6e0182bb1043926feebb77af9733e7374b050367a",
+  "outputSha256": "0ea776fbc19b10afa2fdd748291e32f948b619fe15c0d5747484182dc37a5f2c",
+  "processing": "scripts/prepare-spacecraft-models.mjs: Draco decoded; PNG fallbacks of WebP textures removed; meshes sharing a material joined; meshopt-compressed geometry. Materials and textures otherwise as published. The configuration is NASA's model, not the spacecraft's live attitude."
+}

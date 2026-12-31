@@ -1,0 +1,515 @@
+{
+  "matherPointM": 2167.855224609375,
+  "lowestContextM": 706.6599731445312,
+  "brightAnglePointM": 2508.9995991692026,
+  "landing": {
+    "id": "grand-canyon-landing",
+    "label": "Grand Canyon \u00b7 Mather Point, South Rim",
+    "latDeg": 36.0617,
+    "lonDeg": -112.1077,
+    "radiusM": 400,
+    "desiredResolutionM": 2,
+    "headingDeg": 0
+  },
+  "landingHeightM": 2167.855224609375,
+  "globalAtLandingM": 1820.3175151268524,
+  "imagery": {
+    "regional-audit": {
+      "url": "/terrain/earth/grand-canyon-regional-image.webp",
+      "observedFraction": 1.0,
+      "meanLinear": [
+        0.2978,
+        0.2133,
+        0.1275
+      ]
+    },
+    "context-audit": {
+      "url": "/terrain/earth/grand-canyon-context-image.webp",
+      "observedFraction": 1.0,
+      "meanLinear": [
+        0.2033,
+        0.1681,
+        0.1018
+      ]
+    },
+    "local-audit": {
+      "url": "/terrain/earth/grand-canyon-local-image.webp",
+      "observedFraction": 1.0,
+      "meanLinear": [
+        0.2729,
+        0.2178,
+        0.1247
+      ]
+    }
+  },
+  "files": {
+    "grand-canyon-context-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "8b6f103321bfd30d9ad040121a7cd3d925f4bbba9ff5c1157cba8c09404e8b11"
+    },
+    "grand-canyon-context-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "2ad86596027402d558508f22cd6375c4246dbd5157740aaca071348fbae1b351"
+    },
+    "grand-canyon-context-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "3f486b4b62d5694f775733455f06c3cd5dc7e364f65115a18748b1e019501c1e"
+    },
+    "grand-canyon-context-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "9b2424469797ed2e150ab3598b0a5e60dc90198ae06e7614f61a9d3f1ab714b1"
+    },
+    "grand-canyon-context-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "d3e6bfaf62744b2d956bd5f78c75043aaf54c07b58c0a24444aa3074ed5c04d7"
+    },
+    "grand-canyon-context-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "0c457b1ff7ec1cd6eca18346cccb50e7b64d8e96804ead5e7ba257f306d66ee6"
+    },
+    "grand-canyon-context-0-6.f32": {
+      "bytes": 66564,
+      "sha256": "9058042418e28c258c6526c15f024ace4c66c7cf511ab01e23f5611977dc1c05"
+    },
+    "grand-canyon-context-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "7ce14fef446e317a4bb69d062bcb7a0d11a0a9272b3e1de28eb5f2ec2743b335"
+    },
+    "grand-canyon-context-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "9a97502656940f31cad9b6a0f5a514235e6ec737dbf9427013b2debddaca364f"
+    },
+    "grand-canyon-context-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "5acabf1492469346d4cad745a27d00f6a9bf248981733e367e0267e62ed0fcbd"
+    },
+    "grand-canyon-context-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "a7245d770b26de3b0905128ed86111703ef4fdbcd04bca4d0361f36a094e8b44"
+    },
+    "grand-canyon-context-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "b59892d24567fc499a8863343d8417ba0f3c3367548e774d806bceed05e3a8e0"
+    },
+    "grand-canyon-context-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "2ebfc83d4be5b597194b87b6c27ccc86a1ec7bbbf094b833260ccce332da8f9b"
+    },
+    "grand-canyon-context-1-6.f32": {
+      "bytes": 66564,
+      "sha256": "10080611f4d28a5207647b2c12811a20984bfb65bfb7eb0b5c6e984b062e1b8c"
+    },
+    "grand-canyon-context-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "7b63be472230657872264d446653a529390a2b153c2e595fed0584ae199283cf"
+    },
+    "grand-canyon-context-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "54eb76826962f4ca1b23bca09a8535533721db7bba4cd7011af244e13d16ee8e"
+    },
+    "grand-canyon-context-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "d870184a4796acf6bbff6174ac67c1a710f129d5d7239c1eef9a990554b99a6a"
+    },
+    "grand-canyon-context-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "68ec3121b0998428ac7f21eb6b23ab3bf090b0c7da5d8379f7dbe412393a61eb"
+    },
+    "grand-canyon-context-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "b9aa16839099933de472118ed9633de0c17cb8c7407126a8231578fbe09670ad"
+    },
+    "grand-canyon-context-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "17a0705fe348502b95894311a9ffdd6d4ac708df2f04cc6991cdda9b95a74743"
+    },
+    "grand-canyon-context-2-6.f32": {
+      "bytes": 66564,
+      "sha256": "233961d3ecc78346b4ad3017946a36638b072a88a5aa1a1cd36652869345c5e8"
+    },
+    "grand-canyon-context-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "2a31af481bc951cc253565a158443d90fe0d39493235b84d8502e9af5375c901"
+    },
+    "grand-canyon-context-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "86211a5cc89791c6bf8ea181fd863950957309c54d1a941e0dbfcb7f92eaed30"
+    },
+    "grand-canyon-context-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "81c98897daacd361c59b7249bbc6f8ac4c0695f3b127b77a477e29d090910134"
+    },
+    "grand-canyon-context-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "324d89e20626dbe1cd1df78a3174b4df047a9e565c006e6cc3050ffd4a794733"
+    },
+    "grand-canyon-context-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "4d8c07925374369fcb03e287b8447ec5916e941cb3e3dd0a6ecdb4618fe53194"
+    },
+    "grand-canyon-context-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "9959cd3eedec139cb51311c6dc5abb08c40c257730fa8604fae0680e604f21f6"
+    },
+    "grand-canyon-context-3-6.f32": {
+      "bytes": 66564,
+      "sha256": "11488c0d0ead6e4964e4ad83d31eee22c0b9fe12a7673dd432738d33a05bbc47"
+    },
+    "grand-canyon-context-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "79125975883336be98d34a37855e909c55db2272208dfc36d18bf9f26991bd5a"
+    },
+    "grand-canyon-context-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "392e8d958e2519fe7d02e70df5400b3640fecb1774c9d577850deed600647cbd"
+    },
+    "grand-canyon-context-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "5300005a36ca44fdae3bc2c56d196fac08161b031461d9b628a4c2919dd6c295"
+    },
+    "grand-canyon-context-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "684661f6db5c9b5342acc72d8d3f8d716eda086435496050f16d38e16d71d8ea"
+    },
+    "grand-canyon-context-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "638c0acf6804fbf78641718a9eac53ef4ea9a77348b2efbbe37b4cb23c3ca195"
+    },
+    "grand-canyon-context-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "3e223a6993e0cb84344e3bbf66ec4bd8930281bc52416d504211ef037f163bfa"
+    },
+    "grand-canyon-context-4-6.f32": {
+      "bytes": 66564,
+      "sha256": "8d9ea171d98be2012b82351ed8189fdaa209d175499c0a559559f99fa42c9b3d"
+    },
+    "grand-canyon-context-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "1b52b7408d27c0e77676e919fd048d63298bb6925fc3777cab3f3df37c4a7b93"
+    },
+    "grand-canyon-context-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "441ee677e46466d2c63ffced8f1dc67ddce79b43629ccf03ccc0105a16308254"
+    },
+    "grand-canyon-context-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "f4eaf0bbc246325cea3488d24176ad8300c14fa433f3f402bba15008d43c5f2b"
+    },
+    "grand-canyon-context-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "9bb26be323aca07ad32f6d3140d44e793f57056f01592fe48d73e652825ed82d"
+    },
+    "grand-canyon-context-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "7ebf54567592f65a9052d24c56180216ee05022236a619c4e69acf1f4066f780"
+    },
+    "grand-canyon-context-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "bc84e89906ea94d27b6f229ee00b7849b1c5418ca952ebf7dc84db62dbc1295e"
+    },
+    "grand-canyon-context-5-6.f32": {
+      "bytes": 66564,
+      "sha256": "c4804c0c70c63b7566b4adb338b0f82e04a8e885e4310dcb65c86b533ecee5bb"
+    },
+    "grand-canyon-context-6-0.f32": {
+      "bytes": 66564,
+      "sha256": "3a5a9ddf762d8ad0f56c3c301078aee9f853b7944c1b08c2d871bb4b9f2d39c7"
+    },
+    "grand-canyon-context-6-1.f32": {
+      "bytes": 66564,
+      "sha256": "43ff1bec1259ce9ae8d6f5924a6c54dd7e203646099a2af6308439c0f319f625"
+    },
+    "grand-canyon-context-6-2.f32": {
+      "bytes": 66564,
+      "sha256": "d97138fae00d2e11dd4ed31351d868f9a45a52207e4488aaa0a3127ab7a3cd5a"
+    },
+    "grand-canyon-context-6-3.f32": {
+      "bytes": 66564,
+      "sha256": "ada377cfecac2b2e5c5b60f2d0252b644d1c833346e8e8bc4d0c03f5af90252a"
+    },
+    "grand-canyon-context-6-4.f32": {
+      "bytes": 66564,
+      "sha256": "36733b06d2b4ec704b1551a51f2da6cccd3fac135ac562ddf00fa37cde918390"
+    },
+    "grand-canyon-context-6-5.f32": {
+      "bytes": 66564,
+      "sha256": "c8fcfbd323f6f9709ad760bea35a1cc15c8d97268949918272c65cf25ac2daa0"
+    },
+    "grand-canyon-context-6-6.f32": {
+      "bytes": 66564,
+      "sha256": "eaf3145627e062198ef08ce64989c2d446aa5190f1494f256287145ca8709f8d"
+    },
+    "grand-canyon-context-image.webp": {
+      "bytes": 1000788,
+      "sha256": "7923996d3b63b121eedc1d51affd27cc7a26ffb081d8e05c0bb81f7281011cae"
+    },
+    "grand-canyon-local-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "9b4bd36473fd064cae946208e7612a2b9323202e79a705bc5845450486ba7c35"
+    },
+    "grand-canyon-local-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "727d384a3613bfecfaebd3b27b21cfbae35686bc231d83d60d5cd13281c47473"
+    },
+    "grand-canyon-local-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "29b8cc1159b25cc4c96967b2984494014e067aa7a4ed9a764479055efc967706"
+    },
+    "grand-canyon-local-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "7853bec631bbda25c827e4f30fc23944d7918155867fd9fd162bbc6ba8494b73"
+    },
+    "grand-canyon-local-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "db7c30b42c7ad24177ef7f40b6c5a314b8f030c9a03f7bbffcf76020d153a82e"
+    },
+    "grand-canyon-local-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "b65c3670e0f8ec768b298538d679d80b800766c46cc000d00f8c9636f70e373c"
+    },
+    "grand-canyon-local-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "58af3a4613020aff46794762a3496a14cce8d2b783dbe6f1c3d56c7ae9e3ed1f"
+    },
+    "grand-canyon-local-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "8193b9c627d520bb5ed346349cf41272f3a43ac449df75a73c5b43b0355f4b36"
+    },
+    "grand-canyon-local-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "e2af20aec47ae7d95d13c57a2453be261e0bccea86a55a61f474eb582e6d03c0"
+    },
+    "grand-canyon-local-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "749c338211a00db1fb49bba31c4c4b9c48e93717474b27c1ccb391479c6af635"
+    },
+    "grand-canyon-local-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "2e7e77971d0a5c5229214d5786315d777579c434ba64769cf17f64d86c260cca"
+    },
+    "grand-canyon-local-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "ead9ffed20580389a815e413cbe3e66ebf082c6a6b31dbf3d6078f51228a4943"
+    },
+    "grand-canyon-local-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "111807b91655c1e5891c3e3b9f47edd7ffbc8925d838fbba2319a1cd0ba19f21"
+    },
+    "grand-canyon-local-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "45883214ab68a7262a0023ed40e376b685c3d5d4d9abb465b1e419021e8756a1"
+    },
+    "grand-canyon-local-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "764c23826e16346d013ef74bee2a5e2fb0e4276bf8459758557c27ca2ef231e7"
+    },
+    "grand-canyon-local-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "b1111daa53d8c9d8c5e121f30c1181970589e1a78b97303fbc4b847cbfa99814"
+    },
+    "grand-canyon-local-image.webp": {
+      "bytes": 1471922,
+      "sha256": "98bed20ed49f3bb3d40b1ac849bfe9dceda732435433818944b7cf6db61ab6df"
+    },
+    "grand-canyon-regional-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "89dab23d18986705ecd0d1e45e6ebb54e28d9a3544f3aa5528a2c0db1d7fe22a"
+    },
+    "grand-canyon-regional-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "85cc90dd398ac7206b810280961b62f96688e12b8680bca8d6ad4402af4ea7e0"
+    },
+    "grand-canyon-regional-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "9baaa6f14d32b3d61e4bca9295c861c64e2ee2b50aab10655705f1e503a56a1e"
+    },
+    "grand-canyon-regional-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "6d77f7ea2cd94851e7a573a206ae707563853719143f1d6f723bcaeb7345a0b8"
+    },
+    "grand-canyon-regional-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "3758910f686677b3683ce3b27d56eb74435273109836184f1d60b3b16c4df03b"
+    },
+    "grand-canyon-regional-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "6359504620f5c5e06537e93b5be01924f5fbba476a3a78c31d94ee686715bc6e"
+    },
+    "grand-canyon-regional-0-6.f32": {
+      "bytes": 66564,
+      "sha256": "901b6cf89f238c3f2d72e35386b463c542f8983c7bb0767a5a32fad8ba9ac554"
+    },
+    "grand-canyon-regional-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "d228c4f9695f943cb8308885b35795a3c0ac9925e25bd77d7cd9fbfb64d8cf7b"
+    },
+    "grand-canyon-regional-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "89893f5d592daa8ca28403f01dd29977847da80999cd76a33b3a9e026303576d"
+    },
+    "grand-canyon-regional-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "b27cf879d836eced04504e840bc0a6035e057d93fbf185b13faef475fa716770"
+    },
+    "grand-canyon-regional-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "cd2bd51bd4962c2b16d912f99ca3a2b70f9a8c5a9ff6b8e0d407684bf0ae5801"
+    },
+    "grand-canyon-regional-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "de8f01098091245d16e08681aea27f57148a91f694247c2e8490803d51e85b50"
+    },
+    "grand-canyon-regional-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "41bbb3525ef16bf076e20d391ca76fbe01a35d1c93c43eac157745c5ee53f3a8"
+    },
+    "grand-canyon-regional-1-6.f32": {
+      "bytes": 66564,
+      "sha256": "d8b20409c8acf3e33210d53552aeff938be7097c166acd1f37bdfd090b7187ed"
+    },
+    "grand-canyon-regional-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "33ea66a7a746190b3d63df29f4b2af8411c5c793ac4827f8ba120c31328a8aa3"
+    },
+    "grand-canyon-regional-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "c6ddbb9e85566ca32fae3f9cb5c71882ba9cd62316276f0bf41e34bd3ff7530f"
+    },
+    "grand-canyon-regional-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "50678b6fead97426e3193d2a0a073cca61037cb5bd9e7311fee70ba58f4838e4"
+    },
+    "grand-canyon-regional-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "968518fe0d0129504c37a11568b07920a86fa28b2d4ac5ed47331e584ef08d3d"
+    },
+    "grand-canyon-regional-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "7b3669b5da2496c69ffd822771e56b61b0709215dd4de9b6207f02b0bd6340dc"
+    },
+    "grand-canyon-regional-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "4a8e466251d124e2d875a49de2cddf2fefe556ba4136193b1d0072aa4c9d1b6d"
+    },
+    "grand-canyon-regional-2-6.f32": {
+      "bytes": 66564,
+      "sha256": "ac11ceee928b45360a7ca3f25d2a765aba16e9c2b6527b77923262fb7aca06ff"
+    },
+    "grand-canyon-regional-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "04fe0c771ae9f1e6a83881cec4385473bc78114da75b0cd4bc2ed7c20ab5c796"
+    },
+    "grand-canyon-regional-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "729d504b34002f5091ae5d842ef65bb2bea8c35ab95d6d4df103777942adbfba"
+    },
+    "grand-canyon-regional-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "bd41952bdb4fda7b439ffb9cbd4c3e0e264b734e4ec3e2b104f2ebae712bdced"
+    },
+    "grand-canyon-regional-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "bb028baf9bf2ffeb7d59b9baa4638effb251e8c751d3fad953dee8d2180978b8"
+    },
+    "grand-canyon-regional-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "01bf62366a28176f87d5b72027e3ba1480dd7ebe0f6452c3937fc1b6f61d04f3"
+    },
+    "grand-canyon-regional-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "c9b6caa75f490837f0f9af640b588c8b34cab85626094a537b1402e00a4cb039"
+    },
+    "grand-canyon-regional-3-6.f32": {
+      "bytes": 66564,
+      "sha256": "53b2be6f9e4fd57dd39016ee7fc655b507b69b5d3bcd75e33a745a2b5a2234a7"
+    },
+    "grand-canyon-regional-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "5a5c2a5a896592f5f88e28ff32a1e4b0c767f4186e5bed4a002233cdab7185c1"
+    },
+    "grand-canyon-regional-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "ce1e3bc1a494a3ab617836960ba6bf107f7d0592822098715aa871b67480b577"
+    },
+    "grand-canyon-regional-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "9e89928b90bac9296d2f639da384250bc3cf89ab2a593b638497acc82441e339"
+    },
+    "grand-canyon-regional-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "7d70fb665ff90a563e63b815cadfd8cdf38b1c267b082491c260e263a32fd24b"
+    },
+    "grand-canyon-regional-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "52781ae7bf1bcde566203f15cd25d8026e894d893856f6f961a9cf0f3b9576b8"
+    },
+    "grand-canyon-regional-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "77ba768997debc0c15c9374c5be51b2b0643a8a7611c932e5181d460dd44c9ae"
+    },
+    "grand-canyon-regional-4-6.f32": {
+      "bytes": 66564,
+      "sha256": "45c099cd7553d84be7b888635317473d5b07d8c291d8e8e35c14fe41c6353298"
+    },
+    "grand-canyon-regional-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "fec02743a76830db7b6ecc05cdda26cc22a5134cd6e365cec7ba0ae915b172db"
+    },
+    "grand-canyon-regional-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "23233510ce79f0aa3fa453ab5fc517f8523af548b8e190e46c685734d70efa40"
+    },
+    "grand-canyon-regional-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "ba635df6de290305f98308447ee1b804c615efec55ed00a3d39bbaf99c3839aa"
+    },
+    "grand-canyon-regional-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "a9068b703d3df66f5aa856f8772d8d5a5d30e5af3a9ad11e17516e25c42f9efa"
+    },
+    "grand-canyon-regional-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "03d1e8d29a5b2ebd5d7f176596f47de03ef062fbb667d26d2851e5faa058149b"
+    },
+    "grand-canyon-regional-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "b2a53810883fa26dee1a6239f9a04ef817ea8bdb42b935907eb48342659f4452"
+    },
+    "grand-canyon-regional-5-6.f32": {
+      "bytes": 66564,
+      "sha256": "23200d8f0073115a96e57e9f1655fbbffc3b79dc5a43c00edc300ac29e354c3d"
+    },
+    "grand-canyon-regional-6-0.f32": {
+      "bytes": 66564,
+      "sha256": "f0742fddc26daf0c838241ca5700e35e70de45402d07f80288f711c062cc810c"
+    },
+    "grand-canyon-regional-6-1.f32": {
+      "bytes": 66564,
+      "sha256": "d193f71fb1d644a4bdee0a55828fbc3a1cb31b09be83e20ff75a871f8116cee4"
+    },
+    "grand-canyon-regional-6-2.f32": {
+      "bytes": 66564,
+      "sha256": "3115a35fdbc80608e2ca69d5f924d42e6c288b60695fcb9ee6b4a9eec42abdb8"
+    },
+    "grand-canyon-regional-6-3.f32": {
+      "bytes": 66564,
+      "sha256": "cf788fd601a3984cb986ed2835a40f73e9db135caab9c7f8a1a70f6a082551d2"
+    },
+    "grand-canyon-regional-6-4.f32": {
+      "bytes": 66564,
+      "sha256": "d0eedd4fab71616350ed247e3f4d4dbc404e3d9166aa1a61e661712b2c14eea9"
+    },
+    "grand-canyon-regional-6-5.f32": {
+      "bytes": 66564,
+      "sha256": "784bf83107147d4a2d41c6e7ba47723513fd8eef5bd70fb25978ca39d04428e4"
+    },
+    "grand-canyon-regional-6-6.f32": {
+      "bytes": 66564,
+      "sha256": "2d76b7ff2fd6b6a8730bcea99b894bf6ec4eb7fb7dc2f69b5d5fd325ac0975c5"
+    },
+    "grand-canyon-regional-image.webp": {
+      "bytes": 531118,
+      "sha256": "e2879e150b18aedf6598f2681efec3ecca8f7f028b21e10fc111b680d8f755bd"
+    }
+  }
+}

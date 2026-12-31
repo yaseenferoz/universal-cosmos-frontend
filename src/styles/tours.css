@@ -1,0 +1,175 @@
+/* Guided tours (components/tours): the chooser and the running tour's card. */
+.tour-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.tour-option {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 12px;
+  padding: 13px 15px;
+  border: 1px solid #ffffff12;
+  border-radius: 8px;
+  background: #ffffff05;
+  color: #dbe6f4;
+  text-align: left;
+}
+.tour-option:hover,
+.tour-option:focus-visible {
+  border-color: #a8c7fb40;
+  background: #7896c014;
+}
+.tour-option strong {
+  font-weight: 450;
+  font-size: 13px;
+}
+.tour-option span {
+  grid-column: 1;
+  font-size: 11px;
+  color: #7f8ea4;
+}
+.tour-option svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: #8fb0d8;
+}
+
+.tour-card {
+  position: absolute;
+  z-index: 12;
+  top: 104px;
+  left: 35px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px 14px 12px 16px;
+  border: 1px solid #ffffff18;
+  border-radius: 10px;
+  background: #0a111bdd;
+  backdrop-filter: blur(14px);
+  color: #d7e2f0;
+}
+.tour-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tour-kicker {
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #7f8ea4;
+}
+.tour-close {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #8a96a9;
+}
+.tour-close:hover {
+  background: #ffffff0a;
+  color: #dde9fb;
+}
+.tour-card h2 {
+  margin: 2px 0 6px;
+  font-size: 19px;
+  font-weight: 350;
+  color: #eef4fc;
+}
+.tour-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #aebbd0;
+}
+.tour-card-controls {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tour-card-controls button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 1px solid #abc0d033;
+  border-radius: 6px;
+  background: #ffffff08;
+  font-size: 11px;
+  color: #dae3ed;
+}
+.tour-card-controls button:hover {
+  background: #ffffff12;
+}
+.tour-card-controls button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+.tour-card-controls .tour-next {
+  border-color: #a8c7fb55;
+  background: #7896c024;
+}
+.tour-progress {
+  font-size: 10px;
+  color: #7f8ea4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a planet whose exploration controls hold the top left: under the viewing actions on the right. */
+@media (min-width: 601px) {
+  .universe-app.has-exploration-controls .tour-card {
+    left: auto;
+    right: 28px;
+    top: 214px;
+  }
+}
+@media (max-width: 850px) {
+  .tour-card {
+    top: 84px;
+    left: 16px;
+  }
+}
+/* Narrow screens: across the top, under the scene switcher; the caption scrolls if the screen is short. */
+@media (max-width: 720px) {
+  .tour-card,
+  .universe-app.has-exploration-controls .tour-card {
+    top: 112px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    padding: 9px 10px 10px 12px;
+  }
+}
+/* On narrow screens the tour card stands in for the information sheet and the caption, which
+   would cover it or sit under it; they return when the tour ends. */
+@media (max-width: 720px) {
+  .universe-app.is-touring .object-information,
+  .universe-app.is-touring .reopen-information,
+  .universe-app.is-touring .scene-caption {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .tour-card h2 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .tour-card p {
+    max-height: 32dvh;
+    overflow-y: auto;
+    font-size: 11.5px;
+  }
+  .tour-card-controls {
+    margin-top: 8px;
+  }
+}

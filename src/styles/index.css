@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "./interface.css";
+@import "./accessibility.css";
+@import "./exploration.css";
+@import "./lunar.css";
+@import "./descent.css";
+@import "./solar.css";
+@import "./diagnostics.css";
+@import "./mobile.css";
+@import "./station.css";
+@import "./stars.css";
+@import "./tours.css";
+@import "./music.css";
+@import "./hud-layout.css";
+@import "./instrument.css";
+@import "./console.css";
+@import "./eclipse.css";
+@import "./sky.css";
+@import "./sheets.css";
+@import "./night.css";
+@import "./touch.css";
+
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #e8edf5;
+  background: #05070b;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #a9c9f1;
+  outline-offset: 4px;
+}
+button {
+  color: inherit;
+}
+button:disabled {
+  cursor: wait;
+}
+#root,
+.universe-app {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+}
+.eyebrow {
+  font-size: 10px !important;
+  letter-spacing: 3px;
+  font-weight: 600;
+}

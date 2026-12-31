@@ -1,0 +1,12 @@
+/*
+ * iOS Safari zooms the whole page into a text field or menu whose text is under 16 px when it is
+ * tapped (Search, a place, a setting), and leaves the page zoomed. On touch screens fields use at
+ * least 16 px, so a tap keeps the layout as it was. Pinch zoom stays available. Loaded last.
+ */
+@media (pointer: coarse) {
+  :root input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]),
+  :root select,
+  :root textarea {
+    font-size: max(16px, 1em);
+  }
+}

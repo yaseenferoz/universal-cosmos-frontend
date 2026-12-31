@@ -1,0 +1,704 @@
+/*
+ * Instrument HUD: the interface drawn as an instrument's display. Thin glowing linework,
+ * monospaced labels and live readouts, a curved mode dial and a target reticle with a
+ * radial action ring. Loaded before console.css; it restyles in place (colours, lines, type, corners) and leaves
+ * the panels' positions and sizes to the layout files, so their overlap audit still holds.
+ * Selectors carry `.universe-app` (or the ISS visit's `.station-experience`) so they outrank the
+ * earlier rules they restyle.
+ */
+:root {
+  --hud-mono: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", "SF Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --hud-ink: #dce9f8;
+  --hud-dim: #93a7bf;
+  --hud-faint: #61758e;
+  /* Linework: hairline, a brighter rule, and the hot line of brackets, ticks and active states. */
+  --hud-line: rgba(126, 178, 240, 0.17);
+  --hud-line-mid: rgba(132, 186, 246, 0.34);
+  --hud-line-hot: rgba(158, 210, 255, 0.78);
+  --hud-glow: rgba(104, 176, 255, 0.34);
+  --hud-accent: #9bd5ff;
+  --hud-warm: #f1c27e;
+}
+
+/* Panels are drawn as instrument plates in console.css. */
+
+/* ---------- Type: monospaced labels, eyebrows and numbers ---------- */
+.universe-app .eyebrow,
+.station-experience .eyebrow,
+.universe-app .panel-eyebrow > span,
+.universe-app .simulation-date > span,
+.universe-app .model-context,
+.universe-app .lunar-controls > .eyebrow,
+.universe-app .solar-controls .eyebrow,
+.universe-app .modal-header .eyebrow,
+.universe-app .search-result-heading,
+.universe-app .physical-grid dt,
+.universe-app .star-facts dt,
+.universe-app .setting-value,
+.universe-app .range-labels,
+.universe-app .dock-heading,
+.universe-app .overview-destinations > .eyebrow {
+  font-family: var(--hud-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--hud-dim);
+}
+.universe-app .scene-caption > .eyebrow::before,
+.universe-app .panel-eyebrow > span::before,
+.universe-app .lunar-controls > .eyebrow::before,
+.universe-app .modal-header .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  vertical-align: 1px;
+  border: 1px solid var(--hud-line-hot);
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px var(--hud-glow);
+}
+.universe-app .physical-grid dd,
+.universe-app .star-facts dd,
+.universe-app .lunar-readouts dd,
+.universe-app .simulation-date time,
+.universe-app .distance-block strong,
+.universe-app kbd {
+  font-family: var(--hud-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.universe-app .simulation-date time {
+  color: var(--hud-ink);
+  text-shadow: 0 0 10px var(--hud-glow);
+}
+.universe-app .simulation-date .clock-time {
+  color: var(--hud-accent);
+}
+.universe-app kbd {
+  border-color: var(--hud-line-mid);
+  border-radius: 2px;
+  color: var(--hud-dim);
+}
+.universe-app .scene-caption h1 {
+  text-shadow: 0 0 24px rgba(120, 180, 255, 0.18);
+}
+/* The caption's first line is a readout (scale and model, or a distance); prose stays proportional. */
+.universe-app .scene-caption > p:first-of-type {
+  font-family: var(--hud-mono);
+  letter-spacing: 0.04em;
+}
+.universe-app .model-context {
+  color: var(--hud-faint);
+}
+
+/* ---------- Buttons: squared, hairline, lit on hover; active ones carry a tick ---------- */
+.universe-app .lunar-primary,
+.universe-app .travel-button,
+.universe-app .quality-options button,
+.universe-app .solar-filter-button,
+.universe-app .day-phase-buttons button,
+.universe-app .ring-regions button,
+.universe-app .planet-list li > button {
+  border-radius: 2px;
+  border: 1px solid var(--hud-line-mid);
+  background: linear-gradient(180deg, rgba(120, 180, 250, 0.07), rgba(120, 180, 250, 0.02));
+  color: var(--hud-ink);
+  letter-spacing: 0.02em;
+  transition: border-color 0.16s, background 0.16s, box-shadow 0.16s, color 0.16s;
+}
+.universe-app .lunar-primary:hover,
+.universe-app .travel-button:hover,
+.universe-app .quality-options button:hover,
+.universe-app .solar-filter-button:hover,
+.universe-app .day-phase-buttons button:hover,
+.universe-app .ring-regions button:hover,
+.universe-app .planet-list li > button:hover {
+  border-color: var(--hud-line-hot);
+  background: rgba(120, 184, 255, 0.12);
+  box-shadow: 0 0 14px rgba(96, 170, 255, 0.18), inset 0 0 12px rgba(96, 170, 255, 0.08);
+  color: #fff;
+}
+.universe-app .quality-options button.selected,
+.universe-app .solar-filter-button[aria-pressed="true"] {
+  border-color: var(--hud-line-hot);
+  background: rgba(120, 184, 255, 0.14);
+  box-shadow: inset 2px 0 0 var(--hud-accent);
+  color: #fff;
+}
+/* Measured landing sites keep their warm accent. */
+.universe-app .lunar-primary.lunar-site {
+  border-color: rgba(241, 194, 126, 0.42);
+  background: rgba(217, 167, 122, 0.08);
+}
+.universe-app .lunar-primary.lunar-site:hover {
+  border-color: rgba(241, 194, 126, 0.85);
+  background: rgba(217, 167, 122, 0.16);
+  box-shadow: 0 0 14px rgba(241, 194, 126, 0.16);
+}
+/* Toolbar buttons inside panels: flat until hovered, then framed. */
+.universe-app .viewing-action-row button {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: background 0.16s, box-shadow 0.16s, color 0.16s;
+}
+.universe-app .viewing-action-row button:hover,
+.universe-app .viewing-action-row button[aria-expanded="true"] {
+  background: rgba(120, 184, 255, 0.12);
+  box-shadow: inset 0 0 0 1px var(--hud-line-hot), 0 0 12px rgba(96, 170, 255, 0.16);
+  color: #fff;
+}
+.universe-app .icon-button,
+.station-experience .icon-button {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: background 0.16s, box-shadow 0.16s, color 0.16s;
+}
+.universe-app .icon-button:hover,
+.station-experience .icon-button:hover {
+  background: rgba(120, 184, 255, 0.09);
+  box-shadow: inset 0 0 0 1px var(--hud-line-mid);
+  color: #fff;
+}
+.universe-app .toggle {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--hud-line-mid);
+}
+.universe-app .toggle > span {
+  border-radius: 1px;
+}
+.universe-app .toggle.enabled {
+  box-shadow: inset 0 0 0 1px var(--hud-line-hot), 0 0 10px rgba(96, 170, 255, 0.2);
+}
+.universe-app input[type="range"] {
+  accent-color: var(--hud-accent);
+}
+
+/* The ISS visit's panel buttons share the squared corners. */
+.station-experience .glass button {
+  border-radius: 2px;
+}
+
+/* Focus: a glowing frame, the same in every panel. */
+.universe-app button:focus-visible,
+.station-experience button:focus-visible,
+.universe-app a:focus-visible,
+.universe-app input:focus-visible,
+.universe-app select:focus-visible {
+  outline: 1px solid var(--hud-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(110, 180, 255, 0.22);
+}
+
+/* ---------- Top bar ---------- */
+.universe-app .brand-mark {
+  color: var(--hud-accent);
+  filter: drop-shadow(0 0 6px var(--hud-glow));
+}
+.universe-app .brand-type > span {
+  font-family: var(--hud-mono);
+  color: var(--hud-dim);
+}
+.universe-app .brand-period {
+  color: var(--hud-accent);
+  text-shadow: 0 0 8px var(--hud-glow);
+}
+
+/* ---------- Mode dial (components/layout/ModeDial) ---------- */
+.universe-app .scene-switcher.mode-dial {
+  display: block;
+  width: 300px;
+  height: 52px;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse 60% 120% at 50% 0%, rgba(4, 7, 12, 0.78), rgba(4, 7, 12, 0) 72%);
+}
+.mode-dial .dial-scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mode-dial .dial-arc {
+  fill: none;
+  stroke: var(--hud-line-mid);
+  stroke-width: 1;
+}
+.mode-dial .dial-ticks {
+  fill: none;
+  stroke: rgba(132, 186, 246, 0.3);
+  stroke-width: 1;
+}
+.mode-dial .dial-major {
+  fill: none;
+  stroke: rgba(158, 210, 255, 0.6);
+  stroke-width: 1.2;
+}
+.mode-dial .dial-needle {
+  transform-box: view-box;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mode-dial .dial-needle-arc {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(120, 190, 255, 0.9));
+}
+.mode-dial .dial-needle-tip {
+  fill: var(--hud-accent);
+  filter: drop-shadow(0 0 3px rgba(120, 190, 255, 0.8));
+}
+.universe-app .scene-switcher.mode-dial button {
+  position: absolute;
+  min-height: 30px;
+  padding: 0 10px;
+  transform: translate(-50%, -50%) rotate(var(--lean, 0deg));
+  border-radius: 2px;
+  font-family: var(--hud-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hud-faint);
+  background: none;
+}
+.universe-app .scene-switcher.mode-dial button:hover {
+  color: var(--hud-ink);
+  background: none;
+}
+.universe-app .scene-switcher.mode-dial button[aria-pressed="true"] {
+  color: #eef6ff;
+  background: none;
+  text-shadow: 0 0 10px rgba(120, 190, 255, 0.85);
+}
+
+/* ---------- Dialogs ---------- */
+.universe-app .search-input {
+  border-radius: 2px;
+  border-color: var(--hud-line-mid);
+  background: rgba(120, 180, 250, 0.05);
+}
+.universe-app .search-input:focus-within {
+  border-color: var(--hud-line-hot);
+  box-shadow: 0 0 14px rgba(96, 170, 255, 0.16);
+}
+/* The lit frame is the search field's focus mark; the text box inside draws no second ring. */
+.universe-app .search-input input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.universe-app .search-result,
+.universe-app .star-search-result {
+  border-radius: 2px;
+}
+.universe-app .search-result:hover,
+.universe-app .search-result:focus-visible,
+.universe-app .star-search-result:hover,
+.universe-app .star-search-result:focus-visible {
+  background: rgba(120, 184, 255, 0.09);
+  box-shadow: inset 2px 0 0 var(--hud-accent);
+}
+
+/* ---------- Object labels: a small diamond instead of a dot ---------- */
+.universe-app .celestial-label::before {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.85);
+}
+/* The reticle names the selection; its label would only repeat it. */
+.universe-app:has(.target-reticle[data-placed="true"]) .celestial-label.is-selected,
+.universe-app:has(.target-reticle[data-placed="true"]) .star-label.is-selected {
+  visibility: hidden;
+}
+
+/* ---------- Target reticle (components/hud/TargetReticle) ---------- */
+/* --tx, --ty: target centre and --tr: its disk radius, CSS px, written each frame by the engine. */
+.target-reticle {
+  --tx: 50vw;
+  --ty: 50dvh;
+  --tr: 14px;
+  --tb: calc(var(--tr) + 9px);
+  position: absolute;
+  inset: 0;
+  /* No stacking context of its own: the brackets and tag sit under the panels, the open ring above. */
+  z-index: auto;
+  pointer-events: none;
+  overflow: hidden;
+}
+.reticle-corner,
+.reticle-tick,
+.reticle-tag {
+  z-index: 7;
+}
+.target-reticle:not([data-placed="true"]) {
+  visibility: hidden;
+}
+.target-reticle[data-placed="true"] {
+  animation: reticle-acquire 0.32s ease-out;
+}
+@keyframes reticle-acquire {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.reticle-corner,
+.reticle-tick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0 solid var(--hud-line-hot);
+  filter: drop-shadow(0 0 3px rgba(110, 185, 255, 0.75));
+}
+.reticle-corner {
+  width: 13px;
+  height: 13px;
+}
+.reticle-corner.is-tl {
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+  transform: translate(calc(var(--tx) - var(--tb)), calc(var(--ty) - var(--tb)));
+}
+.reticle-corner.is-tr {
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+  transform: translate(calc(var(--tx) + var(--tb) - 13px), calc(var(--ty) - var(--tb)));
+}
+.reticle-corner.is-bl {
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+  transform: translate(calc(var(--tx) - var(--tb)), calc(var(--ty) + var(--tb) - 13px));
+}
+.reticle-corner.is-br {
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+  transform: translate(calc(var(--tx) + var(--tb) - 13px), calc(var(--ty) + var(--tb) - 13px));
+}
+/* Short ticks on the four sides, pointing in at the disk. */
+.reticle-tick.is-n,
+.reticle-tick.is-s {
+  width: 1px;
+  height: 6px;
+  border-left-width: 1px;
+  opacity: 0.8;
+}
+.reticle-tick.is-e,
+.reticle-tick.is-w {
+  width: 6px;
+  height: 1px;
+  border-top-width: 1px;
+  opacity: 0.8;
+}
+.reticle-tick.is-n {
+  transform: translate(var(--tx), calc(var(--ty) - var(--tb) - 3px));
+}
+.reticle-tick.is-s {
+  transform: translate(var(--tx), calc(var(--ty) + var(--tb) - 3px));
+}
+.reticle-tick.is-w {
+  transform: translate(calc(var(--tx) - var(--tb) - 3px), var(--ty));
+}
+.reticle-tick.is-e {
+  transform: translate(calc(var(--tx) + var(--tb) - 3px), var(--ty));
+}
+/* The tag: above the top-left bracket, kept on screen and below the top bar. */
+.reticle-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 300px;
+  padding: 5px 9px 6px 8px;
+  transform: translate(
+    clamp(12px, calc(var(--tx) - var(--tb)), calc(100vw - 250px)),
+    clamp(96px, calc(var(--ty) - var(--tb) - 44px), calc(100dvh - 150px))
+  );
+  pointer-events: auto;
+  text-align: left;
+  font-family: var(--hud-mono);
+  color: var(--hud-ink);
+  border-left: 1px solid var(--hud-line-hot);
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(5, 9, 16, 0.78), rgba(5, 9, 16, 0.42) 75%, rgba(5, 9, 16, 0));
+  text-shadow: 0 0 2px #000, 0 1px 6px #000;
+}
+.reticle-tag:hover,
+.reticle-tag[aria-expanded="true"] {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(18, 36, 60, 0.86), rgba(10, 20, 34, 0.5) 75%, rgba(5, 9, 16, 0));
+}
+.reticle-tag:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.reticle-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.reticle-name svg {
+  color: var(--hud-accent);
+  filter: drop-shadow(0 0 4px var(--hud-glow));
+}
+.reticle-tag[aria-expanded="true"] .reticle-name svg {
+  transform: rotate(45deg);
+}
+.reticle-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-dim);
+  white-space: nowrap;
+}
+.reticle-readouts b {
+  margin-right: 5px;
+  font-weight: 400;
+  color: var(--hud-faint);
+}
+
+/* ---------- Action ring ---------- */
+/* Centred on the target (kept on screen); radius just outside small disks, at most 150 px. */
+.action-ring {
+  --rr: clamp(76px, calc(var(--tr) + 40px), 150px);
+  --cx: clamp(calc(var(--rr) + 84px), var(--tx), calc(100vw - var(--rr) - 84px));
+  --cy: clamp(calc(var(--rr) + 132px), var(--ty), calc(100dvh - var(--rr) - 96px));
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.ring-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(2 * var(--rr));
+  height: calc(2 * var(--rr));
+  border-radius: 50%;
+  border: 1px solid var(--hud-line-mid);
+  background: radial-gradient(circle, rgba(4, 8, 14, 0) 55%, rgba(4, 8, 14, 0.42) 72%, rgba(4, 8, 14, 0) 100%);
+  box-shadow: 0 0 22px rgba(96, 170, 255, 0.12), inset 0 0 22px rgba(96, 170, 255, 0.08);
+  transform: translate(calc(var(--cx) - var(--rr)), calc(var(--cy) - var(--rr)));
+  animation: ring-open 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ring-track::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px dashed rgba(132, 186, 246, 0.2);
+}
+.ring-action {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--hud-line-hot);
+  background: radial-gradient(circle, rgba(14, 28, 48, 0.96), rgba(6, 12, 22, 0.94));
+  color: var(--hud-accent);
+  box-shadow: 0 0 14px rgba(96, 170, 255, 0.24);
+  transform: translate(calc(var(--cx) + var(--cos) * var(--rr)), calc(var(--cy) + var(--sin) * var(--rr)));
+  pointer-events: auto;
+  animation: ring-open 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ring-action:hover,
+.ring-action:focus-visible {
+  color: #fff;
+  background: radial-gradient(circle, rgba(36, 74, 120, 0.98), rgba(10, 22, 40, 0.96));
+  box-shadow: 0 0 18px rgba(110, 185, 255, 0.55);
+}
+.ring-action > span {
+  position: absolute;
+  padding: 2px 6px;
+  font-family: var(--hud-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hud-ink);
+  background: rgba(4, 8, 14, 0.78);
+  border: 1px solid var(--hud-line);
+  pointer-events: none;
+}
+.ring-action[data-side="right"] > span {
+  left: calc(100% + 7px);
+}
+.ring-action[data-side="left"] > span {
+  right: calc(100% + 7px);
+}
+.ring-action[data-side="top"] > span {
+  bottom: calc(100% + 6px);
+}
+.ring-action[data-side="bottom"] > span {
+  top: calc(100% + 6px);
+}
+@keyframes ring-open {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Phones: a smaller tag and ring buttons that still meet the 44 px touch size. */
+@media (max-width: 720px) {
+  .reticle-tag {
+    max-width: 230px;
+    transform: translate(
+      clamp(10px, calc(var(--tx) - var(--tb)), calc(100vw - 210px)),
+      clamp(116px, calc(var(--ty) - var(--tb) - 42px), calc(100dvh - 200px))
+    );
+  }
+  .reticle-readouts {
+    font-size: 9px;
+  }
+  .action-ring {
+    --rr: clamp(80px, calc(var(--tr) + 36px), 104px);
+    --cx: clamp(calc(var(--rr) + 46px), var(--tx), calc(100vw - var(--rr) - 46px));
+    --cy: clamp(calc(var(--rr) + 160px), var(--ty), calc(100dvh - var(--rr) - 170px));
+  }
+  /* No room beside the ring on a phone: every label sits under its button (the top one above). */
+  .ring-action > span,
+  .ring-action[data-side] > span {
+    left: 50%;
+    right: auto;
+    top: calc(100% + 3px);
+    bottom: auto;
+    transform: translateX(-50%);
+    padding: 1px 5px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .ring-action[data-side="top"] > span {
+    top: auto;
+    bottom: calc(100% + 3px);
+  }
+  .universe-app .scene-switcher.mode-dial {
+    width: 280px;
+    height: 48px;
+  }
+  .universe-app .scene-switcher.mode-dial button {
+    font-size: 9px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 360px) {
+  .universe-app .scene-switcher.mode-dial {
+    width: 264px;
+    height: 46px;
+  }
+}
+/* Short screens: the dial sits in the top bar's row (static there), so it anchors its own labels. */
+@media (max-height: 540px) and (min-width: 541px) {
+  .universe-app .scene-switcher.mode-dial {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 270px;
+    height: 46px;
+  }
+}
+/* Short screens: the tag may sit higher (the top bar is shorter). */
+@media (max-height: 540px) {
+  .reticle-tag {
+    transform: translate(
+      clamp(12px, calc(var(--tx) - var(--tb)), calc(100vw - 250px)),
+      clamp(64px, calc(var(--ty) - var(--tb) - 44px), calc(100dvh - 110px))
+    );
+  }
+  .action-ring {
+    --rr: clamp(70px, calc(var(--tr) + 34px), 96px);
+    --cy: clamp(calc(var(--rr) + 60px), var(--ty), calc(100dvh - var(--rr) - 70px));
+  }
+}
+
+/* Phones: the open ring is the one panel. There is no room for it between the top bar and the
+   tool bars on a short screen, and the target's tag always falls inside it, so the tag, the
+   viewing actions (which the ring repeats), the star view's tools and a folded sheet step aside
+   until it closes. Opening it from the tag moves focus into the ring (TargetReticle). */
+@media (max-width: 720px), (max-height: 540px) {
+  .universe-app:has(.action-ring) :is(.reticle-tag, .viewing-actions, .stellar-tools, .object-information) {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-dial .dial-needle {
+    transition: none;
+  }
+  .target-reticle[data-placed="true"],
+  .ring-track,
+  .ring-action {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .reticle-corner,
+  .reticle-tick {
+    border-color: CanvasText;
+    filter: none;
+  }
+  .ring-action {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .mode-dial .dial-needle-arc,
+  .mode-dial .dial-arc,
+  .mode-dial .dial-major {
+    stroke: CanvasText;
+  }
+  .mode-dial .dial-needle-tip {
+    fill: CanvasText;
+  }
+}
+/* Short and narrow: the dial is a second row (top 58 px) beside the information button. */
+@media (max-width: 540px) and (max-height: 540px) {
+  .universe-app .scene-switcher.mode-dial {
+    width: 240px;
+    height: 41px;
+  }
+  .universe-app .scene-switcher.mode-dial button {
+    padding: 0 4px;
+    letter-spacing: 0.1em;
+  }
+}
+/* Short screens: a narrower tag, its readouts wrapping, keeps clear of the viewing actions. */
+@media (max-height: 540px) {
+  .reticle-tag {
+    max-width: 200px;
+  }
+}
+/* Short and narrow: the dial is a second row (top 58 px), so the tag starts below it. */
+@media (max-width: 720px) and (max-height: 540px) {
+  .reticle-tag {
+    transform: translate(
+      clamp(10px, calc(var(--tx) - var(--tb)), calc(100vw - 210px)),
+      clamp(112px, calc(var(--ty) - var(--tb) - 42px), calc(100dvh - 110px))
+    );
+  }
+  .action-ring {
+    --rr: clamp(70px, calc(var(--tr) + 30px), 84px);
+    --cy: clamp(calc(var(--rr) + 120px), var(--ty), calc(100dvh - var(--rr) - 80px));
+  }
+}

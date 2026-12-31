@@ -1,0 +1,368 @@
+{
+  "landerGroundM": -5928.40296984092,
+  "lrocMinusSldemMedianM": -0.6887916612513436,
+  "lrocMinusSldemSpreadM": 3.209764052017482,
+  "windows": {
+    "regional": {
+      "rows": [
+        6760,
+        9066
+      ],
+      "cols": [
+        20652,
+        22958
+      ]
+    },
+    "context": {
+      "rows": [
+        245,
+        1526
+      ],
+      "cols": [
+        644,
+        1925
+      ]
+    },
+    "local": {
+      "rows": [
+        630,
+        1142
+      ],
+      "cols": [
+        1029,
+        1541
+      ]
+    }
+  },
+  "regionalCenter": [
+    -45.4561,
+    177.5885
+  ],
+  "contextCenter": [
+    -45.4561,
+    177.5885
+  ],
+  "sources": {
+    "dtm": "https://pds.mcp.nasa.gov/data/store/img/lunar_reconnaissance_orbiter/pds4/lroc/lro-l-lroc-5-rdr/LROLRC_2001/DATA/SDP/NAC_DTM/CHANGE4/NAC_DTM_CHANGE4.TIF",
+    "orthophoto": "https://pds.mcp.nasa.gov/data/store/img/lunar_reconnaissance_orbiter/pds4/lroc/lro-l-lroc-5-rdr/LROLRC_2001/EXTRAS/BROWSE/NAC_DTM/CHANGE4/NAC_DTM_CHANGE4_M1303619844_140CM.TIF",
+    "sldem": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/sldem2015/tiles/float_img/SLDEM2015_512_60S_30S_135_180_FLOAT.IMG"
+  },
+  "files": {
+    "change4-context-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "29d4682264cfda18a8a9983225a8abf7b158398f12cd23704bc67a53ded40fdc"
+    },
+    "change4-context-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "07e303896c82b627d478defca7d466ca5acd2a9d07308fa53167625816692f66"
+    },
+    "change4-context-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "30518194e50350f85c60a7cf880f662994aeb1f19af25ec4d3be2fb184b658ec"
+    },
+    "change4-context-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "23aafd58bc688cbb694e1dff32f0643aa7c9704bee3e300f8fcec4cd444a15f1"
+    },
+    "change4-context-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "abe3250783b6d4e4f88cd366fad6bc116e34e18c98d7f3ca4a2665f7fa1d536a"
+    },
+    "change4-context-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "542da33ee27e93c063aa34346b80db73cab2b2c07b61e54e1b3630507cd5414b"
+    },
+    "change4-context-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "39ce5f45acd968a5a2ce6b5d95a2e8e1a81e2bfa6e0945fea7381c58b621e58d"
+    },
+    "change4-context-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "998aacc6fa451220272bb849ac4fdd2ad664f1e0fb08f9e506b6f3981d9fb08a"
+    },
+    "change4-context-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "fde45c2cd3d56113a2e648c4c59b61eaadb8c7a272824327b8f4a742a50dfd15"
+    },
+    "change4-context-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "f46e3ad7c57297faa5727a51f8920c62bebd35e99e0ea1a146add4399f690a98"
+    },
+    "change4-context-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "d678bf3073cc2169af078a47d8ad509551b9294f02df7c149c6cef88e59b69fa"
+    },
+    "change4-context-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "5b74a2137ea3f9aa60828cd0549556c00610c9a7e063ba04e776188210f6bd96"
+    },
+    "change4-context-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "9dff5c3a4a5998190475ecb1c939d7e283f32c598cc2c907e5201e6ec97fc20e"
+    },
+    "change4-context-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "5fb77342fcf6982bfc89bef0ea640889d59545f180c137e1e651bc4fc8f1dd7c"
+    },
+    "change4-context-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "79679f3363454df0d2b542d47461f5ec84b779a1889c9fa7ee3a4e7442d92b64"
+    },
+    "change4-context-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "dc0bb8816d5fc543e0467f03afa79972920d1e93ef537ad555d61071a91b5695"
+    },
+    "change4-context-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "e470358e9cb8a26e78f4af16a3c3bfd16f01b65338db3cb0c7d7b0d6ccf9a943"
+    },
+    "change4-context-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "421179b5644684229c7b657c7196f837f5d7c897270736ff406eff3ea8964d48"
+    },
+    "change4-context-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "74721f437d61ff7f9e58eb38769433da657871cbd5c7c173993e2fcc7cf5ce17"
+    },
+    "change4-context-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "8a7217555508c17a2e13765a5af8b98bbfb0a6085b4398c8b27d123586503daf"
+    },
+    "change4-context-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "2f922750916f9b1d67170b0bdb21fea6fc083d2911fe6b4bef26eeb999ccbefb"
+    },
+    "change4-context-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "dde4c60959004fd3aaa5704dfd431b64333e76206b1dad80059bfd6fc1b61585"
+    },
+    "change4-context-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "4b30bfc1f37ad65ef891a04b1daa5494cfcf74abef4757f13a825272fde4bc5e"
+    },
+    "change4-context-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "72a4990a66a861e604505fcb85956834e45adcf9ff4212bc9498b8f3e289643b"
+    },
+    "change4-context-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "4be9a7a10f01dd3b044fb65de258775d9ca36f61e502063875cf50fcf6b9fa7c"
+    },
+    "change4-context-image.webp": {
+      "bytes": 721614,
+      "sha256": "3095de7850e5037a3f3b2f0c991560d55fb1177af7e740705e7db527f0f6655b"
+    },
+    "change4-local-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "d43dfac7edee30241aab0872f0bf6971b03791d1cf18fc72bd2a303cb9de6c54"
+    },
+    "change4-local-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "2cd52d629017fa16ba4ae26ee3bdcd9e7dc89618006de8b8093132f337f0f14e"
+    },
+    "change4-local-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "bd0d8ebdd7281a6f9b113efcfb779959cf7498fd19c176e7d30303329015f36a"
+    },
+    "change4-local-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "e6b12e4f4d469c52bb2a6d93e2415569434b0e337f554a963dcaeb79412e2dcd"
+    },
+    "change4-local-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "c2c49dae30721ba052ef8d061bd96338a8babeece85174cac7a7a1688f06cdd8"
+    },
+    "change4-local-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "76c87718cc72e3872f3cfc38144a8866ba6b441ce894731295ce6ea01dfda175"
+    },
+    "change4-local-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "9d6f88065a9f597861398a4b938957c7b8bd4c5493183fd6817c72eff751c51a"
+    },
+    "change4-local-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "17d3d59185b6dc970bd7c3729364039fb74748fd76328b4cca7dbee64984e429"
+    },
+    "change4-local-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "fb4b2599f07244ad4b730613e28b07f16d9900a54ccc8fc9b582bf9b4136fbe4"
+    },
+    "change4-local-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "cf9744e6553b71e5c77be250ec824be8fab3644ba055d9bdd0a7413a06db5579"
+    },
+    "change4-local-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "5dfa87dd9de3fd6ca4766b046012ec4e6c09c9cade69121c98e9999819fab275"
+    },
+    "change4-local-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "f027c6aa528f91f879339d48e8e46103c427731c29e96145100dfd33c18f506b"
+    },
+    "change4-local-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "f13e1e676d00cb5ae08d79363f33da0d4491d16681ceb23847d32d6e79c6e289"
+    },
+    "change4-local-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "ef71a23866499c29364d933d16d8282627d4202e100e2becb343cb923323e10e"
+    },
+    "change4-local-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "2a3d0b6c208cc330d273534c1cbd1140d40d346eeb9d4f8f183c918219f6ee1b"
+    },
+    "change4-local-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "4840555dccccc274c759e409ab369d081cd216d3afaeded2820d40b9163ea433"
+    },
+    "change4-local-image.webp": {
+      "bytes": 730708,
+      "sha256": "b21f0595fd09c2eeb5bfcf976026e1edcc732c341b42e46e553c4958c4355540"
+    },
+    "change4-regional-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "a2e35b7157fa2f914799009c428b1a5d6220002b6e1c90a1392fc2c338fbb498"
+    },
+    "change4-regional-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "c898cca3900cde262042c5f3ca22daa81a15be0b7c508485c171e0e93b92d25b"
+    },
+    "change4-regional-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "1c19e0cd621584c76e34967ca28aaed0271f45adaf8f118fb8ece0e4e08f6615"
+    },
+    "change4-regional-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "59e8918f112a56f91ccc1129f268bedb5c3a5408a69be11ae0e1d8e7c8cee76f"
+    },
+    "change4-regional-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "842eeb5cb01a55aaa6685c029e28fde0e2d3ab9847dd7ce91610a7f59965e471"
+    },
+    "change4-regional-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "f376d3d18f25579ac5b6b6990d3651c4117494d252bf8428e4b117e70eeefd1c"
+    },
+    "change4-regional-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "9e0ff639318825c609a42fa396132284d2d18bfadb536b32cf352181ef4db033"
+    },
+    "change4-regional-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "ecf03d4229930ddccfa3544c9085e0bf444a474ea763c2bfa78ec2779d6b45b9"
+    },
+    "change4-regional-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "2013a9a02223d75bf5d3af9e14474f160e431371ba6c74eec245e93d139f7cc7"
+    },
+    "change4-regional-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "d12c0565992652bce32f9fa02c1a208a688a33cc9a411c5fba75201c361a84b9"
+    },
+    "change4-regional-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "a75cd2b0bfb22562773e94a87112306287d5b5cbe1913b8cf246c3f68698aa8a"
+    },
+    "change4-regional-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "337a3113716d106f4e7432a8e2da9145130c23754bbe0acf63b27289b5b020c2"
+    },
+    "change4-regional-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "623f2bb99b74fc5b581e1baad6dab42e062c7cecd372296c3762b705e547ba34"
+    },
+    "change4-regional-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "4e568bccc2f67ef11f10006464583cc0dafd8cf4c8a7250d1ae5765cacbbe13c"
+    },
+    "change4-regional-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "199116afc0d6f0b0f108bc626fe430719d670c093786a4f5b5c41c4ea8679f90"
+    },
+    "change4-regional-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "172facba2520a30685ba02187f48205f224cafd5cd6b4c8e9956664f99071cea"
+    },
+    "change4-regional-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "d712657214563c99940a393eab61835ceba88f4035e690e4847ca849a269b0ce"
+    },
+    "change4-regional-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "66ec07ca93dc2330be78a7687e19fa9bf0330d8c47b7b198121b6b907fbddf1a"
+    },
+    "change4-regional-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "6dd3a72eb02fbf5bfd1538f6e65c53a7250a628a2b13ceb4805ea2d4c854db3a"
+    },
+    "change4-regional-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "0643f85992031504d435b2f6d76d503e0cd09bcebc6c98b555ba568ec010c377"
+    },
+    "change4-regional-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "253c791215afc416df27452ca12e84372c796c9cc9f17b89c62de9c28ae83f0d"
+    },
+    "change4-regional-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "9c6c09c9f6f4951681e0aeb10781ebe8424044860baf6bfc524be03a1e235a97"
+    },
+    "change4-regional-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "5157a5b87c9357900b4c8b9a768b87e34485cee7ff8da70c2849ef4aec55e402"
+    },
+    "change4-regional-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "e2506a26e9a6f46f1213ccea47e750275582c20bbab4cc67656fd6e36bcbda44"
+    },
+    "change4-regional-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "832a2a6070227bab106ea76e73e7b6260cc6607c1f8dae41c38fdf02c3a6e964"
+    },
+    "change4-regional-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "f37faae1ae3ca3f0e1a459fbe05fc2ffaba2f5297ef64a5b564fe0d6f03c89d8"
+    },
+    "change4-regional-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "83b138c9708bf1d18ab795d0be81041f3f24da1d4b5a1f41974d79d5bdecca59"
+    },
+    "change4-regional-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "9788bdd5af8bdbbf868519ea9e74e8d14c55a3a9806c747e109f2ccb62bdf82d"
+    },
+    "change4-regional-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "d10a4c0dc31d755c05a4caf45382ebd27870d2005ceab20092741347a73c47d4"
+    },
+    "change4-regional-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "ccb59c32c4b1624ab7e14b2a096ee7a7e2be1ea04924c9acde4722e51b0cd2ae"
+    },
+    "change4-regional-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "f68b9eff13c7dcba4cda7559da8629e488196b666a9396d0ad496072ed0b4870"
+    },
+    "change4-regional-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "e40abf21c2e2a400933a346f05d61b5642c4bfba70793444767d0e70678f1c5b"
+    },
+    "change4-regional-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "3bf08bbf2a5fae09badd2d17fb250ca9bcecd4a834946ed410d4cc8e3a070fce"
+    },
+    "change4-regional-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "8adea6107e619d8bd20c6c75bcbf87b17f36d225b360bc182d7f8d80aafc6a72"
+    },
+    "change4-regional-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "9b9233e3d96576dd14d5859693f45c81cefed984dab4eccec0a8b4983417b999"
+    },
+    "change4-regional-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "8bc220e4135eef2687916456d34610b342d235beb8e22de6fbc3867e84a388f2"
+    }
+  }
+}

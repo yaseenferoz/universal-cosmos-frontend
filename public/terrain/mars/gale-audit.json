@@ -1,0 +1,1028 @@
+{
+  "landingSampleM": -4501.0048828125,
+  "mslMinusHrscMedianM": -12.79223772710884,
+  "mslMinusHrscSpreadM": 11.451461419583255,
+  "windows": {
+    "regional": {
+      "rows": [
+        27881,
+        28649
+      ],
+      "cols": [
+        93806,
+        94574
+      ]
+    },
+    "context": {
+      "rows": [
+        25209,
+        29308
+      ],
+      "cols": [
+        16771,
+        20870
+      ]
+    },
+    "local": {
+      "rows": [
+        27003,
+        27515
+      ],
+      "cols": [
+        18565,
+        19077
+      ]
+    }
+  },
+  "regionalCenter": [
+    -5.3700000000000045,
+    137.81
+  ],
+  "sources": {
+    "dem": "https://planetarymaps.usgs.gov/mosaic/Mars/MSL/MSL_Gale_DEM_Mosaic_1m_v3.tif",
+    "orthophoto": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/MSL_Gale_Orthophoto_Mosaic_25cm_v3.tif",
+    "hrsc": "https://planetarymaps.usgs.gov/mosaic/Mars/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif"
+  },
+  "files": {
+    "bradbury-panorama-4096-0.webp": {
+      "bytes": 224896,
+      "sha256": "9223d78d10a46351735d5bdea19461e4957c545c79117aebe84a5e293d640846"
+    },
+    "bradbury-panorama-4096-1.webp": {
+      "bytes": 195022,
+      "sha256": "ec5abba5d7eb3a085f3f6670b1550d9278002f05d7b0485e639148f38cffe92c"
+    },
+    "bradbury-panorama-7824-0.webp": {
+      "bytes": 259162,
+      "sha256": "1b62fb6db4a80e94cc31b7d8ca98dc9ece4989a5e0d9115f8553f64bbd4c733a"
+    },
+    "bradbury-panorama-7824-1.webp": {
+      "bytes": 328038,
+      "sha256": "925e95db4e50e63c94cea1e1faef51e6bd8aa469ae6b3cea8c264fc101b9ff51"
+    },
+    "bradbury-panorama-7824-2.webp": {
+      "bytes": 216520,
+      "sha256": "9abf65b21cbeaae861b23f4f98153e00e8815006c9b2ae32d4ad001eea8b39a2"
+    },
+    "bradbury-panorama-7824-3.webp": {
+      "bytes": 265664,
+      "sha256": "ebe4d61b39c74c9d7bcea6de31fa2f4af9225704e3fa6bc1dce42c3f0c5fb0e3"
+    },
+    "gale-context-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "6ccab5b391c3d813ef3ba494af5a1d17670d458a66eb5ae085b15deabb510520"
+    },
+    "gale-context-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "6f6c46d4126ffd020af65234f0ad9a9db6b5dfea10a398b3f9b9cdf81f301d0a"
+    },
+    "gale-context-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "06ee341da48297beaedd18c0190d66a74794ba32da8c217062a9045431d5e6d3"
+    },
+    "gale-context-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "0b4e8d464bde5465b88fd4255afb381b6ae8be94b5b5b134db56c7b2cd5571e6"
+    },
+    "gale-context-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "c33947e198c23cff1b8f5c2464788ab69d47d4adc97fca96ad8c12733671a57d"
+    },
+    "gale-context-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "13591eea8a7f61d7e8271d5af9131d2c5bf2655bd1bfd820c8ccbffa72a21eb6"
+    },
+    "gale-context-0-6.f32": {
+      "bytes": 66564,
+      "sha256": "6bc0e5a4c1939a8471e8e119bd9b602a67a77319dfc9d6b99a24e8e0666a6c45"
+    },
+    "gale-context-0-7.f32": {
+      "bytes": 66564,
+      "sha256": "4944b9367b51104d97e95f30549d8e82b3f8b224da0c05c5654ee45decdf597d"
+    },
+    "gale-context-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "49b133a4b3404738a988e9117f6c4cbf2e139fa58c71c8760f804724b92071c1"
+    },
+    "gale-context-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "52c5302622682b9d8d25824ed779fb0ceb70996708996f0732961e90e12736ec"
+    },
+    "gale-context-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "12ac1b1cfba964db724aa234195f18807143514bf66243687d83e8ea66e5d24d"
+    },
+    "gale-context-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "adb3eb10bcb7a90fa1649a5422fc1879b63823eadb9ef567141d768cd842036b"
+    },
+    "gale-context-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "de05f2121ec7f187dacbd69577020efb1a96a015412e6e3f6cf836607edb7a08"
+    },
+    "gale-context-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "749ecbcc4ad42a77c97ff90cc915df52ed9f130a5c7ee116576f409763dba475"
+    },
+    "gale-context-1-6.f32": {
+      "bytes": 66564,
+      "sha256": "0ea992daa589ae81105ec05693b08d0100b53ea7f0566ff8964db38f915d3b5f"
+    },
+    "gale-context-1-7.f32": {
+      "bytes": 66564,
+      "sha256": "afcaaef8b5e677fd38c5022ab45b2915883acbd4d496b97a13a7d1a882236daf"
+    },
+    "gale-context-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "848c0d6ef8f7e538d439b8918e22a92bc39f0d2ebb13f4ac7aa778256adb52ae"
+    },
+    "gale-context-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "5af06a6a126ed568ecebace521057dca9ab6517138979c1a2c45a90e2eafce43"
+    },
+    "gale-context-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "6f556981649437c1d0f5ffea03894333f19ac6eda5e72016c7e7fc5c4d4ac01b"
+    },
+    "gale-context-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "8a4eeaf66636963f2760bdc64d4e0481a2343ce05368082a834b6fd8b9ee6f71"
+    },
+    "gale-context-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "842c9fecdd92b8980382e913999aedcb84fae0c37b8b32a4be549b90e3d12e05"
+    },
+    "gale-context-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "cef9800aef9b17016a3fe0672c29e29099b852699d9577f44ac635531f78201e"
+    },
+    "gale-context-2-6.f32": {
+      "bytes": 66564,
+      "sha256": "8833c46711c37ca30f7f9b5db458199c842c265b922bd2b5ccd97c6a032b25d7"
+    },
+    "gale-context-2-7.f32": {
+      "bytes": 66564,
+      "sha256": "44f5e3520ac9b374d8edc895101f3ee001b68fcf6e904ac8630fc1d67f316439"
+    },
+    "gale-context-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "b1ca42ebba2cf28d579e8fa5a907c25fbe026ba69a7bd0e4ca745e3a0cfb523e"
+    },
+    "gale-context-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "1efe7b2a92befcf6f916a65f5dd46b59496df3a36fb5ea827331cd281437f32a"
+    },
+    "gale-context-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "4b1ce8534d364e283bb0516ce841d00932740addab85b18975e48306f5cd2a63"
+    },
+    "gale-context-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "8f6127b0531fccd5ac938165461f9e928eba27671ed3a296cc68906d8d060b5a"
+    },
+    "gale-context-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "80ff3ef488ca458c6ec005e25fd51d5f845ba57de58ad00717da8d62e01f6a04"
+    },
+    "gale-context-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "b515face9acda6db0f7890b51728f9b3cb5a1fbaffe730037ecaa1c144ea0117"
+    },
+    "gale-context-3-6.f32": {
+      "bytes": 66564,
+      "sha256": "2d5ac80e283233cee671ad26b4ba8ebe3f13cf817ff65bdb481b767dd9db1657"
+    },
+    "gale-context-3-7.f32": {
+      "bytes": 66564,
+      "sha256": "1d994a3cb94bb04e7b0cb657f71af144dfaaef7ece3105f01e928c94be0d60c9"
+    },
+    "gale-context-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "157d28ae6d03a72ab2bdc45e7b1cf3ba33b1192517fc31845b36dcb99b99d111"
+    },
+    "gale-context-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "e9bd842ba5b4630277d1ba0a878f424f85523b1a7bb621f0737c8280706c70d1"
+    },
+    "gale-context-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "f4043c515772d83cbeb1b89111f7aebb2613aa575eac79bff93631e60444da8c"
+    },
+    "gale-context-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "95098e78641d0c9c5459ec625d5a3811a486f0e6057b68559ec159bc16dce942"
+    },
+    "gale-context-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "21b6fa2daa62ce578671ed58b63e09e9949debaf302de1c7de7f704203ceea19"
+    },
+    "gale-context-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "34deb25bef8716fe34b32922467b53269bbe179c80c13576384a25a068639157"
+    },
+    "gale-context-4-6.f32": {
+      "bytes": 66564,
+      "sha256": "747520812ea5f3aa8e0b4f5183331aeadc7b9e3fb4dd77a131b49d37d4608e14"
+    },
+    "gale-context-4-7.f32": {
+      "bytes": 66564,
+      "sha256": "5b3ae262e138e97dd14441b825324a8d0dc04742a1909a54e7588c6573cbeb07"
+    },
+    "gale-context-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "8f13c1c838b323ce7e8d746c4804eb23156f377e16cf7e7f0c59f69e91dea7a1"
+    },
+    "gale-context-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "8f9d9b7cc3249611be6dc70e4227c8b1bc7fe1cd3623a7a86912e6e89d03c8b0"
+    },
+    "gale-context-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "0bfe0a9d109245356ae4df90a67c0d6db47568b1ef054a51696188ccdb79d1eb"
+    },
+    "gale-context-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "7a62f77b8dfec1757c278d9beb2ffd7deb5e0e35eb2df9d164a47c9a93f9d1cc"
+    },
+    "gale-context-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "e0f408edd538f52e97e724e4d3c15305ab0e7070c16bf67eb682f323208dbc0c"
+    },
+    "gale-context-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "29b1ac6261da1a45ac69322e6a5b0065ff5ceeb280c6f74d64ab8cba83486047"
+    },
+    "gale-context-5-6.f32": {
+      "bytes": 66564,
+      "sha256": "1b3a904edd0eaf4fd75cdb2fc6781da8bd15eb8d998ab03152030dc2508c7dfe"
+    },
+    "gale-context-5-7.f32": {
+      "bytes": 66564,
+      "sha256": "ed4cdc0bd302608e096572646e1892b2545b1cad4a17436241e68e675a933292"
+    },
+    "gale-context-6-0.f32": {
+      "bytes": 66564,
+      "sha256": "35bdb704ab51294cc100435607531e9694edee287af79312459cd0ec25377da9"
+    },
+    "gale-context-6-1.f32": {
+      "bytes": 66564,
+      "sha256": "42676e7e30ab1ef0674c539817f6fc874f547f71480e60292f6e1872ce859046"
+    },
+    "gale-context-6-2.f32": {
+      "bytes": 66564,
+      "sha256": "1d5a234c4c4c03603d51040deb5ce1627f100f7ecfd7f6a8aca8a3a4bd3d71b6"
+    },
+    "gale-context-6-3.f32": {
+      "bytes": 66564,
+      "sha256": "12de370fafe136ce93df782b6eda69d2dbf30d52da1b807127f9922ba40b0606"
+    },
+    "gale-context-6-4.f32": {
+      "bytes": 66564,
+      "sha256": "7614daa875d011324c319db51661d0f4d8b124555e2e150873108117d89f0e7a"
+    },
+    "gale-context-6-5.f32": {
+      "bytes": 66564,
+      "sha256": "3aba553c1d6e63cbf954c6a895f610062044bfdd41e3c365e7e3bfece4ecb9f2"
+    },
+    "gale-context-6-6.f32": {
+      "bytes": 66564,
+      "sha256": "e119765d04ca2203a14a8d355e25a138b5cde840f4494a89d37a117aa5b0bfaf"
+    },
+    "gale-context-6-7.f32": {
+      "bytes": 66564,
+      "sha256": "bb4eefffdded0f303a004a90e03dc8b64e1b64b846bb152b9f23e51bfc267e27"
+    },
+    "gale-context-7-0.f32": {
+      "bytes": 66564,
+      "sha256": "36d5894242bb0e9057b1968c7af9b3e33800732d90fbc1ec7698f51a9b13c64d"
+    },
+    "gale-context-7-1.f32": {
+      "bytes": 66564,
+      "sha256": "fe18d2f481ae95fa241c9c3d0db9222d57e059046739b458cb8ecfcc439b394b"
+    },
+    "gale-context-7-2.f32": {
+      "bytes": 66564,
+      "sha256": "1c0c38f4e85b6a8999a335436f5d2aca0377418cd7730eeaa2ebf40b830462b7"
+    },
+    "gale-context-7-3.f32": {
+      "bytes": 66564,
+      "sha256": "b2187962ebc3115bd4569921639e0d965692fdb88550e4a9a20a5688e48b6067"
+    },
+    "gale-context-7-4.f32": {
+      "bytes": 66564,
+      "sha256": "e1c7f7d8941f37ec2659649df413b801f059edc7e3057da0983fcbe2898800fd"
+    },
+    "gale-context-7-5.f32": {
+      "bytes": 66564,
+      "sha256": "8aeed5c0f279ce25285becfa22aa1e3315e219c563c9d8f16efed2fb661819df"
+    },
+    "gale-context-7-6.f32": {
+      "bytes": 66564,
+      "sha256": "7d7afb2cd8d52fa68f8a7774c33a842fbebed6f11063035fcf1f50b3717375c7"
+    },
+    "gale-context-7-7.f32": {
+      "bytes": 66564,
+      "sha256": "0a3a604880c60bc70b9e8f05584ee85d05fd1f5969cd3d3e3fbd023b4b86cc95"
+    },
+    "gale-context-image.webp": {
+      "bytes": 431196,
+      "sha256": "5527c99bd5aa3853f5d8fc566748cf8be4e365b49342fce7d9f15b89f8f30e0e"
+    },
+    "gale-local-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "fe5317a6475f34fc6f3d8ec2bd9fd344cd011e14c9b25c7d90c32405c3d8cf70"
+    },
+    "gale-local-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "def28e2f174d0d75f4b0a3d03da8be9e1fdc7795e3743b78591d5112739fae22"
+    },
+    "gale-local-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "cce07d7d6f8096cf8cc64a22c23fd16460e1a7666b0093e4f03e4e682a1febd6"
+    },
+    "gale-local-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "b7611d0ac61ded16b1a1c778e0926d971937bc1059071eee0be9c8c6a4137d86"
+    },
+    "gale-local-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "f79513376f101752efbb6904e1468ed2ab679a164158027d8fb5947aed25e3d0"
+    },
+    "gale-local-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "ee9c3db3c820cb0a5edb8a5f0ba750b176e7630f69d66fad4adba0e996446f61"
+    },
+    "gale-local-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "e1967df0160ebf12c6b25a98ec1caf1e54fb59cdfe7fc1bc07a7e27f1eab0438"
+    },
+    "gale-local-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "3bc24ca3daac90da710623f4fce0bb64959323309efe27fa4565fdec54c0364a"
+    },
+    "gale-local-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "83e5f68631cf9034b5f627b2dbd3ae1544d729033d72faa3a4698834315efea8"
+    },
+    "gale-local-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "60539d6e939a5fb3e0a7a44a6ba491b3e24b41bdae160d91184acd1ab7181d18"
+    },
+    "gale-local-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "c5425ad6fc1e0263809469da2760cc0441f24ca90b3f578d508bcd634046c14e"
+    },
+    "gale-local-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "7f1c0120297a6f5a0b2dddbc0743edf6fbda5b5cc09e4eca3d3a22c2e5d375d5"
+    },
+    "gale-local-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "9b7844cac34b2e3b587bfbe94a7eacf85c9493828edf74c411d1a24cfe75f6a9"
+    },
+    "gale-local-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "3a8f5fe67f51b0ee4e3d74668b4c3975acf35c3a8364745845c9661fa7fd18bd"
+    },
+    "gale-local-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "ce6b07e2a0719047feb962a44609d71a6c364a57d65149f87a4342f5a2518ee5"
+    },
+    "gale-local-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "b2bd35e21345f6259a2a066559f268d8b260f64a8af2c9133e8e30e69ce64505"
+    },
+    "gale-local-image.webp": {
+      "bytes": 413850,
+      "sha256": "3a476ee2d13cc19a4d39bf7b16305d5ae7c6ecd5f8a3beadb724e655a1f40f70"
+    },
+    "gale-regional-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "f5f29b2eaf6fc443ea53d89a440cf2dd440b36c54641c811318d658b4052afc4"
+    },
+    "gale-regional-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "d58d7fe338c83c770de892823fc7feab61e9290986315be1fce9f61fa95f7fb2"
+    },
+    "gale-regional-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "298267a8e62e693b63116fc2f48168ad4a9e47c140e241b8376a861368f7b793"
+    },
+    "gale-regional-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "803021ba4db1c4c471682061464e0d98fd77f8a1a83536da10c34a6a2b7c8676"
+    },
+    "gale-regional-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "1e8e355d7f7f21f3b7ace9930b53835db1762d109d501259f323bb3b09448c13"
+    },
+    "gale-regional-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "73dd2bd32a8ccf7dee8520366f4080267c4929253e6a776159f749426646f549"
+    },
+    "gale-regional-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "2923c288747ebe95b890b8253e9d3d9bdc09ceefd073607ad19a8a365ebe6b8a"
+    },
+    "gale-regional-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "b6a3224fe3b1b6546b5674a35bb00253ef7375990c8de1ff598ff2dbad21da7e"
+    },
+    "gale-regional-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "1f21b2565d65e80080758705cf04b0e149f316e550ec8858fd2b710ec36f436a"
+    },
+    "gale-regional-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "0be2b6104f6ca76bef1f834bc4f0df117453cd4b17e2afe3e94f62b35c7f5b88"
+    },
+    "gale-regional-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "3f83d30f775a1af844d90e72352f5f494ae87218754a8fee371415939aa467a3"
+    },
+    "gale-regional-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "a9c5422d5b4f59a73b2393dd02a3da76a9700ebfcc13012977f516b879992821"
+    },
+    "gale-regional-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "810d12ea38741115dda776cc127fc3c5d50e9c86c961bc3cbe56a2f5eb64c2d7"
+    },
+    "gale-regional-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "0c29893cf8ae4ae944bf528fc6101989c569df6839a3571ab2f2d19c55ec55ba"
+    },
+    "gale-regional-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "25e052bf8a2e2d956eb8c70389f482f54cbdc150151bf0305435f472b3807445"
+    },
+    "gale-regional-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "5e4a96f3cb9fe48a0cb33d2a89acd56fb3ce5c88e29e544cfe6a1091bafc963e"
+    },
+    "gale-regional-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "2c14a2ba63eed26d9443d8da32d87169627b07652dc073f662a1c7a8f81df264"
+    },
+    "gale-regional-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "49647e541d47f80aad75e890bea3d9772c5a8d268c29d2de4707b72107329187"
+    },
+    "gale-regional-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "79d6626091477adab715616a9d47480ad520e4019dc2fa8b574618e96ecf6cdb"
+    },
+    "gale-regional-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "51c6d179a3347468b1978d4156f190b8a853106de309eb698e7f31585a74bd50"
+    },
+    "gale-regional-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "aae3b252b0e4a4a20f7c785285cfd4984325da586a0c24ca9d93a520dc3b02c9"
+    },
+    "gale-regional-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "e5403eeaef0d383fcb41c56c419a44c6965f0be12d5e2f792bc8235df2dba0b1"
+    },
+    "gale-regional-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "7595ec6adf01ec5135c41ed96946fa37bd534b16daac78e32768e1b854bc9a87"
+    },
+    "gale-regional-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "6a483921e03d4d42123339bd32e9278be2622394a9412a361f9afc8c74239bed"
+    },
+    "gale-regional-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "a9bb9bed240f37ac776e7abbd25de3889d879c7d5197619ce77f79770a7af2ec"
+    },
+    "gale-regional-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "0a63a0f9c3d4cde0d7fc51862f7f80f5d89794480f5bcdda64b67ce166f5661d"
+    },
+    "gale-regional-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "867c1302deb1d6d87882d1d766162219ae10f4f1ba3384df5d13d199a67c34ca"
+    },
+    "gale-regional-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "72ef928bcc4a4886d6467dc1c72d29447215e9f5f359423e927eba1260f5db85"
+    },
+    "gale-regional-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "58e68d134f2e5f67d129fe0ad7a0c2e8f4588b2ba0ca281ea01e54990a8a1e8f"
+    },
+    "gale-regional-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "3a107a29992e6d89497fd0e7c2775719ee6101693075849c29934d9320f8a03f"
+    },
+    "gale-regional-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "716d0457d46127682837d7fc843d2dec3087a8e3ab44341352ca8f18a39b6cc1"
+    },
+    "gale-regional-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "9da0a8f60cf42ad5d56bbcd5bae0bdcea4193e8e14c0aea70a6ce2e691b8d0fc"
+    },
+    "gale-regional-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "d1e69063e321d6bd9ed3ca8c1f3041cc29b8fce53a09226fcb672660475108ca"
+    },
+    "gale-regional-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "e38df54f2b21c67d800a268fff4916b50581693b8987415b48ab8621fe1809e0"
+    },
+    "gale-regional-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "65468def67db51051b22958cdb0e9d67dbb43f949d5d6694c8ac3043a08115e4"
+    },
+    "gale-regional-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "e65ac1f9f5d1d54f590a9281cebd387239aef1afdd318ef7e7798bc9a0d3f6aa"
+    }
+  },
+  "panorama": {
+    "fit": {
+      "leftAzimuthDeg": 64.68000000000005,
+      "topElevationDeg": 47.972694206383785,
+      "rmsDeg": 0.29548024282282803,
+      "inlierFraction": 0.7755623721881391,
+      "medianAbsDeg": 0.22175109997360565,
+      "runnerUp": {
+        "leftAzimuthDeg": 84.7,
+        "medianAbsDeg": 1.133435267254054
+      },
+      "verticalScale": 0.8
+    },
+    "groundM": -4501.00143690035,
+    "maskAgreement": 0.5403885480572597,
+    "skylineRows": [
+      322.17,
+      321.7,
+      321.08,
+      320.15,
+      320.09,
+      320.03,
+      320.61,
+      315.1,
+      320.89,
+      298.59,
+      293.62,
+      288.29,
+      281.2,
+      285.14,
+      267.35,
+      260.3,
+      253.9,
+      245.84,
+      243.54,
+      241.57,
+      245.02,
+      248.81,
+      253.62,
+      259.32,
+      25.36,
+      262.36,
+      265.25,
+      269.55,
+      279.37,
+      280.36,
+      285.07,
+      289.63,
+      287.41,
+      289.33,
+      292.97,
+      294.24,
+      297.36,
+      299.75,
+      304.07,
+      306.92,
+      290.56,
+      314.05,
+      316.2,
+      311.65,
+      308.9,
+      308.59,
+      307.5,
+      309.02,
+      309.17,
+      308.83,
+      310.53,
+      308.59,
+      307.07,
+      307.68,
+      305.47,
+      304.82,
+      302.68,
+      302.18,
+      300.81,
+      302.68,
+      301.42,
+      299.73,
+      301.66,
+      298.32,
+      298.38,
+      298.39,
+      298.73,
+      300.03,
+      302.16,
+      301.88,
+      301.08,
+      301.17,
+      295.5,
+      303.23,
+      303.61,
+      302.69,
+      299.64,
+      301.9,
+      301.41,
+      299.88,
+      299.29,
+      297.26,
+      298.78,
+      300.32,
+      299.4,
+      300.05,
+      291.8,
+      301.76,
+      298.39,
+      314.29,
+      304.92,
+      321.64,
+      320.97,
+      321.72,
+      323.68,
+      322.56,
+      322.77,
+      317.67
+    ],
+    "horizonDeg": [
+      3.965,
+      4.116,
+      4.212,
+      4.215,
+      4.061,
+      4.073,
+      4.016,
+      3.838,
+      3.751,
+      3.67,
+      3.664,
+      3.632,
+      3.503,
+      3.627,
+      3.771,
+      3.793,
+      3.814,
+      3.826,
+      3.736,
+      3.727,
+      3.595,
+      3.424,
+      3.243,
+      3.292,
+      3.301,
+      3.422,
+      3.477,
+      3.636,
+      3.764,
+      3.782,
+      3.509,
+      3.272,
+      3.281,
+      3.14,
+      3.275,
+      3.23,
+      3.046,
+      3.012,
+      2.732,
+      2.548,
+      2.587,
+      2.723,
+      2.782,
+      2.907,
+      3.207,
+      3.329,
+      3.237,
+      2.929,
+      2.805,
+      2.885,
+      3.085,
+      2.849,
+      2.883,
+      3.037,
+      3.208,
+      3.082,
+      2.957,
+      2.812,
+      2.639,
+      2.603,
+      2.72,
+      2.825,
+      2.832,
+      2.538,
+      2.498,
+      2.351,
+      2.317,
+      2.178,
+      2.208,
+      2.207,
+      2.237,
+      2.121,
+      1.999,
+      2.126,
+      2.101,
+      2.144,
+      2.203,
+      2.093,
+      1.958,
+      1.867,
+      1.787,
+      1.711,
+      1.747,
+      1.59,
+      1.553,
+      1.659,
+      1.821,
+      1.988,
+      2.098,
+      2.246,
+      2.379,
+      2.524,
+      2.707,
+      2.868,
+      3.027,
+      3.195,
+      3.354,
+      3.51,
+      3.689,
+      3.879,
+      4.079,
+      4.31,
+      4.568,
+      4.81,
+      5.054,
+      5.242,
+      5.496,
+      5.834,
+      6.133,
+      6.422,
+      6.702,
+      6.998,
+      7.272,
+      7.524,
+      7.802,
+      8.143,
+      8.442,
+      8.84,
+      9.34,
+      9.715,
+      10.029,
+      10.326,
+      10.59,
+      10.811,
+      10.995,
+      11.197,
+      11.359,
+      11.539,
+      11.702,
+      11.795,
+      11.883,
+      11.956,
+      12.049,
+      12.153,
+      12.239,
+      12.274,
+      12.243,
+      12.121,
+      11.935,
+      11.746,
+      11.591,
+      11.397,
+      11.2,
+      11.032,
+      10.884,
+      10.728,
+      10.535,
+      10.311,
+      10.098,
+      9.877,
+      9.654,
+      9.485,
+      9.457,
+      9.436,
+      9.369,
+      9.285,
+      9.196,
+      9.12,
+      9.035,
+      8.952,
+      8.842,
+      8.712,
+      8.588,
+      8.433,
+      8.27,
+      8.09,
+      7.92,
+      7.767,
+      7.606,
+      7.467,
+      7.337,
+      7.216,
+      7.096,
+      6.953,
+      6.799,
+      6.654,
+      6.482,
+      6.328,
+      6.259,
+      6.119,
+      5.909,
+      5.652,
+      5.601,
+      5.553,
+      5.437,
+      5.281,
+      5.134,
+      4.997,
+      4.879,
+      4.739,
+      4.592,
+      4.48,
+      4.456,
+      4.373,
+      4.299,
+      4.183,
+      4.041,
+      3.826,
+      3.679,
+      3.632,
+      3.494,
+      3.267,
+      3.09,
+      2.97,
+      2.951,
+      2.837,
+      2.692,
+      2.563,
+      2.435,
+      2.285,
+      2.116,
+      2.023,
+      1.793,
+      1.742,
+      1.603,
+      1.577,
+      1.657,
+      1.769,
+      1.594,
+      1.613,
+      1.684,
+      1.821,
+      1.766,
+      1.833,
+      1.675,
+      1.674,
+      1.695,
+      1.694,
+      1.791,
+      2.065,
+      1.792,
+      1.81,
+      1.72,
+      1.745,
+      1.995,
+      2.169,
+      2.061,
+      1.929,
+      1.887,
+      1.911,
+      1.963,
+      2.067,
+      2.124,
+      2.24,
+      2.247,
+      2.162,
+      2.311,
+      2.181,
+      1.894,
+      1.877,
+      1.891,
+      1.988,
+      2.221,
+      2.395,
+      2.583,
+      2.589,
+      2.526,
+      2.578,
+      2.521,
+      2.406,
+      2.566,
+      2.761,
+      2.76,
+      2.925,
+      2.998,
+      3.015,
+      3.108,
+      3.067,
+      3.185,
+      3.2,
+      3.243,
+      3.425,
+      3.428,
+      3.409,
+      3.489,
+      3.695,
+      3.756,
+      3.785,
+      3.945,
+      4.181,
+      4.168,
+      3.958,
+      3.97,
+      4.092,
+      4.067,
+      4.058,
+      4.155,
+      4.095,
+      4.109,
+      4.056,
+      4.036,
+      4.011,
+      3.949,
+      3.92,
+      3.947,
+      4.014,
+      4.215,
+      4.384,
+      4.385,
+      4.39,
+      4.293,
+      4.085,
+      4.008,
+      4.009,
+      4.09,
+      4.148,
+      4.075,
+      4.019,
+      4.018,
+      4.004,
+      3.925,
+      3.765,
+      3.668,
+      3.636,
+      3.474,
+      3.422,
+      3.428,
+      3.458,
+      3.484,
+      3.475,
+      3.47,
+      3.45,
+      3.437,
+      3.548,
+      3.751,
+      3.682,
+      3.495,
+      3.578,
+      3.501,
+      3.367,
+      3.338,
+      3.416,
+      3.44,
+      3.23,
+      3.129,
+      3.109,
+      3.215,
+      3.103,
+      3.077,
+      3.145,
+      3.24,
+      3.325,
+      3.48,
+      3.588,
+      3.821,
+      4.02,
+      3.872,
+      3.59,
+      3.497,
+      3.527,
+      3.455,
+      3.483,
+      3.462,
+      3.55,
+      3.682,
+      3.796,
+      3.897,
+      3.874,
+      3.711,
+      3.813
+    ],
+    "source": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia16/pia16140/tiff/PIA16140_fig1.tif",
+    "sha256": "866fae7bfbedc6607b3a70c780693cc92343dff6648bb3f54d85cb31adf376e2",
+    "sourceSize": [
+      7824,
+      3337
+    ]
+  }
+}

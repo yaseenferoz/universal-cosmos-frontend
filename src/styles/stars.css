@@ -1,0 +1,171 @@
+/* Interstellar view (star mode). */
+.view-stars .scene-caption > p + p { margin-top: 4px; color: #5f6c7c; }
+/* A tight dark halo keeps names legible over the bright bulge and the Milky Way band. */
+.star-label { font-size: 10px; color: #b8c4d6; white-space: nowrap; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 8px #000; }
+.star-label.is-selected { color: #fff; font-weight: 600; }
+.star-information h2 { margin: 6px 0 2px; font-size: 22px; font-weight: 300; color: #e5eaf1; }
+.star-designations { margin: 0 0 6px; font-size: 11px; color: #7f8ea2; }
+.star-facts { display: grid; grid-template-columns: 1fr 1fr; }
+.star-facts dt { font-size: 9px; letter-spacing: 0.8px; text-transform: uppercase; color: #6d7b8e; }
+.star-facts dd { margin: 3px 0 0; font-size: 12px; color: #d5dde8; }
+.star-system { font-size: 11px; color: #9aa7b8; }
+.text-link { color: #a9c3ec; text-decoration: underline; padding: 0; background: none; }
+.star-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.star-actions .lunar-primary { flex: 1 1 140px; justify-content: center; }
+.star-provenance { font-size: 9.5px; line-height: 1.45; color: #6b788a; margin: 0; }
+/* Star-mode search rows: type icon, name, one-line description, distance from the Sun. */
+.star-search-result {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  grid-template-areas: "icon name distance" "icon detail distance";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 3px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-align: left;
+}
+.star-search-result:hover, .star-search-result:focus-visible { background: #aacbfb0f; }
+.star-search-result .result-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff0a;
+  color: #b8c4d6;
+}
+.star-search-result[data-kind="planet"] .result-icon { color: #5fc9b3; }
+.star-search-result[data-kind="galaxy"] .result-icon { color: #e3cfa8; }
+.star-search-result[data-kind="nebula"] .result-icon { color: #e9b4c4; }
+.star-search-result[data-kind="cluster"] .result-icon { color: #b8d8ef; }
+.star-search-result strong {
+  grid-area: name;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 450;
+  color: #e5eaf1;
+}
+.star-search-result .result-detail {
+  grid-area: detail;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: #6f829b;
+}
+.star-search-result .result-distance {
+  grid-area: distance;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #9fb0c4;
+}
+/* Narrow screens: the distance moves under the description instead of squeezing the name. */
+@media (max-width: 520px) {
+  .star-search-result { grid-template-columns: 30px minmax(0, 1fr); grid-template-areas: "icon name" "icon detail" "icon distance"; }
+}
+/* Grouped only for compact layouts (see below); on wide screens the buttons flow with the rest. */
+.stellar-actions { display: contents; }
+.star-label.has-planets::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.2px #5fc9b3; vertical-align: 0;
+}
+/* Cosmic-web legend: survey galaxies (warm dots) and the model (dashed: an inference). */
+.view-stars .scene-caption > p.web-legend { color: #8fa3b3; line-height: 1.45; }
+.web-legend::before {
+  content: ""; display: inline-block; width: 10px; height: 6px; margin-right: 6px; vertical-align: 1px;
+  background: radial-gradient(circle, #f1d9b0 0 1.5px, transparent 2px) 0 50% / 5px 6px repeat-x;
+}
+/* Galaxy-scale legend for the dots HostMarkers draws (same teal). */
+.view-stars .scene-caption > p.galaxy-systems { color: #8fa3b3; line-height: 1.45; }
+.galaxy-systems::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  background: #59d9bf; box-shadow: 0 0 6px #59d9bf99; vertical-align: 1px;
+}
+.planet-label { color: #b9cdea; font-size: 10px; }
+.planet-label.is-selected { color: #fff; }
+.planet-label.is-imagined { color: #c4b5f2; }
+.planet-label.is-imagined.is-selected { color: #ece6ff; }
+/* Galaxies warm, nebulae rose: distinguishable from star names at a glance. */
+.galaxy-label { color: #e3cfa8; }
+.nebula-label { color: #e9b4c4; }
+.cluster-label { color: #b8d8ef; }
+.milky-way-label { color: #f2e6cc; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.galaxy-label.is-selected, .nebula-label.is-selected, .cluster-label.is-selected { color: #fff; }
+.deep-information .text-link { display: inline-flex; align-items: center; gap: 3px; }
+.planet-list h3 { margin: 12px 0 6px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #7f8ea2; font-weight: 500; }
+.planet-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 210px; overflow-y: auto; }
+.planet-list li > button {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 6px;
+  text-align: left; color: #d5dde8; background: #ffffff08;
+}
+.planet-list li > button:hover, .planet-list li > button:focus-visible { background: #ffffff17; }
+.planet-list strong { display: block; font-size: 12px; font-weight: 500; }
+.planet-list small { display: block; font-size: 10px; color: #8392a6; }
+.planet-swatch { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #8a7a6a; }
+.planet-swatch.kind-lava { background: radial-gradient(circle at 35% 35%, #ff7a2a, #2a1a14 70%); }
+.planet-swatch.kind-hot-rocky { background: #5e5148; }
+.planet-swatch.kind-cold-rocky { background: #b9bcc4; }
+.planet-swatch.kind-rocky { background: #8b7461; }
+.planet-swatch.kind-temperate { background: radial-gradient(circle at 35% 35%, #e8eef5, #7d8f9c 45%, #5d6f86 75%); }
+.planet-swatch.kind-greenhouse { background: #e2d6b2; }
+.planet-swatch.kind-sub-neptune { background: #9fb2c2; }
+.planet-swatch.kind-neptune { background: #4f86c0; }
+.planet-swatch.kind-giant { background: repeating-linear-gradient(0deg, #c9b08a 0 2px, #8f6f50 2px 4px); }
+/* Imagined planets: a violet note, dashed swatches. */
+.imagined-note { margin: 4px 0 6px; padding: 6px 8px; border-radius: 6px; font-size: 11px; line-height: 1.45; color: #d6cdf0; background: #3d2f6633; }
+.imagined-note .text-link { display: inline-flex; align-items: center; gap: 3px; }
+.planet-list.is-imagined .planet-swatch { outline: 1px dashed #b9a6ef; outline-offset: 1px; }
+.planet-note { margin: 0 0 6px; font-size: 10.5px; line-height: 1.45; color: #9aa7b8; }
+.planet-warning { margin: 0 0 6px; padding: 6px 8px; border-radius: 6px; font-size: 11px; color: #f1d39a; background: #5a43142e; }
+.star-actions .lunar-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Phones in either orientation: the tools and console say how to steer (console.css). */
+@media (max-width: 720px), (max-height: 540px) {
+  .view-stars .interaction-hint { display: none; }
+}
+@media (max-width: 720px) {
+  .view-stars .object-information.star-information {
+    top: auto; bottom: 150px; left: 12px; right: 12px; width: auto; max-height: 45dvh; overflow-y: auto;
+  }
+  /* Star names can drift under the caption; keep it readable on a backing panel. */
+  .view-stars .scene-caption {
+    left: 12px; right: auto; bottom: 150px; max-width: calc(100% - 24px);
+    padding: 8px 12px; border-radius: 10px; background: #05080cd9; backdrop-filter: blur(6px);
+  }
+  .view-stars .scene-caption h1 { font-size: 26px; margin: 4px 0; }
+  .view-stars .scene-caption > p { margin-top: 4px; }
+  .view-stars .scene-caption > p + p { display: none; }
+}
+/* Landscape: a backed caption above the bottom row. */
+@media (min-width: 721px) and (max-height: 540px) {
+  .view-stars .scene-caption {
+    bottom: 86px; padding: 8px 12px; border-radius: 10px; background: #05080cd9; backdrop-filter: blur(6px);
+  }
+  .view-stars .scene-caption h1 { font-size: 24px; margin: 4px 0; }
+  .view-stars .scene-caption > p + p { display: none; }
+}
+
+/* Exoplanet descents (star mode). */
+.exoplanet-descent .face-star { margin-top: 8px; }
+/* Time of day on an exoplanet: a row of equal buttons under "Face star". */
+.day-phase { margin-top: 8px; }
+.day-phase-buttons { display: flex; gap: 6px; }
+.day-phase-buttons button {
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 36px; padding: 0 6px; border-radius: 4px; border: 1px solid #abc0d033;
+  font-size: 10.5px; color: #dce6f2; background: #ffffff08; white-space: nowrap;
+}
+.day-phase-buttons button:hover, .day-phase-buttons button:focus-visible { background: #ffffff17; }
+.day-phase-note { margin: 6px 0 0; font-size: 9.5px; line-height: 1.45; color: #8f9db0; }
+@media (max-width: 720px), (max-height: 540px) { .day-phase-buttons button { min-height: 44px; } }
+.exoplanet-descent ul { margin: 6px 0; padding-left: 16px; font-size: 10px; line-height: 1.6; color: #95a2b4; }
+/* Searches reach across views: the other view's matches follow under their own heading, and an
+   empty list leaves a quiet note rather than the full empty state. */
+.search-results .search-result-heading.is-other { margin: 18px 1px 8px; }
+.search-none { margin: 8px 2px 10px; color: #8f9db0; font-size: 12px; line-height: 1.5; }

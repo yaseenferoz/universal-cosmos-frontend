@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.local/
+.env
+.env.*
+!.env.example
+*.local
+*.tsbuildinfo
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Python bytecode from the data scripts
+__pycache__/

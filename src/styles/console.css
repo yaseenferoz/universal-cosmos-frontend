@@ -1,0 +1,986 @@
+/*
+ * Instrument HUD, second pass: panels as instrument plates, the time console and the navigator,
+ * and the phone layout that keeps every panel clear of the others. Loaded last.
+ *
+ * Plates: chamfered corners (top left, bottom right), a hairline edge, and on the top edge a lit
+ * needle and a run of ticks: the mode dial's arc, needle and ticks, set into each panel. All of it
+ * is background layers, so a scrolling panel's frame stays put while its content scrolls.
+ */
+.universe-app .glass,
+.station-experience .glass,
+.universe-app .object-information,
+.universe-app .navigator {
+  --cut: 13px;
+  --needle: 62px;
+  --ticks: 84px;
+  --plate-edge: rgba(126, 178, 240, 0.2);
+  --plate-hot: rgba(162, 214, 255, 0.85);
+  --plate-tick: rgba(140, 196, 250, 0.42);
+  --plate-fill: linear-gradient(180deg, rgba(10, 17, 29, 0.9), rgba(6, 10, 18, 0.86));
+  border: 1px solid transparent;
+  border-radius: 0;
+  --plate-background:
+    linear-gradient(135deg, transparent 50%, var(--plate-hot) 50%, var(--plate-hot) calc(50% + 1.3px), transparent calc(50% + 1.3px)) left top / var(--cut) var(--cut) no-repeat,
+    linear-gradient(135deg, transparent calc(50% - 1.3px), var(--plate-hot) calc(50% - 1.3px), var(--plate-hot) 50%, transparent 50%) right bottom / var(--cut) var(--cut) no-repeat,
+    linear-gradient(90deg, var(--hud-accent), rgba(155, 213, 255, 0.45) 62%, rgba(155, 213, 255, 0)) var(--cut) 0 / var(--needle) 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--plate-tick) 0 1px, transparent 1px 6px) calc(var(--cut) + var(--needle) + 8px) 1px / var(--ticks) 4px no-repeat,
+    linear-gradient(var(--plate-edge), var(--plate-edge)) right top / calc(100% - var(--cut)) 1px no-repeat,
+    linear-gradient(var(--plate-edge), var(--plate-edge)) left bottom / calc(100% - var(--cut)) 1px no-repeat,
+    linear-gradient(var(--plate-edge), var(--plate-edge)) left bottom / 1px calc(100% - var(--cut)) no-repeat,
+    linear-gradient(var(--plate-edge), var(--plate-edge)) right top / 1px calc(100% - var(--cut)) no-repeat,
+    var(--plate-fill);
+  background: var(--plate-background);
+  background-origin: border-box;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  box-shadow: none;
+}
+/* Small plates: a shorter cut, needle only. */
+.universe-app .reopen-information,
+.universe-app .viewing-actions.glass,
+.universe-app .rendering-diagnostics,
+.station-experience .station-status,
+.station-experience .station-movement {
+  --cut: 8px;
+  --needle: 30px;
+  --ticks: 0px;
+}
+.universe-app .reopen-information:hover {
+  --plate-edge: rgba(150, 204, 255, 0.42);
+}
+/* Dialogs keep their own shape on top of the plate. */
+.universe-app .modal.glass {
+  --cut: 16px;
+  --needle: 96px;
+  --ticks: 140px;
+}
+
+/* ---------- Time console (components/controls/BottomControls) ---------- */
+.universe-app .time-console {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 12px;
+  width: 640px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px 44px 128px minmax(0, 1fr);
+  grid-template-rows: 54px 42px;
+  grid-template-areas:
+    "left dial dial dial right"
+    "left caption play rate right";
+  align-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 100% at 50% 100%, rgba(4, 7, 12, 0.84), rgba(4, 7, 12, 0) 76%);
+}
+.universe-app .time-console > * {
+  pointer-events: auto;
+}
+/* A rail under the console joins the wings to the dial. */
+.universe-app .time-console::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--hud-line-mid) 22%, var(--hud-line-mid) 78%, transparent);
+}
+.time-console .console-dial {
+  grid-area: dial;
+  justify-self: center;
+  width: 300px;
+  height: 54px;
+}
+.time-console .console-caption,
+.time-console .console-clock,
+.time-console .console-rate {
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.time-console .console-caption,
+.time-console .console-clock {
+  grid-area: caption;
+  justify-self: end;
+  margin-right: 14px;
+  color: var(--hud-faint);
+}
+.time-console .console-clock {
+  display: none;
+  color: var(--hud-dim);
+}
+.time-console .console-rate {
+  grid-area: rate;
+  justify-self: start;
+  margin-left: 14px;
+  color: var(--hud-ink);
+  text-shadow: 0 0 10px var(--hud-glow);
+}
+.time-console .console-play {
+  grid-area: play;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--hud-line-hot);
+  color: var(--hud-accent);
+  background: radial-gradient(circle, rgba(18, 36, 60, 0.95), rgba(6, 12, 22, 0.92));
+  box-shadow: 0 0 14px rgba(96, 170, 255, 0.28), inset 0 0 10px rgba(96, 170, 255, 0.12);
+  transition: box-shadow 0.16s, color 0.16s, background 0.16s;
+}
+.time-console .console-play:hover {
+  color: #fff;
+  background: radial-gradient(circle, rgba(36, 74, 120, 0.98), rgba(10, 22, 40, 0.96));
+  box-shadow: 0 0 20px rgba(110, 185, 255, 0.55);
+}
+.time-console .console-wing {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  align-self: end;
+  margin-bottom: 3px;
+}
+.time-console .console-wing.is-left {
+  grid-area: left;
+  justify-self: end;
+  margin-right: 10px;
+}
+.time-console .console-wing.is-right {
+  grid-area: right;
+  justify-self: start;
+  margin-left: 10px;
+}
+.time-console .console-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 2px;
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hud-dim);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: background 0.16s, box-shadow 0.16s, color 0.16s;
+}
+.time-console button.console-button:hover {
+  color: #fff;
+  background: rgba(120, 184, 255, 0.1);
+  box-shadow: inset 0 0 0 1px var(--hud-line-mid);
+}
+.time-console .console-button svg {
+  color: var(--hud-accent);
+}
+
+/* The time dial: the mode dial's parts, mirrored. */
+.time-dial {
+  position: relative;
+}
+.time-dial .dial-scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.time-dial .dial-arc {
+  fill: none;
+  stroke: var(--hud-line-mid);
+  stroke-width: 1;
+}
+.time-dial .dial-ticks {
+  fill: none;
+  stroke: rgba(132, 186, 246, 0.3);
+  stroke-width: 1;
+}
+.time-dial .dial-major {
+  fill: none;
+  stroke: rgba(158, 210, 255, 0.6);
+  stroke-width: 1.2;
+}
+.time-dial .dial-needle {
+  transform-box: view-box;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.time-dial .dial-needle-arc {
+  fill: none;
+  stroke: var(--hud-accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(120, 190, 255, 0.9));
+}
+.time-dial .dial-needle-tip {
+  fill: var(--hud-accent);
+  filter: drop-shadow(0 0 3px rgba(120, 190, 255, 0.8));
+}
+.universe-app .time-dial button {
+  position: absolute;
+  min-width: 34px;
+  min-height: 26px;
+  padding: 0 5px;
+  transform: translate(-50%, -50%) rotate(var(--lean, 0deg));
+  border-radius: 2px;
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hud-faint);
+  background: none;
+}
+/* Eight stops (the star view's rates) sit closer: tighter marks. */
+.universe-app .time-dial[data-stops="8"] button {
+  min-width: 30px;
+  padding: 0 2px;
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+}
+.universe-app .time-dial button:hover {
+  color: var(--hud-ink);
+}
+.universe-app .time-dial button[aria-pressed="true"] {
+  color: #eef6ff;
+  text-shadow: 0 0 10px rgba(120, 190, 255, 0.85);
+}
+
+/* Actions inside the information panel: chips that wrap as whole words. */
+.universe-app .viewing-actions.is-inline .viewing-action-row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.universe-app .viewing-actions.is-inline .viewing-action-row button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 11px;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 11px;
+  box-shadow: inset 0 0 0 1px var(--hud-line);
+}
+.universe-app .viewing-actions.is-inline .viewing-action-row .viewing-action-icon {
+  flex: 0 0 36px;
+  padding: 0;
+}
+
+/* Elements that sat against the old 48 px bar keep clear of the taller console. */
+@media (min-width: 721px) and (min-height: 541px) {
+  .universe-app .overview-destinations {
+    bottom: 114px;
+  }
+}
+
+/* ---------- Star view: tool plate and time console (components/stars/StellarHud) ---------- */
+.universe-app .stellar-dock > .stellar-console {
+  position: static;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 620px;
+  max-width: 100%;
+  transform: none;
+}
+.time-console .console-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--hud-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+.time-console .console-date svg {
+  flex: none;
+  color: var(--hud-accent);
+}
+.stellar-console .console-wing.is-left {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.stellar-console .console-wing.is-right {
+  margin-bottom: 3px;
+}
+.time-console .console-direction[aria-pressed="true"] {
+  color: #d3f7ef;
+  border-color: rgba(111, 224, 200, 0.85);
+  box-shadow: 0 0 16px rgba(95, 201, 179, 0.35), inset 0 0 10px rgba(95, 201, 179, 0.2);
+}
+/* Desktop: a tool plate under the top bar, left. */
+.universe-app .stellar-tools {
+  --needle: 46px;
+  --ticks: 70px;
+  position: fixed;
+  z-index: 12;
+  top: 100px;
+  left: 28px;
+  width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px 10px;
+  pointer-events: auto;
+}
+.stellar-tools .stellar-magnitude {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 6px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--hud-line);
+}
+.stellar-tools .stellar-magnitude > span {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--hud-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+.stellar-tools .stellar-magnitude b {
+  font-weight: 500;
+  color: var(--hud-ink);
+  letter-spacing: 0.04em;
+}
+.stellar-tools .stellar-magnitude input {
+  width: 100%;
+}
+.universe-app .stellar-tools .stellar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.universe-app .stellar-tools .stellar-actions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 2px;
+  text-align: left;
+  font-size: 11.5px;
+  color: var(--hud-dim);
+  background: none;
+  box-shadow: none;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+.universe-app .stellar-tools .stellar-actions button svg {
+  color: var(--hud-accent);
+}
+.universe-app .stellar-tools .stellar-actions button:hover {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(120, 184, 255, 0.12), rgba(120, 184, 255, 0.02));
+}
+.universe-app .stellar-tools .stellar-actions button[aria-pressed="true"] {
+  color: #d3f7ef;
+  background: linear-gradient(90deg, rgba(89, 217, 191, 0.16), rgba(89, 217, 191, 0.02));
+  box-shadow: inset 2px 0 0 #6fe0c8;
+}
+.universe-app .stellar-tools .stellar-actions button[aria-pressed="true"] svg {
+  color: #6fe0c8;
+}
+/* Desktop: the tools keep the top left; a planet's launcher takes the right column, where the
+   planet's sheet (which has its own Land button) stands in for it while open. */
+@media (min-width: 721px) and (min-height: 541px) {
+  .universe-app.view-stars .lunar-controls.exoplanet-descent:not(.is-active) {
+    left: auto;
+    right: 28px;
+  }
+  .universe-app.view-stars:has(.star-information) .lunar-controls.exoplanet-descent:not(.is-active) {
+    display: none;
+  }
+}
+
+/* ---------- Navigator (components/layout/ExplorationRail) ---------- */
+.navigator-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  background: radial-gradient(ellipse at 80% 30%, rgba(3, 6, 11, 0.5), rgba(3, 6, 11, 0.74));
+  animation: navigator-fade 0.2s ease-out;
+}
+.universe-app .navigator {
+  --cut: 16px;
+  --needle: 88px;
+  --ticks: 150px;
+  --rung: 56px;
+  --power: 46px;
+  position: absolute;
+  z-index: 35;
+  top: 90px;
+  right: 28px;
+  width: 384px;
+  max-height: calc(100dvh - 112px);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff2e transparent;
+  --plate-fill: linear-gradient(180deg, rgba(9, 15, 26, 0.97), rgba(5, 9, 16, 0.96));
+  animation: navigator-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes navigator-fade {
+  from { opacity: 0; }
+}
+@keyframes navigator-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+.navigator-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+.navigator-head .eyebrow {
+  font-size: 10px;
+  color: var(--hud-ink);
+}
+.navigator-scale {
+  font-family: var(--hud-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud-faint);
+}
+.navigator-close {
+  margin-left: auto;
+}
+.ladder {
+  position: relative;
+}
+.ladder ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The spine joins the rungs' nodes; the marker sits on it at the camera's distance. */
+.ladder-spine {
+  position: absolute;
+  left: calc(var(--power) + 10px + 6px);
+  top: calc(var(--rung) / 2);
+  bottom: calc(var(--rung) / 2);
+  width: 1px;
+  background: linear-gradient(180deg, var(--hud-line-hot), var(--hud-line-mid) 30%, var(--hud-line-mid) 70%, rgba(132, 186, 246, 0.12));
+}
+.ladder-here {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--power) + 10px + 6px - 11px);
+  top: calc(var(--rung) * (var(--here) + 0.5) - 1px);
+  width: 23px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(155, 213, 255, 0), var(--hud-accent) 30%, var(--hud-accent) 70%, rgba(155, 213, 255, 0));
+  filter: drop-shadow(0 0 4px rgba(120, 190, 255, 0.95));
+  transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ladder-rung > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--power) 13px 18px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  height: var(--rung);
+  padding: 0 8px 0 0;
+  border-radius: 2px;
+  text-align: left;
+  color: var(--hud-dim);
+  transition: background 0.16s, color 0.16s;
+}
+.ladder-rung > button:hover {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(120, 184, 255, 0.1), rgba(120, 184, 255, 0.02));
+}
+.ladder-rung > button > svg {
+  color: var(--hud-accent);
+  opacity: 0.75;
+}
+.rung-power {
+  justify-self: end;
+  font-family: var(--hud-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--hud-faint);
+  white-space: nowrap;
+}
+.rung-power small {
+  margin-left: 3px;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rung-node {
+  justify-self: center;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--hud-line-hot);
+  background: #060b14;
+  transform: rotate(45deg);
+}
+.rung-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hud-ink);
+  letter-spacing: 0.01em;
+}
+.rung-text small {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--hud-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: var(--hud-faint);
+}
+.ladder-rung.is-here > button {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(120, 184, 255, 0.14), rgba(120, 184, 255, 0.01) 80%);
+  box-shadow: inset 2px 0 0 var(--hud-accent);
+}
+.ladder-rung.is-here .rung-node {
+  background: var(--hud-accent);
+  box-shadow: 0 0 8px var(--hud-glow);
+}
+.ladder-rung.is-here .rung-power {
+  color: var(--hud-accent);
+}
+.navigator-here {
+  margin: 12px 0 0;
+  padding: 11px 2px 0;
+  border-top: 1px solid var(--hud-line);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--hud-ink);
+}
+.navigator-here > span {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--hud-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud-faint);
+}
+.navigator-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 12px;
+}
+.navigator-more > a,
+.navigator-more > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--hud-line);
+  border-radius: 2px;
+  background: rgba(120, 180, 250, 0.04);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--hud-dim);
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+.navigator-more > a:hover,
+.navigator-more > button:hover {
+  border-color: var(--hud-line-hot);
+  background: rgba(120, 184, 255, 0.1);
+  color: #fff;
+}
+.navigator-more svg {
+  color: var(--hud-accent);
+}
+.navigator-more kbd {
+  margin-left: auto;
+  font-size: 9px;
+}
+.navigator-more strong {
+  font-weight: 500;
+  color: var(--hud-ink);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+  /* The console spans the bottom edge: dial above, then Now · clock · play · rate · camera. */
+  .universe-app .time-console {
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    transform: none;
+    grid-template-columns: auto minmax(0, 1fr) 48px minmax(0, 1fr) auto;
+    grid-template-rows: auto 48px;
+    grid-template-areas:
+      "dial dial dial dial dial"
+      "left clock play rate right";
+    background: linear-gradient(180deg, rgba(4, 7, 12, 0), rgba(4, 7, 12, 0.82) 38%);
+  }
+  .time-console .console-dial {
+    width: min(330px, 100%);
+    height: auto;
+    aspect-ratio: 300 / 54;
+  }
+  .time-console .console-caption {
+    display: none;
+  }
+  .time-console .console-clock {
+    display: block;
+    grid-area: clock;
+    margin-right: 10px;
+  }
+  .time-console .console-rate {
+    margin-left: 10px;
+  }
+  .time-console .console-play {
+    width: 46px;
+    height: 46px;
+  }
+  .time-console .console-wing {
+    align-self: center;
+    margin: 0;
+  }
+  .time-console .console-wing.is-left,
+  .time-console .console-wing.is-right {
+    justify-self: auto;
+    margin: 0;
+  }
+  /* Icons with a small label under them, 44 px targets. */
+  .time-console .console-button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 44px;
+    min-height: 46px;
+    padding: 0 4px;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+  .universe-app .time-dial button {
+    min-width: 40px;
+    min-height: 40px;
+    font-size: 9px;
+  }
+  .universe-app .navigator {
+    --rung: 52px;
+    top: 72px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100dvh - 72px - max(8px, env(safe-area-inset-bottom)));
+    padding: 16px 14px 14px;
+  }
+}
+@media (max-width: 380px) {
+  .time-console .console-rate {
+    display: none;
+  }
+  .universe-app .time-console {
+    grid-template-columns: auto minmax(0, 1fr) 48px minmax(0, 0.25fr) auto;
+  }
+}
+/* Phones held upright, and small phones of any height: the console's top sits 116 px above the
+   bottom edge (plus the safe area); everything else at the bottom stacks above it, and the
+   information sheet ends there too. */
+@media (max-width: 720px) and (min-height: 541px), (max-width: 520px) {
+  .universe-app {
+    --console-top: calc(max(8px, env(safe-area-inset-bottom)) + 116px);
+  }
+  /* The action ring offers these on phones (diagnostics are in Settings); an exposure note stays. */
+  .universe-app .viewing-actions.glass .viewing-action-row {
+    display: none;
+  }
+  .universe-app .viewing-actions.glass:not(:has(.exposure-context)) {
+    display: none;
+  }
+  .universe-app .viewing-actions.glass {
+    top: auto;
+    bottom: var(--console-top);
+    left: 8px;
+    right: 8px;
+  }
+  /* The Explore launcher: one compact plate above the console. */
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) {
+    top: auto;
+    bottom: var(--console-top);
+    left: 8px;
+    right: auto;
+    width: min(320px, calc(100% - 16px));
+    max-height: calc(100dvh - var(--console-top) - 150px);
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 8px 12px 10px;
+    border-radius: 0;
+    background: var(--plate-background);
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) > h2 {
+    flex: 1 0 100%;
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) .lunar-coverage,
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) .lunar-primary small {
+    display: none;
+  }
+  .universe-app .lunar-controls.is-collapsed:not(.is-active) .lunar-primary {
+    flex: 1 1 140px;
+    min-height: 42px;
+    margin: 0;
+  }
+  .universe-app .lunar-controls.is-collapsed .lunar-collapse {
+    min-height: 40px;
+  }
+  /* Open, the card's top stays at 172 px or lower, below the information button (top right). */
+  .universe-app .lunar-controls.is-expanded:not(.is-active) {
+    bottom: var(--console-top);
+    left: 8px;
+    right: 8px;
+    max-height: calc(100dvh - var(--console-top) - 172px);
+    border-radius: 0;
+  }
+  /* The information sheet: from the bottom stack up to below the mode dial. */
+  .universe-app .object-information:not(.star-information),
+  .universe-app .object-information.is-expanded:not(.star-information) {
+    top: auto;
+    bottom: var(--console-top);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: min(64dvh, calc(100dvh - var(--console-top) - 140px));
+    border-radius: 0;
+  }
+  .universe-app .rendering-diagnostics {
+    bottom: var(--console-top);
+  }
+  /* The overview's destinations and the surface walking pad rest on the console. */
+  .universe-app .overview-destinations,
+  .universe-app .surface-movement {
+    bottom: var(--console-top);
+  }
+  /* Solar observation: the panel waits above the console, clear of the Sun and its tag. */
+  .universe-app .solar-controls {
+    top: auto;
+    bottom: var(--console-top);
+    left: 8px;
+    right: 8px;
+    max-height: calc(100dvh - var(--console-top) - 150px);
+  }
+  /* While it is open the sheet is the focus: the launcher and the target's tag step aside. */
+  .universe-app:has(.object-information:not(.star-information)) .lunar-controls.is-collapsed,
+  .universe-app:has(.object-information:not(.star-information)) .solar-controls.is-collapsed,
+  .universe-app:has(.object-information:not(.star-information)) .reticle-tag {
+    visibility: hidden;
+  }
+  /* So is the open landing card, whose top can reach the target's tag. */
+  .universe-app:has(.lunar-controls.is-expanded:not(.is-active)) .reticle-tag {
+    visibility: hidden;
+  }
+  /* During a descent the panel (top left) scrolls rather than run under the console. */
+  .universe-app .lunar-controls.is-active.is-collapsed {
+    max-height: calc(100dvh - var(--console-top) - 132px);
+    overflow-y: auto;
+  }
+  /* Star view: a planet's launcher sits on the star dock (--stellar-dock is its measured height)
+     and gives way to the planet's sheet, which has its own Land button. */
+  .universe-app.view-stars .lunar-controls.exoplanet-descent:not(.is-active) {
+    bottom: calc(var(--stellar-dock, 160px) + 20px);
+    max-height: calc(100dvh - var(--stellar-dock, 160px) - 150px);
+  }
+  .universe-app.view-stars:has(.star-information) .lunar-controls.exoplanet-descent:not(.is-active) {
+    visibility: hidden;
+  }
+}
+
+/* Narrow phones: the walking pad (bottom right) cannot sit beside the surface panel, so the panel
+   ends above it. */
+@media (max-width: 400px) {
+  .universe-app .lunar-controls.is-active.is-collapsed:has(~ .surface-movement) {
+    max-height: calc(100dvh - var(--console-top, 124px) - 240px);
+  }
+}
+
+/* Landscape phones and short windows: one row, the dial between its wings. (Small phones keep the
+   two-row console: one row needs about 500 px.) */
+@media (max-height: 540px) and (min-width: 521px) {
+  .universe-app .time-console {
+    left: 50%;
+    right: auto;
+    bottom: 6px;
+    width: min(620px, calc(100% - 16px));
+    transform: translateX(-50%);
+    grid-template-columns: auto minmax(0, 1fr) 240px 44px auto;
+    grid-template-rows: 44px;
+    grid-template-areas: "left clock dial play right";
+    background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(4, 7, 12, 0.84), rgba(4, 7, 12, 0) 80%);
+  }
+  .time-console .console-dial {
+    width: 240px;
+    height: 43px;
+    aspect-ratio: auto;
+  }
+  .time-console .console-play {
+    width: 38px;
+    height: 38px;
+  }
+  .time-console .console-caption,
+  .time-console .console-rate {
+    display: none;
+  }
+  .time-console .console-clock {
+    display: block;
+    grid-area: clock;
+    margin-right: 8px;
+  }
+}
+@media (max-height: 540px) {
+  .universe-app .navigator {
+    --rung: 46px;
+    top: 56px;
+    bottom: 6px;
+    max-height: none;
+  }
+}
+
+/* Star view on phones and short screens: the tools are one row above the time console. */
+@media (max-width: 720px), (max-height: 540px) {
+  .universe-app .stellar-tools {
+    --needle: 30px;
+    --ticks: 0px;
+    position: static;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+  }
+  .stellar-tools .stellar-magnitude {
+    flex: 1 1 110px;
+    min-width: 0;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .stellar-tools .stellar-magnitude > span {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+  .universe-app .stellar-tools .stellar-actions {
+    flex: none;
+    flex-direction: row;
+    gap: 0;
+  }
+  .universe-app .stellar-tools .stellar-actions button {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .universe-app .stellar-tools .control-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .universe-app .stellar-dock > .stellar-console {
+    width: auto;
+  }
+  .universe-app .stellar-console {
+    grid-template-areas:
+      "dial dial dial dial dial"
+      "left left play rate right";
+  }
+  .stellar-console .console-wing.is-left {
+    margin: 0 0 0 4px;
+  }
+  .time-console .console-date {
+    font-size: 8.5px;
+    letter-spacing: 0.03em;
+  }
+  /* The open sheet covers the star; its tag would sit under it. (Folded, the star is in view.) */
+  .view-stars:has(.star-information:not(.is-folded)) .reticle-tag {
+    visibility: hidden;
+  }
+}
+@media (max-height: 540px) and (min-width: 521px) {
+  /* Eight stops need more arc than the solar console's six. */
+  .universe-app .stellar-console {
+    grid-template-columns: auto minmax(0, 1fr) clamp(240px, 100vw - 330px, 300px) 44px auto;
+    grid-template-rows: auto;
+    grid-template-areas: "left left dial play right";
+  }
+  .stellar-console .console-dial {
+    width: clamp(240px, 100vw - 330px, 300px);
+    height: auto;
+    aspect-ratio: 300 / 54;
+  }
+  /* A planet's launcher (top left) ends above the star dock, however tall it measures. */
+  .universe-app.view-stars .lunar-controls.exoplanet-descent:not(.is-active) {
+    max-height: calc(100dvh - var(--stellar-dock, 160px) - 96px);
+  }
+}
+
+/* Touch screens: small icon buttons (panel close buttons) still get a 44 px target. */
+@media (pointer: coarse) {
+  .universe-app .icon-button.small {
+    width: 44px;
+    height: 44px;
+    margin: -9px -9px -9px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-dial .dial-needle,
+  .ladder-here {
+    transition: none;
+  }
+  .navigator-scrim,
+  .universe-app .navigator {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .universe-app .glass,
+.universe-app .object-information,
+.universe-app .navigator {
+    border: 1px solid CanvasText;
+    clip-path: none;
+  }
+  .time-dial .dial-arc,
+  .time-dial .dial-major,
+  .time-dial .dial-needle-arc {
+    stroke: CanvasText;
+  }
+  .time-dial .dial-needle-tip {
+    fill: CanvasText;
+  }
+  .ladder-here {
+    background: CanvasText;
+  }
+}

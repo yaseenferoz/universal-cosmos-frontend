@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" class="guide-document" data-voyage="32349" data-voyage-name="Sirius">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="About Universal Cosmos, a free 3D space explorer in the browser: what it shows, how it is built from measured data, its mark, its licence and its creator." />
+    <meta name="author" content="Yaseen Feroz" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/guide.css" />
+    <title>About Universal Cosmos | Created by Yaseen Feroz</title>
+  </head>
+  <body>
+    <header class="guide-bar">
+      <a class="guide-brand" href="/" aria-label="Universal Cosmos: open the 3D explorer">
+        <svg class="guide-brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><!-- lagrange-mark --></svg>
+        <span class="guide-brand-type"><span>Universal</span><strong>Cosmos<span>.</span></strong></span>
+      </a>
+      <a class="guide-bar-action" href="/">Open the explorer</a>
+    </header>
+    <main class="cosmos-guide">
+      <header class="guide-hero">
+        <p class="guide-eyebrow">About the project</p>
+        <h1>About Universal Cosmos</h1>
+        <p class="guide-lead">Universal Cosmos is a 3D space explorer that runs in your browser. Fly around the planets and moons, land at measured sites on the Moon, Mars and Earth, ride along with the International Space Station, stand under tonight’s sky, or travel out to real stars, exoplanets, black holes and galaxies, each at its measured distance.</p>
+        <a class="guide-action" href="/">Open the 3D explorer</a>
+      </header>
+      <div class="guide-grid">
+        <section class="guide-plate is-lit" aria-labelledby="creator">
+          <h2 id="creator">Yaseen Feroz</h2>
+          <p>Yaseen Feroz created and developed Universal Cosmos and owns the website.</p>
+          <a class="guide-action" href="https://yaseenferoz.github.io/yaseen-feroz/">Visit Yaseen Feroz’s portfolio</a>
+        </section>
+        <section class="guide-plate" aria-labelledby="mark">
+          <h2 id="mark">The mark</h2>
+          <p>The mark is a small body on its orbit around a large one, with the five Lagrange points of the pair: the places where the two bodies’ gravity and the orbit’s motion balance, so that a third object can keep pace with both. L1 and L2 lie on either side of the small body, L3 opposite it, and L4 and L5 sixty degrees ahead of it and behind.</p>
+          <p>The James Webb Space Telescope works near the Sun–Earth L2, as Gaia, whose stars fill the explorer’s Milky Way, did. Thousands of Trojan asteroids share Jupiter’s orbit around its L4 and L5. In the mark the points sit much farther from the small body than they really are, so that they can be seen.</p>
+        </section>
+        <section class="guide-plate" aria-labelledby="data">
+          <h2 id="data">How the explorer is built</h2>
+          <p>The explorer uses React and Three.js. It combines spacecraft and telescope imagery with measured terrain and modelled lighting, and every object panel says where its imagery and numbers come from and what they cover.</p>
+          <p>Supported bodies’ positions are calculated from JPL data; other paths use simplified orbits, and the explorer says which. The ISS is shown at its real, live position from public orbital elements. Landing sites are built from orbital elevation data and the missions’ own photographs.</p>
+          <p>Stars come from the HYG catalogue and ESA’s Gaia DR3, and exoplanets, nebulae, star clusters, pulsars and galaxies from published catalogues, each at its measured distance. Exoplanet surfaces, the imagined planets of stars with none known, procedural stars and the Milky Way’s fine structure are illustrations, and the explorer labels them that way.</p>
+          <p>The <a href="https://github.com/yaseenferoz/universal-cosmos-frontend">source code and data documentation are on GitHub</a>.</p>
+          <!-- visit-counting -->
+        </section>
+        <section class="guide-plate" aria-labelledby="license">
+          <h2 id="license">Licence and source code</h2>
+          <p>Universal Cosmos by Yaseen Feroz. Copyright © 2026 Yaseen Feroz.</p>
+          <p>Universal Cosmos is free and open-source software. You may use, study, share and change it under the <a href="https://github.com/yaseenferoz/universal-cosmos-frontend/blob/main/LICENSE">GNU Affero General Public License, version 3</a>, with the additional terms in its <a href="https://github.com/yaseenferoz/universal-cosmos-frontend/blob/main/NOTICE">NOTICE</a> file. Modified versions must keep the credit “Universal Cosmos by Yaseen Feroz”, be marked as modified, and offer their source code to their users.</p>
+          <p>It is provided without any warranty. Data, imagery, 3D models and music from NASA, ESA, observatories and catalogues keep their own licences: see <a href="/credits.html">Credits and licences</a>.</p>
+        </section>
+        <section class="guide-plate" aria-labelledby="privacy-terms">
+          <h2 id="privacy-terms">Privacy and terms</h2>
+          <p>There are no accounts, no advertising and no cookies. The <a href="/privacy.html">privacy policy</a> says exactly what leaves your browser, and the <a href="/terms.html">terms of use</a> cover using the site and its limits.</p>
+          <p>Questions or problems: <a href="https://github.com/yaseenferoz/universal-cosmos-frontend/issues">open an issue on GitHub</a>.</p>
+        </section>
+      </div>
+      <nav aria-label="More from Universal Cosmos">
+        <ul class="guide-links">
+          <li><a href="/">Open the 3D explorer</a></li>
+          <li><a href="/solar-system.html">Explore the planets and moons</a></li>
+          <li><a href="/moon-landing.html">Land on the Moon, Mars and Earth</a></li>
+          <li><a href="/iss.html">Visit the International Space Station</a></li>
+          <li><a href="/stars-and-galaxies.html">Fly to stars, exoplanets and galaxies</a></li>
+        </ul>
+      </nav>
+    </main>
+    <footer class="guide-footer">
+      <nav aria-label="Site information">
+        <ul>
+          <li><a href="/about.html" aria-current="page">About</a></li>
+          <li><a href="/privacy.html">Privacy</a></li>
+          <li><a href="/terms.html">Terms of use</a></li>
+          <li><a href="/credits.html">Credits and licences</a></li>
+          <li><a href="https://github.com/yaseenferoz/universal-cosmos-frontend">Source code</a></li>
+        </ul>
+      </nav>
+      <p>© 2026 Universal Cosmos · Code under the GNU AGPL v3 · Data and imagery under their providers’ terms</p>
+    </footer>
+    <script type="module" src="/src/guide/guideStarfield.ts"></script>
+  </body>
+</html>

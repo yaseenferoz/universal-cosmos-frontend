@@ -1,0 +1,84 @@
+.station-experience { position: fixed; inset: 0; background: #010205; color: #e7edf4; }
+.station-viewport { position: absolute; inset: 0; }
+.station-viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.station-sun-label { position: absolute; z-index: 1; transform: translate(28px, 14px); pointer-events: none; padding: 4px 7px; border-radius: 4px; color: #fff4da; background: #090e16ba; font-size: 10px; letter-spacing: .14em; text-shadow: 0 0 8px #ffd98c; }
+.station-sun-label[hidden] { display: none; }
+.station-header { position: absolute; top: 24px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 14px; }
+.station-header h1 { margin: 5px 0 0; font-size: clamp(17px, 2vw, 25px); font-weight: 400; letter-spacing: -.02em; }
+.station-header > div:first-child { flex: 1; min-width: 0; }
+.station-experience button, .station-experience select { min-height: 40px; border: 1px solid #ffffff24; border-radius: 7px; background: #141c25e6; color: #e7edf4; padding: 8px 12px; }
+.station-experience button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; }
+.station-experience button:hover { background: #253746; }
+.station-experience button:disabled { opacity: .45; cursor: wait; }
+.station-experience button:focus-visible, .station-experience select:focus-visible, .station-experience input:focus-visible, .station-viewport canvas:focus-visible { outline: 2px solid #91d3ff; outline-offset: 3px; }
+.station-panel { position: absolute; top: 132px; left: 28px; width: 310px; padding: 20px; border-radius: 12px; max-height: calc(100% - 260px); overflow-y: auto; }
+.station-tabs { display: flex; gap: 6px; }
+.station-tabs button { flex: 1; font-size: 12px; padding: 8px; }
+.station-tabs button[aria-pressed=true] { border-color: #a1d7fd88; background: #314552; }
+.station-panel h2 { font-size: 22px; font-weight: 400; margin: 22px 0 8px; }
+.station-panel p { font-size: 12px; line-height: 1.7; color: #bdc9d6; }
+.station-panel label { display: block; margin: 22px 0 8px; font-size: 10px; letter-spacing: .13em; color: #a7c0d1; }
+.station-panel select { width: 100%; font-size: 12px; }
+.station-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.station-presets button { font-size: 11px; }
+.station-orbit-controls { margin-top: 20px; padding-top: 2px; border-top: 1px solid #ffffff1a; }
+.station-orbit-controls h2 { margin-top: 16px; }
+.station-orbit-controls > label { margin: 13px 0 7px; }
+.station-orbit-controls input[type=range] { width: 100%; accent-color: #a1d7fd; cursor: pointer; }
+.station-orbit-actions { display: flex; align-items: center; gap: 6px; }
+.station-orbit-actions button { font-size: 11px; white-space: nowrap; }
+.station-orbit-actions label { margin: 0; font-size: 10px; }
+.station-orbit-actions select { width: auto; flex: 1; min-width: 0; }
+.station-orbit-skip { margin-top: 7px; }
+.station-orbit-skip button { flex: 1; padding: 7px 5px; }
+.station-orbit-readout { margin: 12px 0 2px; color: #e7edf4 !important; font-variant-numeric: tabular-nums; }
+.station-orbit-note { margin: 0; font-size: 10px !important; }
+/* Live tracking: the ISS shown where it really is now. */
+.station-live-pill { display: inline-block; margin-left: 10px; padding: 2px 7px; border-radius: 999px; vertical-align: 3px; font-size: 10px; font-weight: 600; letter-spacing: .12em; color: #ffe0dc; background: #b4232c; }
+.station-live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 12px; font-size: 11px; color: #cfe0ee; font-variant-numeric: tabular-nums; }
+.station-live-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .12em; color: #ffe0dc; background: #b4232c; }
+.station-live-badge svg { animation: station-live-pulse 2s ease-in-out infinite; }
+@keyframes station-live-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .station-live-badge svg { animation: none; } }
+.station-orbit-warning { padding: 6px 9px; border-radius: 6px; color: #f1d39a !important; background: #5a43142e; }
+.station-sources { margin-top: 18px; font-size: 11px; color: #a7bacb; }
+.station-sources summary { cursor: pointer; padding: 5px 0; }
+.station-sources a { text-decoration: underline; color: #bbdfff; }
+.station-status { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); text-align: center; padding: 14px 22px; border-radius: 10px; max-width: min(500px, 90vw); font-size: 13px; }
+.station-movement { position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; align-items: center; padding: 10px; border-radius: 12px; }
+.station-movement button { touch-action: none; min-width: 42px; }
+.station-movement span { font-size: 11px; padding: 0 8px; white-space: nowrap; color: #b3c4d5; }
+.station-caption { position: absolute; bottom: 20px; left: 28px; right: 28px; display: flex; justify-content: space-between; gap: 10px; font-size: 9px; letter-spacing: .13em; color: #b2c0cd; pointer-events: none; text-shadow: 0 1px 5px #000; }
+/* Phones in either orientation: a one-row header with icon buttons, larger touch targets,
+   and controls that start closed (see StationExperience) so the station fills the screen. */
+@media (max-width: 700px), (max-height: 550px) {
+  .station-header { inset: max(8px, env(safe-area-inset-top)) 8px auto; flex-wrap: nowrap; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 12px; }
+  .station-header .eyebrow { display: none; }
+  .station-header h1 { margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .station-header button { min-width: 44px; padding: 8px 10px; }
+  .station-button-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .station-experience button, .station-experience select { min-height: 44px; }
+  .station-panel { padding: 14px; overscroll-behavior: contain; }
+  .station-panel h2 { font-size: 17px; margin: 14px 0 6px; }
+  .station-panel p { line-height: 1.55; }
+  .station-panel label { margin: 14px 0 6px; }
+  .station-presets button { flex: 1 1 auto; }
+  .station-orbit-actions { flex-wrap: wrap; }
+  .station-orbit-actions select { min-width: 120px; }
+  .station-movement span { display: none; }
+  .station-movement button { min-width: 48px; min-height: 48px; padding: 0; }
+  .station-caption { left: 14px; right: 14px; bottom: max(8px, env(safe-area-inset-bottom)); font-size: 7px; }
+  .station-caption span, .has-open-controls .station-caption { display: none; }
+  .station-status { bottom: 96px; }
+}
+/* Portrait phones: the controls are a bottom sheet, and the float pad waits until it closes. */
+@media (max-width: 700px) and (min-height: 551px) {
+  .station-panel { top: auto; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; max-height: 48dvh; border-radius: 14px; }
+  .station-panel ~ .station-movement { display: none; }
+  .station-movement { bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px)); gap: 4px; padding: 6px; }
+}
+/* Landscape phones: the controls are a side panel and the float pad sits at the right. */
+@media (max-height: 550px) {
+  .station-panel { top: 66px; left: 8px; bottom: 8px; width: min(290px, 42vw); max-height: none; }
+  .station-movement { left: auto; right: 12px; transform: none; bottom: 12px; gap: 4px; padding: 6px; }
+}

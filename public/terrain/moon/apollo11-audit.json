@@ -1,0 +1,364 @@
+{
+  "landerGroundM": -1927.4377562264397,
+  "lrocMinusSldemMedianM": -0.3681533310893883,
+  "lrocMinusSldemSpreadM": 3.347085895763433,
+  "windows": {
+    "regional": {
+      "rows": [
+        13049,
+        15355
+      ],
+      "cols": [
+        10865,
+        13171
+      ]
+    },
+    "context": {
+      "rows": [
+        6476,
+        10575
+      ],
+      "cols": [
+        547,
+        2086
+      ]
+    },
+    "local": {
+      "rows": [
+        8270,
+        8782
+      ],
+      "cols": [
+        1273,
+        1785
+      ]
+    }
+  },
+  "regionalCenter": [
+    2.259765625,
+    23.47314
+  ],
+  "contextCenter": [
+    0.6741600000000001,
+    23.459185722286065
+  ],
+  "sources": {
+    "dtm": "https://pds.mcp.nasa.gov/data/store/img/lunar_reconnaissance_orbiter/pds4/lroc/lro-l-lroc-5-rdr/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11.TIF",
+    "orthophoto": "https://pds.mcp.nasa.gov/data/store/img/lunar_reconnaissance_orbiter/pds4/lroc/lro-l-lroc-5-rdr/LROLRC_2001/EXTRAS/BROWSE/NAC_DTM/APOLLO11/NAC_DTM_APOLLO11_M150361817_50CM.TIF",
+    "sldem": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/sldem2015/tiles/float_img/SLDEM2015_512_00N_30N_000_045_FLOAT.IMG"
+  },
+  "files": {
+    "apollo11-context-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "c936c043ed6ee740d0f7a74e0812183bd7a0bee7c1403284193d2ca1ed7ffb05"
+    },
+    "apollo11-context-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "3ffb005b5023623e21228033bff5fc051aedae7aaaf188fdbfca3530729adf6d"
+    },
+    "apollo11-context-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "efe6d494a8558b485b7be42bdde1cfd7da8c749a5671c368c54744b0c021f1e9"
+    },
+    "apollo11-context-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "55b8806464f9ea32a3806502a75511520a3fe309bd7415827a6bc2a1a1c788ba"
+    },
+    "apollo11-context-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "c58becb800feed578706650915677100e154b766994c9301915c26c978697b2b"
+    },
+    "apollo11-context-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "ffc6c7f1021cb00d4eff90c81064ed45bf9b0e965fdcdcb29dd642e9af6fe939"
+    },
+    "apollo11-context-0-6.f32": {
+      "bytes": 66564,
+      "sha256": "3e66f42250f45c753c9a8fdff87f67ec37035737d6969c7b226f5bb6777d6155"
+    },
+    "apollo11-context-0-7.f32": {
+      "bytes": 66564,
+      "sha256": "82d4b31d0d3978b6fb39fe39647e5100f1ee101d89ec722016e3f30651df58cd"
+    },
+    "apollo11-context-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "7351e42912a3890fb7ab2d95e52e0fa5d7eacd8970fa481c007a4e977edb6493"
+    },
+    "apollo11-context-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "e165b5269cec457c2baab940a8c43b770e1e2c71a5a96a0e61003af3da3390ec"
+    },
+    "apollo11-context-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "dd0a3f5cabb37e90be81a52e69e98beeffb7c3317a4b69b0d45194f9c94a8968"
+    },
+    "apollo11-context-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "9379c8d5f0f0b4e9374c4fb9a0ef7784f55b3fa796e137ec437c51f39f0beea0"
+    },
+    "apollo11-context-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "20cad5536577e89ac9f68068632a71a4890921943c881af811dbf6bd8617495c"
+    },
+    "apollo11-context-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "ee2ad57a02418cf82a5dc346d81565aa2b9bbfed86016771f1d3d3b7aa5b0a92"
+    },
+    "apollo11-context-1-6.f32": {
+      "bytes": 66564,
+      "sha256": "6eefb1a1c5c1126df3d9fdf5d5e1667a5d1df095228370742d500c8b71c8895d"
+    },
+    "apollo11-context-1-7.f32": {
+      "bytes": 66564,
+      "sha256": "57247a06bdb8c99bc998c3e6b6de5c3cdfa4c5710f4e6503464ec82a8048424a"
+    },
+    "apollo11-context-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "774e8c054e22c78ec4c09a8f7eea7db374beb0b0162eeb644dfa7ffa56d4484b"
+    },
+    "apollo11-context-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "3b6be9c8a80ea26b954ffcce30b84118da3b6b5a1a866920c299d68d75dd09b0"
+    },
+    "apollo11-context-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "df44baea2da42cc3b31118663d4f2baa5137215bc7cd9da53f275643e8221459"
+    },
+    "apollo11-context-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "16f2f8ff65edb3a571eb94d897ddee260a2fb871d6eff9ead78af07ae4fe56f7"
+    },
+    "apollo11-context-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "d9fcd9abda36e2b9967ed8e473e6d18dad21f409afc61e134d02eb0a0bcb2ab3"
+    },
+    "apollo11-context-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "39ea2e7531d40e8a8a5e601151ffefab57a09177462474bf65a8d7d1782a3b57"
+    },
+    "apollo11-context-2-6.f32": {
+      "bytes": 66564,
+      "sha256": "c5fb5afc8f42c1853a54140715a30539db00ccfba270018fd128a95b12ce6e81"
+    },
+    "apollo11-context-2-7.f32": {
+      "bytes": 66564,
+      "sha256": "ed0b1608170bf17000c58fade12ffbb3d452f1db043c008e695cd46bce10480a"
+    },
+    "apollo11-context-image.webp": {
+      "bytes": 620118,
+      "sha256": "07892ba5fe7de9d876ff74a818db4caeb52e9df1ba90a34d63d70d8e6dcd7f28"
+    },
+    "apollo11-local-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "b039c61c6268b649e2236ea310e3597a35784c864aa782a1d7894ed0b541aee8"
+    },
+    "apollo11-local-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "2f79ecdca84be4fb1329af107223dd974bcb599873431e61abb0a9a7ba2e2896"
+    },
+    "apollo11-local-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "e06a7dab05aee4a44c6449cdd56b2b53ac909f6e04586871dddb2e634aa7fc1e"
+    },
+    "apollo11-local-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "076478cac878ee96eadbaaceb413b9ded4862ff11e0227918b53a18ffcfd76f5"
+    },
+    "apollo11-local-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "30b94978cc8cb793fe3698d9ea05b44f5dbbaef50f6929a1955b5dc5d0ce9c04"
+    },
+    "apollo11-local-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "bc1947897a7dec71ac6fd76cf40d629fa32ed2f236d3b25aa0c187f519f4c9db"
+    },
+    "apollo11-local-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "9db18cb3041aee0cbbca4aa553009f290154d188c402a22bf2a8d61797542ab3"
+    },
+    "apollo11-local-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "27ea36ef71eeedb71d86773657e38bc93fe0d4184e30b466c747582d078c056f"
+    },
+    "apollo11-local-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "4b62d07d6856c7fd4219bc0c3cd7382b82ccef3cdd63acf5be623b4fe492a7f8"
+    },
+    "apollo11-local-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "e751b4710fc62c45fbf108114e1597287b15eeac536d072ad866b77b7d5f9f07"
+    },
+    "apollo11-local-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "93e3502734f5ba66f320156c0a4e3a691a6d902b564844fe4a605c473d243a7a"
+    },
+    "apollo11-local-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "794b8a9e96a59ad681ad9b0523e5bef18d325f3ca745a0f1c764595c01d450d8"
+    },
+    "apollo11-local-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "66fa86b709666dda0ae28e710e17e3c0f6c957609e6b691b00d91d562a6e6fe2"
+    },
+    "apollo11-local-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "8bd72b081ad7bbbd8bf5a2d106d79e897d8735cb996ef9ffd014230fd606b11c"
+    },
+    "apollo11-local-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "fb1f89694a427fbd4e441c7b98977e2bd486b00f3c049323a45e7d001b29dc94"
+    },
+    "apollo11-local-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "5fe81b614fcfadc28a737dd01650b71c8ab6a4170673e8369a1120a12f10b4c1"
+    },
+    "apollo11-local-image.webp": {
+      "bytes": 650600,
+      "sha256": "6cef5810881bd83eb759d6fbe758a19b6973fcc68552c0186e3409a745e2b662"
+    },
+    "apollo11-regional-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "add1c001939da4de3dbbf7c80715d87dc3457efa20169f2c331ad09cbbe92f35"
+    },
+    "apollo11-regional-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "c69cd905d06e999b9f38e80457245c0da3fa11ddede0e1162e74ae8158f8a573"
+    },
+    "apollo11-regional-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "b71d9766c79715f6efc71faa882e78652026006916c16f818092cecf1a97d0bc"
+    },
+    "apollo11-regional-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "bfcc4883422396c498d7d12ed17cc9b954e4894aa67f24a2e77b724fde6344bc"
+    },
+    "apollo11-regional-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "63b413d5a838617bf95ab10f0cdb8d588e27efb4702ca91608db4fa9c84c2f2c"
+    },
+    "apollo11-regional-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "4841ae4d802aa9fc84f9f8493c96985d89ebc702c7ffe78a6bb85a1897459e87"
+    },
+    "apollo11-regional-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "8c751f001a1fbe983ec45f450521bbeb4400169c9ff5705954300ff31d04f049"
+    },
+    "apollo11-regional-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "3e157fa3c28534bc967b1e45cfcb65819d97bef2b882d0256df690166501c429"
+    },
+    "apollo11-regional-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "bcb73f6fe7a31386b3220da8d4193dca95030cae585e67d93392b190bccd3adf"
+    },
+    "apollo11-regional-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "31e847662ba06c1db86ce9de98c9348c8d6616c90fc1374748a7888db80991eb"
+    },
+    "apollo11-regional-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "d85315bcfa707bf98f40cd6d9be0948d7a1d05ceba350f7bd77e9fc41aefe704"
+    },
+    "apollo11-regional-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "cd09652c9cecbe2b10dd5aeeb020b5eeb78adfef9d60361a6f07f2563dd1f58a"
+    },
+    "apollo11-regional-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "c433f4f5efd40ffa4a2786c976ab6eb9363686a0e542b51ffe5b0b81dceb1507"
+    },
+    "apollo11-regional-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "029b34766f1d9003ce9953069ce1b57b74395f7fd1db9896f710dab790a94bb4"
+    },
+    "apollo11-regional-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "f134a91a2b22717b46f8cf86cb22aa6be0af0a72f31eeef4d597e9a0121d8404"
+    },
+    "apollo11-regional-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "703a5289da3496244dd7ab38865d5127e7ffb92120c6097ba8c283b434ce256a"
+    },
+    "apollo11-regional-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "f1fc9c5346f7eb1d0bca0a64071b5b14b7dc02dda5ee5319d7a47d13a2f25ff3"
+    },
+    "apollo11-regional-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "7a3c3725b93444ac4c47c475e36cf543b186d57cc37269258e15f72186cd04d9"
+    },
+    "apollo11-regional-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "57627b80d655d0f9df84b41a3cca56b7e1959a7902b1ef30bbfc81bce8629f90"
+    },
+    "apollo11-regional-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "81f276daa3c370976dff320340abd6addce8f930251438a9c4f0399fde6cf66a"
+    },
+    "apollo11-regional-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "7e9474c3163bb19e86096eb9c8a9a5a9575b04517ae438850e4dbf11f64fe0fc"
+    },
+    "apollo11-regional-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "2b3a79a48dfd9ae90081050c2b71cb196fd85e74a4316ded7543ecac209acc26"
+    },
+    "apollo11-regional-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "c61d82bf249038e3c12b8bd84cdb5a698018043dc39296900ec8de77adc14fe3"
+    },
+    "apollo11-regional-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "f04998d0f2ef0474a72a9228893c4e234fc88886d2ecd95267ca02dcf5a464ce"
+    },
+    "apollo11-regional-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "67327cfceb211f2c1b315bee3aaf99034b747708dc39e45de8082d63513f97da"
+    },
+    "apollo11-regional-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "d2beb2325b5a7e98b8ed9790df4bd2111943349c1e9f7949f8e7282b30ca5d5f"
+    },
+    "apollo11-regional-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "5bc019ca28882d67d3c22c74440a4c65375852a569c66574cdcb1ca941791439"
+    },
+    "apollo11-regional-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "d589a7d84abd5de43221089f7ecf9e5e9cc64d937d2265caf414364b54ee47d3"
+    },
+    "apollo11-regional-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "2ac128fbcda7a885a4d45f07b4f5c9b66771f3b328f4ac3d32803ae4fddc179a"
+    },
+    "apollo11-regional-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "04432c893b7b1823aa77bbd14ceeb635437d1895330985e670ba913456f0c42e"
+    },
+    "apollo11-regional-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "df25018e54ff5994ac7e9360dd0183b308c72585f9ccd5641aa7bd77734d8fcb"
+    },
+    "apollo11-regional-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "757735facfd79d91d546eefeb06a7117b7c268c91a8277aaa288b3c9aab3a6e9"
+    },
+    "apollo11-regional-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "13dbda7497428380c984d21f82ee059daf6f85e0c87b9ab143812303efe42398"
+    },
+    "apollo11-regional-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "ee6ae752b3552f5a23b7c5ccdb8b0244706c66c86c9c830ec19958b11de3b244"
+    },
+    "apollo11-regional-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "59e67909b49c4447e6ad7f8e122864a7eca911167a20e415ff741da73eecd6e1"
+    },
+    "apollo11-regional-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "9535c4be4eadc99f9630bd68258a636a8dbd586d54716f1f397e3c6980ba654e"
+    }
+  }
+}

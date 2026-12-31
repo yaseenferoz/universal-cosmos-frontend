@@ -1,0 +1,10 @@
+{
+  "source": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/james-webb-space-telescope-(a)/James%20Webb%20Space%20Telescope%20(A).glb",
+  "page": "https://science.nasa.gov/3d-resources/james-webb-space-telescope-a/",
+  "credit": "NASA 3D Resources",
+  "usage": "NASA images and media usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "retrieved": "2026-12-11",
+  "sourceSha256": "ea4a53f71f1e7477d8b90e30d1299b2cb33faea18acdcaf831dc9d3ebf1b7750",
+  "outputSha256": "f266db8073d47cd35e2a2d8067ebb280e3f1c9149ebd891c2f335c7da1ead874",
+  "processing": "scripts/prepare-spacecraft-models.mjs: Draco decoded; PNG fallbacks of WebP textures removed; meshes sharing a material joined; simplified to 131,251 triangles (meshoptimizer); meshopt-compressed geometry. Materials and textures otherwise as published. The configuration is NASA's model, not the spacecraft's live attitude."
+}

@@ -1,0 +1,420 @@
+/*
+ * Guide pages, in the explorer's own language: the Lagrange mark and letter-spaced wordmark,
+ * light headings, small capitals for labels, and thin instrument plates that let the real star
+ * sky behind them show through.
+ */
+.guide-document {
+  --g-ink: #e6ecf3;
+  --g-text: #b0bccb;
+  --g-dim: #8696aa;
+  --g-accent: #9bd5ff;
+  --g-glow: rgb(104 176 255 / 0.34);
+  --g-line: rgb(126 178 240 / 0.13);
+  --g-tick: rgb(155 213 255 / 0.5);
+  --g-plate: rgb(3 6 12 / 0.48);
+  --g-mono: "Cascadia Mono", "SF Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --g-width: 90rem;
+  --g-gutter: clamp(1rem, 4vw, 3rem);
+  min-height: 100%;
+  background: #05070b;
+  color: var(--g-ink);
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 5.5rem;
+}
+.guide-document body { margin: 0; }
+.guide-document ::selection { background: rgb(155 184 220 / 0.32); color: #fff; }
+.guide-document a:focus-visible { outline: 2px solid #a9c9f1; outline-offset: 4px; border-radius: 3px; }
+
+/* Top bar, as in the explorer. */
+.guide-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem var(--g-gutter) 1.6rem;
+  /* Solid behind the brand and button, fading only below them. */
+  background: linear-gradient(180deg, rgb(5 7 11 / 0.97) 0, rgb(5 7 11 / 0.95) 74%, rgb(5 7 11 / 0));
+}
+.guide-brand { display: flex; align-items: center; gap: 0.8rem; color: var(--g-ink); text-decoration: none; }
+.guide-brand-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--g-accent);
+  filter: drop-shadow(0 0 6px var(--g-glow));
+}
+.guide-brand-type { display: flex; flex-direction: column; text-transform: uppercase; }
+.guide-brand-type > span { margin: 0 0 3px 1px; color: #a1adbe; font-family: var(--g-mono); font-size: 8px; letter-spacing: 4.3px; }
+.guide-brand-type strong { font-size: 18px; font-weight: 450; letter-spacing: 3px; line-height: 1.05; }
+.guide-brand-type strong span { color: var(--g-accent); text-shadow: 0 0 8px var(--g-glow); }
+.guide-bar-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.95rem;
+  border: 1px solid #ffffff16;
+  border-radius: 7px;
+  background: rgb(5 7 11 / 0.6);
+  color: #c9d4e2;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.guide-bar-action::after { content: "→"; margin-left: 0.5rem; color: var(--g-accent); }
+.guide-bar-action:hover { border-color: #ffffff2e; background: #ffffff0f; color: #fff; }
+
+/* The page: full width, with no band behind it; the plates carry the text. */
+.cosmos-guide {
+  box-sizing: border-box;
+  width: min(100%, var(--g-width));
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 3.25rem) var(--g-gutter) clamp(3rem, 6vw, 4.5rem);
+  color: var(--g-text);
+  font-size: 15.5px;
+  line-height: 1.72;
+  /* Long addresses (the acknowledgements quote some in full) wrap instead of widening the page. */
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.guide-hero { max-width: 54rem; margin: 0 0 clamp(2rem, 4.5vw, 3rem); }
+.cosmos-guide .guide-eyebrow {
+  margin: 0 0 0.9rem;
+  color: var(--g-dim);
+  font-family: var(--g-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.cosmos-guide .guide-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  height: 1px;
+  margin-right: 0.75rem;
+  vertical-align: middle;
+  background: var(--g-accent);
+  box-shadow: 0 0 6px var(--g-glow);
+}
+.cosmos-guide h1 {
+  margin: 0 0 1.25rem;
+  color: var(--g-ink);
+  font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.cosmos-guide .guide-lead { color: #c3cedb; font-size: 1.1em; }
+.cosmos-guide .guide-meta { color: var(--g-dim); font-family: var(--g-mono); font-size: 11.5px; letter-spacing: 0.5px; }
+.cosmos-guide h2 {
+  margin: 0 0 0.8rem;
+  color: #e3e9f0;
+  font-size: 1.4rem;
+  font-weight: 350;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.cosmos-guide h3 { margin: 1.4rem 0 0.4rem; color: #d5dee8; font-size: 1rem; font-weight: 500; }
+.cosmos-guide p { margin: 0 0 1rem; }
+.cosmos-guide p:last-child, .cosmos-guide ul:last-child, .cosmos-guide ol:last-child { margin-bottom: 0; }
+.cosmos-guide strong { color: #e2e9f2; font-weight: 500; }
+.cosmos-guide em { color: #cad6e4; }
+
+/* Inline links: a fine underline that brightens, not the browser default. */
+.cosmos-guide a, .guide-footer a {
+  color: #d3e5f8;
+  text-decoration-line: underline;
+  text-decoration-color: rgb(155 213 255 / 0.36);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  overflow-wrap: anywhere;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.cosmos-guide a:hover, .guide-footer a:hover { color: #fff; text-decoration-color: var(--g-accent); }
+
+/*
+ * Plates: a thin dark layer, a hairline edge and bright corner ticks, as the explorer's panels.
+ * They flow down balanced columns (three where there is room, two for a pair), so plates of
+ * different lengths pack without gaps; each keeps its own number.
+ */
+.guide-grid {
+  --g-gap: clamp(0.75rem, 1.5vw, 1.15rem);
+  columns: 3 23rem;
+  column-gap: var(--g-gap);
+  counter-reset: plate;
+}
+.guide-grid.is-pair { columns: 2 23rem; }
+.guide-plate {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0 0 var(--g-gap);
+  padding: clamp(1.1rem, 2.3vw, 1.7rem);
+  break-inside: avoid;
+  border: 1px solid var(--g-line);
+  background: var(--g-plate);
+  counter-increment: plate;
+}
+.guide-plate::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--g-tick), var(--g-tick)) 0 0 / 14px 1px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 0 0 / 1px 14px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 100% 0 / 14px 1px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 100% 0 / 1px 14px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 0 100% / 14px 1px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 0 100% / 1px 14px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 100% 100% / 14px 1px,
+    linear-gradient(var(--g-tick), var(--g-tick)) 100% 100% / 1px 14px;
+  background-repeat: no-repeat;
+}
+.guide-plate > h2::before {
+  content: counter(plate, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--g-accent);
+  font-family: var(--g-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  opacity: 0.85;
+}
+/* A plate across the whole width, with its text in columns so lines stay readable. */
+.guide-plate.is-wide { column-span: all; columns: 2 26rem; column-gap: clamp(1.5rem, 3vw, 3rem); }
+.guide-plate.is-wide > h2 { column-span: all; }
+.guide-plate.is-wide > :not(h2) { break-inside: avoid; }
+.guide-plate.is-wide > blockquote { break-inside: auto; }
+.guide-plate.is-wide > blockquote > p { break-inside: avoid; }
+/* The creator's plate, lit a little brighter. */
+.guide-plate.is-lit { border-color: rgb(155 213 255 / 0.28); background: rgb(6 12 22 / 0.56); }
+.guide-plate.is-lit > h2 { font-size: 1.75rem; font-weight: 300; }
+
+/* Numbered steps, as small instrument counters. */
+.cosmos-guide ol { counter-reset: guide-step; list-style: none; margin: 0 0 1.2rem; padding: 0; }
+.cosmos-guide ol > li {
+  position: relative;
+  counter-increment: guide-step;
+  min-height: 1.6rem;
+  margin: 0;
+  padding: 0.1rem 0 0 2.6rem;
+}
+.cosmos-guide ol > li + li { margin-top: 0.7rem; }
+.cosmos-guide ol > li::before {
+  content: counter(guide-step);
+  position: absolute;
+  top: 0.2rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid rgb(155 213 255 / 0.3);
+  border-radius: 50%;
+  background: #ffffff08;
+  color: #cfe3f6;
+  font-family: var(--g-mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+.cosmos-guide ul:not(.guide-links) { margin: 0 0 1rem; padding-left: 1.15rem; }
+.cosmos-guide ul:not(.guide-links) > li + li { margin-top: 0.35rem; }
+.cosmos-guide ul:not(.guide-links) > li::marker { color: var(--g-accent); }
+
+/* Credit lists: the source, then its credit and terms. */
+.cosmos-guide .guide-credits { margin: 0; }
+.cosmos-guide .guide-credits > div { padding: 0.65rem 0; border-top: 1px solid var(--g-line); break-inside: avoid; }
+.cosmos-guide .guide-credits > div:first-child { border-top: 0; padding-top: 0; }
+.cosmos-guide .guide-credits dt { color: #dde6f0; font-weight: 500; }
+.cosmos-guide .guide-credits dd { margin: 0.15rem 0 0; }
+.cosmos-guide .guide-licence { color: var(--g-dim); font-family: var(--g-mono); font-size: 11.5px; letter-spacing: 0.3px; }
+.cosmos-guide blockquote {
+  margin: 0 0 1rem;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 1px solid var(--g-tick);
+  color: #a3b0c0;
+  font-size: 13.5px;
+}
+
+/* The explorer's primary button. */
+.cosmos-guide .guide-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 42px;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0 1.15rem;
+  border: 1px solid rgb(155 213 255 / 0.3);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff12, #ffffff06);
+  color: #e8eef6;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  text-shadow: none;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.cosmos-guide .guide-action::after { content: "→"; color: var(--g-accent); transition: transform 0.2s; }
+.cosmos-guide .guide-action:hover { border-color: rgb(155 213 255 / 0.5); background-color: #ffffff10; color: #fff; }
+.cosmos-guide .guide-action:hover::after { transform: translateX(3px); }
+
+/* Links to the other guides, as cards. */
+.cosmos-guide .guide-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.6rem;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cosmos-guide .guide-links li { margin: 0; }
+.cosmos-guide .guide-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--g-line);
+  border-radius: 7px;
+  background: var(--g-plate);
+  color: #cdd7e4;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.cosmos-guide .guide-links a::after { content: "→"; color: #6f8aab; transition: transform 0.2s, color 0.2s; }
+.cosmos-guide .guide-links a:hover { border-color: rgb(155 213 255 / 0.3); background-color: rgb(14 22 34 / 0.7); color: #fff; }
+.cosmos-guide .guide-links a:hover::after { transform: translateX(3px); color: var(--g-accent); }
+
+/* Footer: the site's information pages on every guide. */
+.guide-footer {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  width: min(100%, var(--g-width));
+  margin: 0 auto;
+  padding: 1.4rem var(--g-gutter) 2rem;
+  color: var(--g-dim);
+  font-size: 12px;
+  line-height: 1.6;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.guide-footer::before {
+  content: "";
+  flex: 1 0 100%;
+  height: 1px;
+  margin-bottom: 0.4rem;
+  background: linear-gradient(90deg, var(--g-tick), var(--g-line) 4rem, var(--g-line) calc(100% - 4rem), var(--g-tick));
+}
+.guide-footer nav ul { display: flex; flex-wrap: wrap; gap: 0.35rem 1.35rem; margin: 0; padding: 0; list-style: none; }
+.guide-footer nav a {
+  display: inline-block;
+  padding: 0.3rem 0;
+  color: #c5d1de;
+  font-family: var(--g-mono);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.guide-footer nav a[aria-current="page"] { color: var(--g-accent); }
+.guide-footer p { margin: 0; }
+
+/* Real-star sky drawn by src/guide/guideStarfield.ts; the page is complete without it. */
+.voyage-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+.voyage-sky.is-ready { opacity: 1; }
+
+/* The voyage caption sits in the top bar, between the brand and the button, never over the text. */
+.voyage-caption {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(50rem, calc(100vw - 30rem));
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--g-line);
+  border-radius: 7px;
+  background: rgb(5 9 15 / 0.72);
+  color: #b9c6d6;
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.voyage-caption span:first-child {
+  margin-right: 0.6rem;
+  color: #7f8da0;
+  font-family: var(--g-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Too narrow for the bar: a slim strip along the bottom, with room kept for it below the footer. */
+@media (max-width: 64rem) {
+  .voyage-caption {
+    top: auto; right: 0.5rem; bottom: 0.5rem; left: 0.5rem; width: auto; max-width: none;
+    padding: 0.45rem 0.75rem;
+    background: rgb(8 12 19 / 0.94);
+    text-align: left;
+    transform: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .guide-footer { padding-bottom: 4.5rem; }
+}
+
+@media (max-width: 40rem) {
+  .guide-bar { padding-bottom: 1.2rem; }
+  .guide-brand-mark { width: 26px; height: 26px; }
+  .guide-brand-type strong { font-size: 15px; letter-spacing: 2.4px; }
+  .guide-brand-type > span { font-size: 7px; letter-spacing: 3.6px; }
+  .guide-bar-action { min-height: 34px; padding: 0 0.75rem; font-size: 11.5px; }
+  .cosmos-guide { font-size: 15px; }
+  .guide-plate { padding: 1.05rem 1rem 1.15rem; }
+  .voyage-caption { padding: 0.45rem 0.65rem; font-size: 10.5px; }
+  .voyage-caption span:first-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voyage-sky,
+  .guide-bar-action,
+  .cosmos-guide a,
+  .guide-footer a,
+  .cosmos-guide .guide-action::after,
+  .cosmos-guide .guide-links a::after { transition: none; }
+}

@@ -1,0 +1,833 @@
+{
+  "landingSampleM": -2569.83349609375,
+  "molaAtSiteM": -2459.408935546875,
+  "hiriseMinusCtxMedianM": -1.43113047337647,
+  "hiriseMinusCtxSpreadM": 2.8935468428614874,
+  "windows": {
+    "regional": {
+      "rows": [
+        1158,
+        4235
+      ],
+      "cols": [
+        98,
+        3175
+      ]
+    },
+    "context": {
+      "rows": [
+        11263,
+        15362
+      ],
+      "cols": [
+        11456,
+        15555
+      ]
+    },
+    "local": {
+      "rows": [
+        13057,
+        13569
+      ],
+      "cols": [
+        13250,
+        13762
+      ]
+    }
+  },
+  "regionalCenter": [
+    18.38,
+    77.58
+  ],
+  "sources": {
+    "dem": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/HiRISE/JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif",
+    "orthophoto": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/HiRISE/JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif",
+    "ctxDem": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/CTX/ScienceInvestigationMaps_JPL/M20_JezeroCrater_CTXDEM_20m.tif",
+    "ctxOrtho": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/mars2020_trn/CTX/ScienceInvestigationMaps_JPL/M20_JezeroCrater_CTXortho_mosaic_5m.tif",
+    "mola": "https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/megt90n000cb.img"
+  },
+  "files": {
+    "butler-panorama-4096-0.jpg": {
+      "bytes": 495755,
+      "sha256": "e29413066d5eb183ec03719f4bc6f37f988bb19299a53d7fa89f450ce88f60a0"
+    },
+    "butler-panorama-4096-1.jpg": {
+      "bytes": 437567,
+      "sha256": "f9f140952255eaf3947d54c454846a5523311dcbee1453f62de4df4516c9200a"
+    },
+    "butler-panorama-8192-0.jpg": {
+      "bytes": 1014725,
+      "sha256": "fa93fff8438d0425a50301a9ec9ce3df133485b6c93dfd2a4572403ea138d3e9"
+    },
+    "butler-panorama-8192-1.jpg": {
+      "bytes": 949682,
+      "sha256": "bc0a4db149f215dcf5e527c7e9d48dc2641f3e2f62c84be0a663fde90157d73d"
+    },
+    "butler-panorama-8192-2.jpg": {
+      "bytes": 797213,
+      "sha256": "da28c631dedef0edff5a15d136fa6750115e2072b2eb6c522725708ae696a5c3"
+    },
+    "butler-panorama-8192-3.jpg": {
+      "bytes": 744067,
+      "sha256": "f999310ad101a546301feb2baebe6fe97a29cc3f65de0e3ab1135e12d119d6c2"
+    },
+    "jezero-context-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "f9df8ba0d51c6a14e93a35b537933d728bc388cdfa877b9f9b705c78a222612a"
+    },
+    "jezero-context-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "11cbc0485c2b193498af0a06ecdfd95c277bdd495c22f23558efa041725727a2"
+    },
+    "jezero-context-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "82bbc8455883e73b0049a7d1a704b2e04873282a8d9c83da72c6c92499ec69a9"
+    },
+    "jezero-context-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "364080b36f95793f00e38ba7ed671c25b0d5a3152c4b4757d88257add067c32a"
+    },
+    "jezero-context-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "65adb29843a4118dda98a5d7a2be22e4ae5fcefbcca89269e513194f99a5188a"
+    },
+    "jezero-context-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "64d991b90c1206da803e6a8e987b689333655a91d4f7e5338381a5a982f060ef"
+    },
+    "jezero-context-0-6.f32": {
+      "bytes": 66564,
+      "sha256": "be5d605bf12a04522afdf700fe08dcaaf732783f03c09e6818bba402d457dfbb"
+    },
+    "jezero-context-0-7.f32": {
+      "bytes": 66564,
+      "sha256": "35b12cd2e5428c26559beb81b8b82142d4f34bb9279fdd11c96800068558832f"
+    },
+    "jezero-context-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "9af5f5bc5d34b97a01019562364fcccb49c49d67b81c7f0c2c51e989ba002538"
+    },
+    "jezero-context-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "0efab4ecc2d61f0083504f34e33158ed92bfa845f03d95421fd2813e60cb0810"
+    },
+    "jezero-context-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "9bf68aff9c0b726de85bdc4e7b2efd0918b005f09184cc2ccc4fd3af7e283497"
+    },
+    "jezero-context-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "245b17cb523b8dc198d77f981c295546ba7aef09811847848ca42d2f1082c6b8"
+    },
+    "jezero-context-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "26aebf79eeef3cd0ad91695a8c512604a1fee52a83a24f6248cd832d38b64048"
+    },
+    "jezero-context-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "ed3b513ea76fe194549960c10ddff0a0d6b468714a9911c633b61afcdf7708b1"
+    },
+    "jezero-context-1-6.f32": {
+      "bytes": 66564,
+      "sha256": "743edb4fcc9150b9193b8b82659d1505f0c751517deb7c6bd01e371ccf126178"
+    },
+    "jezero-context-1-7.f32": {
+      "bytes": 66564,
+      "sha256": "298a6a9336b1f7c831ff6cf381e99a9cb35f8986f7ec3c10295c61e1f3313c95"
+    },
+    "jezero-context-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "14639c4607a4b08bf18ca2dd2b6d0aacac193bdbc9a5ca2002bac59695bee674"
+    },
+    "jezero-context-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "131af09adbf6bf24d8b89561928ec95d76131dbc8381dcd8b167d1f0f27ed7b1"
+    },
+    "jezero-context-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "8d3a92b9f5978c964ade0507440c30cd601901c9f7b6fc7e5e94d39022e73de2"
+    },
+    "jezero-context-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "1170b1f72f701b12c975473dc1e74f2567f7ea25d94b13aa34544a8fa37ce903"
+    },
+    "jezero-context-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "7a89e191562a509427dcb2b06657cb381fdad91cbade84a16b1e6b0921a33448"
+    },
+    "jezero-context-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "0cea76b300918c0cac1e8894dfedf3050d347ee7bf67db0204841555ecc020b0"
+    },
+    "jezero-context-2-6.f32": {
+      "bytes": 66564,
+      "sha256": "d0b7edb292d06bb7d6ffb5fa7c1e89a8a573fb3f0f087f9cd1c5b5c6d5dc4f15"
+    },
+    "jezero-context-2-7.f32": {
+      "bytes": 66564,
+      "sha256": "107f277ee270f89f6be633797afe5556412f972b920eff0c4d21a8ffa5171e3f"
+    },
+    "jezero-context-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "06703edbd0e4ecee706a2569ceb56e26e789e9bd2b5896da69a404df836f9104"
+    },
+    "jezero-context-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "4358f40ba541a401eb64d6d81da944b32a87a0914fc55e8b1896ccbdc7452739"
+    },
+    "jezero-context-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "fb4c80329b63b76f46a4d73744e2005e07b0f2bbdaa4d82fd605a1b7b3561dce"
+    },
+    "jezero-context-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "cc6aa628f3704c7efc463c3fc26d50931fe71fe9d28fe04055579819de4402ef"
+    },
+    "jezero-context-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "e832ef64829da72b0d81cb2fc526cc553979c33b0a7c23f6c812247394d48446"
+    },
+    "jezero-context-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "ff55f054615e463299f5633be95805914031f2feef6c900353a040ed41e1fdcb"
+    },
+    "jezero-context-3-6.f32": {
+      "bytes": 66564,
+      "sha256": "940ad5b5221cde76a1e1c24e0d78d6bb81774d8f832f67660cdd4005ce6ab50b"
+    },
+    "jezero-context-3-7.f32": {
+      "bytes": 66564,
+      "sha256": "40561355f2238b5298a961b3b78618a73342c8910110a6ede931406c1c741780"
+    },
+    "jezero-context-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "207d0d4fb01f7d1257b65790028ce7ffcee33a00756d4776d0a8c71f296afd46"
+    },
+    "jezero-context-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "542f2cad742a50e2c45d59f7ef477c5c2fe3e7fc194f365a301564feb4b0fa75"
+    },
+    "jezero-context-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "36604f062b0349676efe91c2b38cc356a106bedee58f7f2400ef59111b8871bd"
+    },
+    "jezero-context-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "58aeb8b2fecd6510b2f0d40ab98b0870634c3668e9e665219439e20d94892201"
+    },
+    "jezero-context-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "ab4f059709591f5b82764207a72dd88c939a738c2c78a1a00e76fd4de70d07dc"
+    },
+    "jezero-context-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "6c0682e83191c35d2eb028eff1bc4dc5d4c34dab50bb24e1d41bdc95cbc1e3fb"
+    },
+    "jezero-context-4-6.f32": {
+      "bytes": 66564,
+      "sha256": "942d4d782e8bc18f4e68ded013650b4e792813cf8b12d7e4efad626713479f8a"
+    },
+    "jezero-context-4-7.f32": {
+      "bytes": 66564,
+      "sha256": "8870365f822c1dc42fac8cee4e4ae746dbd5c09e89ff4683813b078c9cfe0193"
+    },
+    "jezero-context-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "9d01b8ce66ffba91ac53fcaa99426131b89b79e11d74a3f0102006ca39618c7d"
+    },
+    "jezero-context-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "7abe189914da37c13b7f5cf96c652f47dbf24f681acf747230d97de5aa18d727"
+    },
+    "jezero-context-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "a747cd9c025358a433eeb1911c23acfd9f89169756c7f583879be3f4eb4ded9c"
+    },
+    "jezero-context-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "2791955d53c6ec3b71a2aa0ca320d6245fa246016090b3441b5b1706dcc2e4f5"
+    },
+    "jezero-context-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "b5cf87b37a22e5185fc845bb2cf2a8cbf94d126b3c8a4662b7ad112336b130fd"
+    },
+    "jezero-context-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "83964152bf5a4e580ef316b5726cffbdf346c500ea1ae44728b40522972a8f21"
+    },
+    "jezero-context-5-6.f32": {
+      "bytes": 66564,
+      "sha256": "809f0d554d20a698898f00193b42834a54ce9b058d30d69623abf3c52fa29f88"
+    },
+    "jezero-context-5-7.f32": {
+      "bytes": 66564,
+      "sha256": "593ad9dd4218d20b7e5d89e7cf0810eb7fc81e294764624b85012e2d38b9f0e9"
+    },
+    "jezero-context-6-0.f32": {
+      "bytes": 66564,
+      "sha256": "34ecbf1c28bf07693d19e39886ffae644f7a17ba3670aa5f9893e945b4c5b4f7"
+    },
+    "jezero-context-6-1.f32": {
+      "bytes": 66564,
+      "sha256": "bc667258e9043f94d79a1d3999c00d724d4f46805389f92c45e03d4347246e46"
+    },
+    "jezero-context-6-2.f32": {
+      "bytes": 66564,
+      "sha256": "a2e19942815c4cbc90169b22e1c38f3c24bc14afa4ac7b33e3ff7a3d0a570740"
+    },
+    "jezero-context-6-3.f32": {
+      "bytes": 66564,
+      "sha256": "155eeff0692c6fdbf811b752851c7fb56624759f5a401c3db3cf57b1fc12081a"
+    },
+    "jezero-context-6-4.f32": {
+      "bytes": 66564,
+      "sha256": "5d58301abde4e0beb73501d01b32eadc59d3c06bd2b6428fd16c927754e0f102"
+    },
+    "jezero-context-6-5.f32": {
+      "bytes": 66564,
+      "sha256": "4d547d4aaea29d77ea5e09c754eeb1f7785164676f05348f7f73e0be3684cec4"
+    },
+    "jezero-context-6-6.f32": {
+      "bytes": 66564,
+      "sha256": "5dba14d1ad85d57e708649622988f480f061b4970e3c0efb546b1dd739a099e3"
+    },
+    "jezero-context-6-7.f32": {
+      "bytes": 66564,
+      "sha256": "825570dd14cad3b5bea135d33dceeb0c09b012fe5b3832664105b918fe02764b"
+    },
+    "jezero-context-7-0.f32": {
+      "bytes": 66564,
+      "sha256": "8432ef47b1883bea88a8882753c32ca0ad4dfad3f0c9a4c5d66f871ff63676e5"
+    },
+    "jezero-context-7-1.f32": {
+      "bytes": 66564,
+      "sha256": "3906eaa76b8c3eac47bf558f5b3e0208bab0bed56e1e8a0038acf87c0f019a6e"
+    },
+    "jezero-context-7-2.f32": {
+      "bytes": 66564,
+      "sha256": "429e8ebb86015e915f89f32f4cd406113a82a36efb78157ecf14b31c6f3b236c"
+    },
+    "jezero-context-7-3.f32": {
+      "bytes": 66564,
+      "sha256": "7b4845ae0595eee1c8a4d1d7ef037282f660a8bc17693c2a58a2c91a9cc07fe1"
+    },
+    "jezero-context-7-4.f32": {
+      "bytes": 66564,
+      "sha256": "cc1308a9333833355c34832558d47b77ea8af5c7461f0d0bbd222a2d15a3a67b"
+    },
+    "jezero-context-7-5.f32": {
+      "bytes": 66564,
+      "sha256": "eb39fbd727b0342fa4a490a99f59f11c5eeacb4fb5e54efdf569a30dedee2667"
+    },
+    "jezero-context-7-6.f32": {
+      "bytes": 66564,
+      "sha256": "b0975874f4c49fd30ed7b77220bf1094f7112af3bea96bd04f94167952b01ae4"
+    },
+    "jezero-context-7-7.f32": {
+      "bytes": 66564,
+      "sha256": "f7a9d6c800b4717f341fb34660b7e51b3822b318adb98eae9a8eaa8975cb1a5d"
+    },
+    "jezero-context-image.webp": {
+      "bytes": 572442,
+      "sha256": "45607df70a11e8720a800dd4f4b308acab36cdfb625859ffae1f4db697bb5b68"
+    },
+    "jezero-local-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "3b63a78966c9488fa4d1d17cfe9688941c2dd45c1dab017b6d2c1ccbd152e7e5"
+    },
+    "jezero-local-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "af4f52ed91707b88f42a03e30fe3687bc7adcd893f28b35fc18e4796e1e2a380"
+    },
+    "jezero-local-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "b73036f7a6038e075f3bdcf0989ec1be8f62fef533f252f2da246665cdd90fe3"
+    },
+    "jezero-local-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "213ea44ffd817ae1bf74419006124b7f0b1da4743321baadab7429e7cc04e827"
+    },
+    "jezero-local-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "38d9cbc9be2251e808e50c3e0067a6a7f774c0c83ee7280e28a97053c8cfc265"
+    },
+    "jezero-local-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "3563a3eeecca61397ccfead7ad250cdd66f8dbc0279e66e297d1bfb30971a733"
+    },
+    "jezero-local-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "ecfb0b04fa2bdc8ac92e8bcf927331c1861d83b2c0d37e25c604bafad14f623e"
+    },
+    "jezero-local-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "5020e80bd5996f2e112c47732ef63884dedc02e13d9a4d2a94d170edf4922dc0"
+    },
+    "jezero-local-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "8f25f950b856cedb50a0b11f9b6a41c25373d77d63603035ebeead93d9ce4792"
+    },
+    "jezero-local-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "d1a63639db7dce19bb822a6b9c540241a2bbc7dc7c47e67a9e18c5e54d243b97"
+    },
+    "jezero-local-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "6004564f8fbdd490355d2733ab106210e8c1644977386153c5b1ab4660c9c18e"
+    },
+    "jezero-local-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "17f6169635c6c69e26b3c7da8c4b82f05bc3d4fe0ea3fa2fd979cc97d5481e74"
+    },
+    "jezero-local-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "110c02fcb16dcee21d11e1d192910490f32328dc65768c55abb854f7a3ac9bce"
+    },
+    "jezero-local-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "255572fe44664b9be4906eef449c3d7e6c4d38d7951d4e3edf4e4f98f863f4d7"
+    },
+    "jezero-local-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "b5db30caa15b19fce543b4ab6eb6281b0918c5080d12eb13bbbb1d527b1d0c8b"
+    },
+    "jezero-local-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "3876fa750a566e40c19343d1826205434eb6aa4124038df598b0a9016d7b56dd"
+    },
+    "jezero-local-image.webp": {
+      "bytes": 293570,
+      "sha256": "b1d60b7b501b137617972e59fce821a3a2afd8487bfbe13ce83a2b2ea30fb476"
+    },
+    "jezero-regional-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "9669519e21511d091584804e553c239088670568f6f504512facd3aa56f248f4"
+    },
+    "jezero-regional-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "262628d5e55c7ffc37127453e1c77cdb427fdda5f283878d5f299e7cf961fa75"
+    },
+    "jezero-regional-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "ccdd2e39005984e50ef402a5fb880e95e6090eb5eb1e410458f07842feeceb3e"
+    },
+    "jezero-regional-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "07999722882133dad75a52752b0e7b60cad8b99d89c24a91e1e0853f546848ec"
+    },
+    "jezero-regional-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "5136a5457736d6c14d24720d726067442c9d11b82ffd33cc4942825381f1e891"
+    },
+    "jezero-regional-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "8590bb0aa2bca7dcf4a0c14cba66ee078fb189be4ae6fd4cccba7927d9866e14"
+    },
+    "jezero-regional-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "e610c72204b7ac4936acde6ae435616ae45118fe10ecb578d66f0cd76138ded0"
+    },
+    "jezero-regional-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "7b6268085dfae9bd242c561f20820c14e6ab22b8180922213a282ebe52cf357c"
+    },
+    "jezero-regional-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "9547283da489231a5f55283e0e77456976b5618c0bfabaa3c1f98111f03746d4"
+    },
+    "jezero-regional-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "c5453a4548c17ce6751bb9ba09ddd4628d8da951cdaa7d066ad7db07e90a6ee4"
+    },
+    "jezero-regional-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "d55caf3f511db70114775bf452469de73e24f206b9381948be755bf2affa35eb"
+    },
+    "jezero-regional-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "21155d20729595740c0adbd0d7c878a343011a7a0fb7495e6bb7e4b143db4c5d"
+    },
+    "jezero-regional-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "95a0216331a3e6c564986dc82c5f4b08adf83d0e55be76ab937e36dac06f02fd"
+    },
+    "jezero-regional-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "ee5cc51ab51627e02624bfeba84889fdae3762f07952241053979d2e1a775386"
+    },
+    "jezero-regional-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "10d678a5ba20a0a150ef78313701c729452c8858f7f79961a1ab539203337055"
+    },
+    "jezero-regional-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "a448dd62aff6a69b947f3584f433d2730bd01e885e0e63f1ab8c027a47029799"
+    },
+    "jezero-regional-image.webp": {
+      "bytes": 684212,
+      "sha256": "4d89ec465bfd66041e4ab149ac553c131a1a4b75117547996b470a2c5598ad70"
+    },
+    "mola-global-4ppd.f32": {
+      "bytes": 4147200,
+      "sha256": "22959b41d1e90e884af442416498493682221eede730dba22b10fd32836376e2"
+    }
+  },
+  "panorama": {
+    "fit": {
+      "leftAzimuthDeg": 132.5799999999997,
+      "topElevationDeg": 10.243741576312326,
+      "rmsDeg": 0.13947762494091126,
+      "inlierFraction": 0.8562666666666666,
+      "medianAbsDeg": 0.10081905164884564,
+      "runnerUp": {
+        "leftAzimuthDeg": 112.5,
+        "medianAbsDeg": 0.41280289536037973
+      }
+    },
+    "groundM": -2569.8336049802165,
+    "groundChromaticity": [
+      1.850224688258825,
+      0.8140935747371106,
+      0.33798485629075137
+    ],
+    "skylineRowsPreview": [
+      103.22,
+      101.7,
+      100.63,
+      102.37,
+      101.65,
+      102.38,
+      101.87,
+      102.0,
+      103.3,
+      102.06,
+      101.86,
+      102.76,
+      103.05,
+      105.76,
+      106.95,
+      106.81,
+      104.32,
+      103.13,
+      100.46,
+      98.21,
+      94.5,
+      86.0,
+      82.73,
+      80.7,
+      82.14,
+      80.7,
+      78.8,
+      76.71,
+      77.83,
+      75.8,
+      73.47,
+      69.77,
+      67.85,
+      65.12,
+      63.43,
+      64.52,
+      66.56,
+      68.15,
+      71.27,
+      70.32,
+      66.66,
+      63.65,
+      67.2,
+      67.1,
+      67.51,
+      66.43,
+      65.5,
+      63.33,
+      62.22,
+      63.83,
+      63.42,
+      62.78,
+      59.91,
+      57.97,
+      56.05,
+      56.17,
+      58.97,
+      61.62,
+      61.24,
+      61.4,
+      61.18,
+      62.33,
+      68.46,
+      75.14,
+      82.57,
+      81.98,
+      82.26,
+      77.77,
+      77.26,
+      74.42,
+      71.78,
+      67.6,
+      62.57,
+      61.53,
+      64.75,
+      70.23,
+      75.21,
+      75.61,
+      75.16,
+      81.45,
+      80.64,
+      84.65,
+      84.84,
+      85.16,
+      85.81,
+      84.27,
+      82.92,
+      82.43,
+      84.98,
+      84.03,
+      83.83,
+      84.27,
+      85.74,
+      86.83,
+      88.41,
+      87.65,
+      91.88,
+      93.84,
+      95.41,
+      95.89,
+      95.45,
+      95.57,
+      96.78,
+      96.98,
+      97.34,
+      97.79,
+      101.52,
+      97.55,
+      96.8,
+      97.56,
+      97.83,
+      98.4,
+      96.12,
+      96.67,
+      99.24,
+      102.97,
+      102.92,
+      102.31,
+      100.47,
+      100.21,
+      93.75,
+      99.88,
+      101.57,
+      104.99,
+      104.98,
+      104.2,
+      100.04,
+      107.34,
+      106.51,
+      107.54,
+      105.78,
+      106.66,
+      104.42,
+      104.76,
+      103.6,
+      103.71,
+      103.36,
+      101.84,
+      103.15,
+      101.95,
+      102.28,
+      102.42,
+      103.15,
+      103.46,
+      103.64,
+      102.47,
+      101.78,
+      102.16,
+      101.8,
+      102.0
+    ],
+    "horizonDeg": [
+      1.855,
+      1.45,
+      1.312,
+      1.163,
+      1.076,
+      1.028,
+      1.082,
+      1.041,
+      0.998,
+      0.897,
+      0.867,
+      0.861,
+      0.83,
+      0.811,
+      0.82,
+      0.849,
+      0.927,
+      0.822,
+      0.788,
+      0.742,
+      0.693,
+      1.01,
+      0.761,
+      0.718,
+      0.712,
+      0.682,
+      0.618,
+      0.712,
+      0.65,
+      0.579,
+      0.804,
+      0.755,
+      0.505,
+      0.372,
+      0.359,
+      0.34,
+      0.347,
+      0.332,
+      0.34,
+      0.243,
+      0.092,
+      0.124,
+      0.131,
+      0.201,
+      0.261,
+      0.328,
+      0.338,
+      0.56,
+      0.33,
+      0.26,
+      0.47,
+      0.399,
+      0.639,
+      0.612,
+      0.839,
+      0.94,
+      1.385,
+      1.621,
+      1.498,
+      1.324,
+      1.021,
+      0.656,
+      0.532,
+      0.5,
+      0.544,
+      0.306,
+      0.182,
+      0.169,
+      0.42,
+      0.374,
+      0.486,
+      0.644,
+      0.976,
+      1.07,
+      1.077,
+      1.147,
+      1.017,
+      0.693,
+      0.743,
+      1.046,
+      1.29,
+      1.204,
+      1.514,
+      1.815,
+      1.923,
+      2.116,
+      2.091,
+      2.445,
+      2.57,
+      2.553,
+      2.127,
+      1.937,
+      1.95,
+      2.151,
+      2.289,
+      2.153,
+      2.267,
+      2.454,
+      2.469,
+      2.661,
+      2.595,
+      2.753,
+      2.938,
+      3.224,
+      3.401,
+      3.635,
+      3.868,
+      3.943,
+      3.916,
+      3.72,
+      3.571,
+      3.357,
+      3.263,
+      3.312,
+      3.591,
+      3.867,
+      3.928,
+      3.6,
+      3.64,
+      3.652,
+      3.7,
+      3.878,
+      3.924,
+      4.044,
+      4.1,
+      4.007,
+      4.031,
+      4.078,
+      4.294,
+      4.519,
+      4.621,
+      4.778,
+      4.787,
+      4.525,
+      4.391,
+      4.246,
+      4.31,
+      4.273,
+      4.241,
+      4.256,
+      3.858,
+      3.463,
+      2.822,
+      2.294,
+      2.408,
+      2.193,
+      2.383,
+      2.746,
+      2.824,
+      3.048,
+      3.304,
+      3.433,
+      3.967,
+      4.229,
+      4.269,
+      4.005,
+      3.553,
+      3.084,
+      3.012,
+      2.92,
+      2.888,
+      2.433,
+      2.51,
+      2.278,
+      2.107,
+      2.103,
+      2.09,
+      1.995,
+      1.968,
+      2.016,
+      2.099,
+      2.002,
+      2.107,
+      2.18,
+      2.203,
+      2.198,
+      2.159,
+      2.022,
+      1.883,
+      1.752
+    ],
+    "source": "https://mcz-images.sese.asu.edu/Mastcam-Z_360_Butler_Landing_1_Sols03-11_R0_natural.jpg",
+    "sourceSize": [
+      30000,
+      8333
+    ]
+  }
+}

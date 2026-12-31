@@ -1,0 +1,551 @@
+{
+  "rimCrestDiameterM": 1197.3,
+  "meanCrestM": 1732.6486669094002,
+  "floorM": 1562.43310546875,
+  "depthM": 170.21556144065016,
+  "plainM": 1683.0525737707628,
+  "northCrest": {
+    "radiusM": 582.0,
+    "heightM": 1719.2200255312368,
+    "latDeg": 35.032428194953575,
+    "lonDeg": -111.0225
+  },
+  "landing": {
+    "id": "meteor-crater-landing",
+    "label": "Meteor Crater \u00b7 north rim",
+    "latDeg": 35.0324282,
+    "lonDeg": -111.0225,
+    "radiusM": 400,
+    "desiredResolutionM": 2,
+    "headingDeg": 180
+  },
+  "landingHeightM": 1719.2200255312368,
+  "globalAtLandingM": 1683.5685219417544,
+  "imagery": {
+    "regional-audit": {
+      "url": "/terrain/earth/meteor-crater-regional-image.webp",
+      "observedFraction": 1.0,
+      "meanLinear": [
+        0.2913,
+        0.2168,
+        0.1295
+      ]
+    },
+    "context-audit": {
+      "url": "/terrain/earth/meteor-crater-context-image.webp",
+      "observedFraction": 1.0,
+      "meanLinear": [
+        0.4483,
+        0.301,
+        0.1958
+      ]
+    },
+    "local-audit": {
+      "url": "/terrain/earth/meteor-crater-local-image.webp",
+      "observedFraction": 1.0,
+      "meanLinear": [
+        0.4741,
+        0.3655,
+        0.2704
+      ]
+    }
+  },
+  "files": {
+    "meteor-crater-context-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "b6f9095832a26036f26704c6affddeca3fd973d982d69afd22f8922ab383a896"
+    },
+    "meteor-crater-context-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "7c7c521eb3fe994ec4352e0e3e6bfa1744425dbee6a5b344427c3b869af99407"
+    },
+    "meteor-crater-context-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "c053a970210d4c86eb3b23bad5d1748f3fb7d1e2a9a10a77a6c44fa9ebdc77bb"
+    },
+    "meteor-crater-context-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "d31bd0e8fd4c33fe6f2bde8fa30b6ccfa2b620d23a968070bc0bc990bc098a68"
+    },
+    "meteor-crater-context-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "0d312b1a382cad57f02de78eed73bb93c33530266c6c74eae6712f162c6b491c"
+    },
+    "meteor-crater-context-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "c461b2777950e4a08762522b575327b2a4e84f004211b268a596993aab06f333"
+    },
+    "meteor-crater-context-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "6c2bd970024e3883b07242e0f3cd76d97d9738eb3caaa26076bc6be3bdd29337"
+    },
+    "meteor-crater-context-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "8410735502dc5ca6d53b9b6921d6f175288399f076b68f47ad61fa57785f1688"
+    },
+    "meteor-crater-context-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "0c6c932c45ece6ad390b04415a52ba7e84691b56d05f21788d329cd3915da8b1"
+    },
+    "meteor-crater-context-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "ebc140ade0f068aad644502ab84039efc7a95215bc81e9807192e63dc6e74250"
+    },
+    "meteor-crater-context-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "d12a5b6f17f18ebff844ccd1f5cee6d4ae90415c951d295431488e3756bb4890"
+    },
+    "meteor-crater-context-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "f5c0eb53e2be62689f6199566a31adb5744ba375fa61a108b9321a6165dce7fd"
+    },
+    "meteor-crater-context-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "ea73deea7c817a222590c61600353ba4c7ae872381527bd9264812d5196a0b4d"
+    },
+    "meteor-crater-context-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "8efe557ed77b4a20d92524d8b06c1382fc4e4e74a71d35095d65e434b290a644"
+    },
+    "meteor-crater-context-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "9311ac77bbdc318f9a940b8b8047f1f753615615acd72c95773c7259f2103547"
+    },
+    "meteor-crater-context-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "54e172d6c952dbf45e720b10ed461782a0b82ef3f09cfee3caab8c424c9fa373"
+    },
+    "meteor-crater-context-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "1038b08da8229731d0fb385133f2079d758a99ee0010e276381bfe753dab6c74"
+    },
+    "meteor-crater-context-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "570a4495ed372b6c9982ec60fcf87085d1eb81381a478d4d848d74a3d1c565f5"
+    },
+    "meteor-crater-context-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "31cb7c3f4a3957f4634d6c1d745fd65a81430eb365fc22a51948ed358d4f2dad"
+    },
+    "meteor-crater-context-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "eafc00f5c88eb969120a6f6c5bcdec154a0b96e1af7b4284ba92110095ea6bb1"
+    },
+    "meteor-crater-context-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "968b91cbbddf3581b413f8f57a49db77c3aeefdb41e96c28d6ab12c862825a48"
+    },
+    "meteor-crater-context-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "07aa5d43cc3d6121b4f93ebf012908614b58a2df01b7273941a91cc6b01ff0b5"
+    },
+    "meteor-crater-context-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "4163cd60fbaca8651793e30237add2d2d8e7bd2747433d2a777b492057efff33"
+    },
+    "meteor-crater-context-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "9ec588f4acc3a2020bac0ebf9a2b268026e5b55b3ae934a4ef9a157ca3261d54"
+    },
+    "meteor-crater-context-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "488313af9813803bbe913496c42e4205a9072d8bd14667f3efcf02866e2baa1a"
+    },
+    "meteor-crater-context-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "b2b60f7f3fcb828993298332555e6e9e1574064751b13fe0b93082746fbd9dca"
+    },
+    "meteor-crater-context-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "83cdf3ee24498900fabb61aba47205dc26685c878ef99e4a3a26375b10849567"
+    },
+    "meteor-crater-context-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "362ee432866bf389c3f4d5a002e5751a1786bd9cc995545fd305433f4212c2e7"
+    },
+    "meteor-crater-context-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "6a1644bb22efc4d2d76fef482e3f205821af570ea18e9885e54dc1c1b405ce17"
+    },
+    "meteor-crater-context-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "1571a2858e24c3774b80940cc2dd561cb549b2e27cbf9317aa0dfef095f412fe"
+    },
+    "meteor-crater-context-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "b96e5b42626c006160f58331386f3a8da37eba9bb680cb8be672582c1e7ac5eb"
+    },
+    "meteor-crater-context-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "c44177e8368c1fe78298ca415ae6676aba1587ff3320a25205c74a20e1339589"
+    },
+    "meteor-crater-context-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "7f0ea1fe1b591a5dd491919f2d009e0d6625148736d3bb0903836d2ee6e50237"
+    },
+    "meteor-crater-context-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "b8fe582435e3849f7ea6b2c6dc44ef5c9a104a634cab6fa69814349c2ef6e60c"
+    },
+    "meteor-crater-context-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "171df787815e015cb996465c98ef5638188a41149ddc926b7d8a40cb28bb6301"
+    },
+    "meteor-crater-context-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "3f6b27aa583f1c4d96c51e02f1669b72fcba718a67da184d3571e3db8a2dc320"
+    },
+    "meteor-crater-context-image.webp": {
+      "bytes": 335922,
+      "sha256": "584c416ebdf58a123f514bf0694e4e9cb49924d32b24856da5ae996d3b32f8c2"
+    },
+    "meteor-crater-local-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "7481d68bfc75e7b3e35c1421c68140aa89795db10d49debbfcaa4f13aea7bec7"
+    },
+    "meteor-crater-local-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "cb8d446966cf5f31841427474ff3dbe39c3b37b940e65708a656e4b3d10eefd4"
+    },
+    "meteor-crater-local-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "47f45dd7742d5c94afea19eaeae6baaa00f5a7c6fe1c241a4cce0ab0e8f41a4b"
+    },
+    "meteor-crater-local-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "f2e5765356b97aed30a0bad91d2714598438290a99f70c26862cc829b4be57ed"
+    },
+    "meteor-crater-local-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "3113d19c7bb60e14ea1f787b90f5d8c5c5394c7e09c9b27a42814ba439a9a937"
+    },
+    "meteor-crater-local-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "2eb96307dd30f981c2638e7bd8b7021a3aa42df1221db55546261ff3b44abe4b"
+    },
+    "meteor-crater-local-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "49b7cbdb797960bdc42049b20efef6a48b8b781d6e56d0961d40a9f37f889059"
+    },
+    "meteor-crater-local-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "3216ad1df9f083c9300f4c10ce9021fb9f3591586fe72fa3d28610c7bfedcc18"
+    },
+    "meteor-crater-local-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "c5eda2acb9fb8648195722c3304b041b7f77d8659e9f5bb2e41d8a19e0f54f4c"
+    },
+    "meteor-crater-local-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "e5c4960010d109d28688f9969b8400cddfeeba9abb4d230a4473842cf2965b49"
+    },
+    "meteor-crater-local-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "23a3f506c7d2d8c63bd45ff237912eeb26bc5ee09b54e9a588dccbb1a3a3aa88"
+    },
+    "meteor-crater-local-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "2ef0ebddcffe24673cabf8c242f06588b696666c79ef9babeff5fc92d385b83f"
+    },
+    "meteor-crater-local-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "9cebd47de8b7072181126858a07a08dee730f632fc866c1a1419decb44c8abf3"
+    },
+    "meteor-crater-local-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "2e9baa762226dc95e90c10a78fba8fba38e92f89cf1c749370205b3493d68237"
+    },
+    "meteor-crater-local-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "043a7f0833dedfa17ce99ce31a0052dfc9966539f15145a4cc0da3f4a062b248"
+    },
+    "meteor-crater-local-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "6fb6112bf75b36b63e7f33b417cf9bf3e75400ee5c3865e03516d879c5856fb5"
+    },
+    "meteor-crater-local-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "c1d1cc156e423361f6190a4432c6da21f1a930ca8e3a2fd85b2ad67e4317b9b1"
+    },
+    "meteor-crater-local-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "d57fd593ef42b1564a718bddd2696f872cf76f6a0bea473021d3f5ecb1d91de2"
+    },
+    "meteor-crater-local-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "7511bf415e5a2c6629b76d9b1133cd4d017b8b1c2b7b28a9bfccd0d8e825a3b8"
+    },
+    "meteor-crater-local-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "35997731d3f48ab484c21cec1dd3c207d22889abb109359f48f81424edfbe9a6"
+    },
+    "meteor-crater-local-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "bae28201c95982db29ef86b7a4785b9758d858bfd5f648285b59bffdd253b6a2"
+    },
+    "meteor-crater-local-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "bb8069eddb8a4110fa97b0cd72634a6d56d324c5f11e1277ab11608d1c958d9b"
+    },
+    "meteor-crater-local-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "6deb4fe73b7326231fd699c4d3c2f64ac950188b411acb6c7c368eaa814fb8bf"
+    },
+    "meteor-crater-local-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "e53a50e0734c53aa836e7687161ddabd5fea17d043fdc1ff79da499a6356f070"
+    },
+    "meteor-crater-local-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "35fcced02b077c13e525b67911d585dba92244921233eca44713c30834a68cac"
+    },
+    "meteor-crater-local-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "d966bdf3c0b1f021936ac98d761fe551d69414ed5eada48f104aafc65b1b5263"
+    },
+    "meteor-crater-local-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "df12f9dc3c5087ad025b19bd4def85c7a06d835a22f2478c12baa48fea9aaf8a"
+    },
+    "meteor-crater-local-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "fa566640b9cbe07faf022f718044f39af5c9ea3c1f33b17e8ca2fd8b08e3ddb3"
+    },
+    "meteor-crater-local-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "3d13479fb64c19ecc88ef6c0470520ed24b1e3d25ec116edd51a1e8bbcb3e586"
+    },
+    "meteor-crater-local-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "03f078b17b613cbea2ad573000ca108c16c27c638a18ae17c510776e525a3a6a"
+    },
+    "meteor-crater-local-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "ce3c0af321a64528346f69ee076d5b245241d9e6b75cd1937f107fd46d474650"
+    },
+    "meteor-crater-local-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "0de1e2aea387094511ef3d27a3db8c63a0d71e1166893afa81efe2742500ca01"
+    },
+    "meteor-crater-local-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "78a4c8341fc82c9739cb79b9ec9407b66cd43ad0a167a7b1802b7fc0fdfcdeb8"
+    },
+    "meteor-crater-local-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "3448f0019ddd7bbc884e40543c1e95c01a1f43cf4d1d33f779b80aec4f36ccf7"
+    },
+    "meteor-crater-local-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "05fa4476ddb4770be17c7c8dbf0b4e8da85a4eff5264faa6f220ca4baeda4a56"
+    },
+    "meteor-crater-local-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "d19e2952053b196e99ad0b458da83f49fa4997a8b29f300cf03e349955ea080c"
+    },
+    "meteor-crater-local-image.webp": {
+      "bytes": 1044848,
+      "sha256": "a9da4b14d762e339889d09eb6d6e291aa0d5739464b03c73c88671fce6008db7"
+    },
+    "meteor-crater-regional-0-0.f32": {
+      "bytes": 66564,
+      "sha256": "4c76431295bd809bf3265bb9853d3e76e0053287b031bac1b9cdde561a5deb18"
+    },
+    "meteor-crater-regional-0-1.f32": {
+      "bytes": 66564,
+      "sha256": "60025c3f84de658b2c7a73d14d3fddc18f0496718304bdf638f399883ed6a1be"
+    },
+    "meteor-crater-regional-0-2.f32": {
+      "bytes": 66564,
+      "sha256": "8c112424dacb61cb3b2ab24fe27ee358e9b9f8c27bd4a9db4662b193902ae428"
+    },
+    "meteor-crater-regional-0-3.f32": {
+      "bytes": 66564,
+      "sha256": "aa55c70e3fd0f4292c74d3a6b4716d5773b87de1abe3c8da238c23ba74e8bc0f"
+    },
+    "meteor-crater-regional-0-4.f32": {
+      "bytes": 66564,
+      "sha256": "83eda7340706d4fd2aedab47f54e6179530cb5056aa170116797e6c810de7359"
+    },
+    "meteor-crater-regional-0-5.f32": {
+      "bytes": 66564,
+      "sha256": "07f080c0a940c26f310857ac04c4facf85017b7b0f7f1398c785a282492c70e5"
+    },
+    "meteor-crater-regional-0-6.f32": {
+      "bytes": 66564,
+      "sha256": "0e9b77d48fdab8bf5b6cdfa84a398242483727971461020a1d7748633d53654e"
+    },
+    "meteor-crater-regional-1-0.f32": {
+      "bytes": 66564,
+      "sha256": "f990404001aa3f17342733a61e80ac2eea5f09b451a20f6aa423618307f26417"
+    },
+    "meteor-crater-regional-1-1.f32": {
+      "bytes": 66564,
+      "sha256": "580155675a290bd53e8528f78300589ee47f991d460de8da947ae5498821c06f"
+    },
+    "meteor-crater-regional-1-2.f32": {
+      "bytes": 66564,
+      "sha256": "3d5e1e891230f619bd64121dbe234d39b694d4905ec7680fc816deebd7e1076a"
+    },
+    "meteor-crater-regional-1-3.f32": {
+      "bytes": 66564,
+      "sha256": "82fa68b36958b015b29088c23000b3f42a096616280c2af74a4379042fe6bb51"
+    },
+    "meteor-crater-regional-1-4.f32": {
+      "bytes": 66564,
+      "sha256": "dbbd59e3aa809e990b0379badd4e18eda9facc38f750205e5447726619656c33"
+    },
+    "meteor-crater-regional-1-5.f32": {
+      "bytes": 66564,
+      "sha256": "856b8d475db6d3ab6eacc5096fb6868fe5a4549df15682a8827515d31b6b8732"
+    },
+    "meteor-crater-regional-1-6.f32": {
+      "bytes": 66564,
+      "sha256": "0ac945bd8be0627635deb0e01f4d96d52300042ede855694ed3868d907540dd2"
+    },
+    "meteor-crater-regional-2-0.f32": {
+      "bytes": 66564,
+      "sha256": "c6ef414da69c0ffd421b19bce5ec8d85f33e823f5409942f8692111dad270785"
+    },
+    "meteor-crater-regional-2-1.f32": {
+      "bytes": 66564,
+      "sha256": "fc91f8748004f3a3c97ec7d1a6c5a9d8f986060853b81c97801bf336447ecc56"
+    },
+    "meteor-crater-regional-2-2.f32": {
+      "bytes": 66564,
+      "sha256": "1a5b592512b65c748f1796a177d0672d9d75eefad8804f34505112d01d798a24"
+    },
+    "meteor-crater-regional-2-3.f32": {
+      "bytes": 66564,
+      "sha256": "a71c32846b47fa0f0d85e935c465d9db0df482fb251711d5e1717064b100db88"
+    },
+    "meteor-crater-regional-2-4.f32": {
+      "bytes": 66564,
+      "sha256": "38a88d27cd303255f1cb02703262ffcd1d6279014fc39d3fb585b05050543766"
+    },
+    "meteor-crater-regional-2-5.f32": {
+      "bytes": 66564,
+      "sha256": "b3b2367c883980b930be9351a2f5f933a1db26b0e9b1feddda2bf256e34c27ee"
+    },
+    "meteor-crater-regional-2-6.f32": {
+      "bytes": 66564,
+      "sha256": "a70c7f4bd131eaab3216f4fde4cd085e91a78dae41dfeeb9fd38960520b0c3a6"
+    },
+    "meteor-crater-regional-3-0.f32": {
+      "bytes": 66564,
+      "sha256": "696f0e6607c61ebe44af463b47214c3539b5f7454a1558f8cf6702019165fcb9"
+    },
+    "meteor-crater-regional-3-1.f32": {
+      "bytes": 66564,
+      "sha256": "b0fc67a565ae44099f48af1515cb99bca58cd427d109f13d33370b18f52c58b1"
+    },
+    "meteor-crater-regional-3-2.f32": {
+      "bytes": 66564,
+      "sha256": "9f4b7e2b424e592d080ee2791e4da669c0c052c2576ab2b152fbedc39dcd2721"
+    },
+    "meteor-crater-regional-3-3.f32": {
+      "bytes": 66564,
+      "sha256": "a554777f13cc2211f58fac4b2a77866ede3d1056c83664716303c7136dad48e0"
+    },
+    "meteor-crater-regional-3-4.f32": {
+      "bytes": 66564,
+      "sha256": "bee514c327704bf7066c9f2571a496af1e5ff6323ce1b062c1b33052a418eb69"
+    },
+    "meteor-crater-regional-3-5.f32": {
+      "bytes": 66564,
+      "sha256": "a79d31d398486d78543a3b5a5605430609eb891db1cd31d8857853afd912f10b"
+    },
+    "meteor-crater-regional-3-6.f32": {
+      "bytes": 66564,
+      "sha256": "ad76eb6266bb0137736b96f1b60d125d98bf0d2d5613691a5187069399131591"
+    },
+    "meteor-crater-regional-4-0.f32": {
+      "bytes": 66564,
+      "sha256": "9f7da780affd52d80166e8c1856270a564e00ffe086627c3b5557c35248fc84a"
+    },
+    "meteor-crater-regional-4-1.f32": {
+      "bytes": 66564,
+      "sha256": "dea4f9f1f509052924f3e0c0dcf3541808b00b833496c745e0b6d648c8fec736"
+    },
+    "meteor-crater-regional-4-2.f32": {
+      "bytes": 66564,
+      "sha256": "c8a778b41012281f4403017659e5690c5941ecace800ac0e04a005bd1a7ee198"
+    },
+    "meteor-crater-regional-4-3.f32": {
+      "bytes": 66564,
+      "sha256": "752b848aa14ec00cd8a58341fceacca521f910ea8909f85e0ef8e3e16971e8f8"
+    },
+    "meteor-crater-regional-4-4.f32": {
+      "bytes": 66564,
+      "sha256": "ef3f2912d4e9cd2cbe0fd5bccd0d3b2683898c9ae8cbd88649366bc36a0525bd"
+    },
+    "meteor-crater-regional-4-5.f32": {
+      "bytes": 66564,
+      "sha256": "f3f57260d70986c50582eefd7d3ceff6b63a8a447aed61d8c9ebdaaef5e21fef"
+    },
+    "meteor-crater-regional-4-6.f32": {
+      "bytes": 66564,
+      "sha256": "c70f715d5bcc44c2bab22e209c1bfb829cbe28ce634f6e4c2e19b82e68708f72"
+    },
+    "meteor-crater-regional-5-0.f32": {
+      "bytes": 66564,
+      "sha256": "b0d574c21572cd6cbed72df20ff246e816c2eb091800af771586d635fdfe40c1"
+    },
+    "meteor-crater-regional-5-1.f32": {
+      "bytes": 66564,
+      "sha256": "eed4d272b0151296f61f55a784708ffdebba2de6cadeaec11975b32e81ba2821"
+    },
+    "meteor-crater-regional-5-2.f32": {
+      "bytes": 66564,
+      "sha256": "b1ce2d086befa4cd76ed7c8f813e6fe102a77bcf0a2e9cc2d370fa318fd403be"
+    },
+    "meteor-crater-regional-5-3.f32": {
+      "bytes": 66564,
+      "sha256": "388e45e332da8f33079e11c36c82d8f695d414ab71c8569566d025efd8ac7adc"
+    },
+    "meteor-crater-regional-5-4.f32": {
+      "bytes": 66564,
+      "sha256": "395b02cfc9f7e8c40c398665404eccc53893a695b5f0bd662855d92c5df643b0"
+    },
+    "meteor-crater-regional-5-5.f32": {
+      "bytes": 66564,
+      "sha256": "27dfb2f64b36c2ba7c3d5d0ff5fca7d7f33883558b39fe1d01d0a2a9af7f2706"
+    },
+    "meteor-crater-regional-5-6.f32": {
+      "bytes": 66564,
+      "sha256": "1cd33b18cd42a299241f43c9bc00f35466d061ea45266cd3beb6f034fdb634a3"
+    },
+    "meteor-crater-regional-6-0.f32": {
+      "bytes": 66564,
+      "sha256": "eab7be597705c03ee087c35a5d257ca4ab1ea89cb8a1c70cb8874f86bf5e6254"
+    },
+    "meteor-crater-regional-6-1.f32": {
+      "bytes": 66564,
+      "sha256": "fdda2cf86985ae78b304fb7be863c3b14364a9adf3f0030d90d0cd5e3e77fb83"
+    },
+    "meteor-crater-regional-6-2.f32": {
+      "bytes": 66564,
+      "sha256": "c1ac179825bdd52f9e4eeddf051a9fe1deab9078472e745c23e60e058cc71ac1"
+    },
+    "meteor-crater-regional-6-3.f32": {
+      "bytes": 66564,
+      "sha256": "ad810a00da1fe108fc9611a86a08860ccccfe73982b0c2e6ba5e7b50d2e98279"
+    },
+    "meteor-crater-regional-6-4.f32": {
+      "bytes": 66564,
+      "sha256": "6351ab740b9471e543d7bee0168bb7482e43672293770e725764b91267f9e960"
+    },
+    "meteor-crater-regional-6-5.f32": {
+      "bytes": 66564,
+      "sha256": "c63273e3b78f2e23485e360f0423eb2a4cfed5c151accec80d3bfa9f0ad7cc0e"
+    },
+    "meteor-crater-regional-6-6.f32": {
+      "bytes": 66564,
+      "sha256": "8adeff86aca840c03a3b5de73aed891a40853ea5818ef6083c96b1168df40c85"
+    },
+    "meteor-crater-regional-image.webp": {
+      "bytes": 502114,
+      "sha256": "4932b57c00b84ea2b2bffab7e84f9dc3849d10ed29913760f518a52dd1f15032"
+    }
+  }
+}

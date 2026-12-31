@@ -1,0 +1,10 @@
+{
+  "source": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/voyager-probe-(a)/Voyager%20Probe%20(A).glb",
+  "page": "https://science.nasa.gov/3d-resources/voyager-probe-a/",
+  "credit": "NASA 3D Resources",
+  "usage": "NASA images and media usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "retrieved": "2026-12-11",
+  "sourceSha256": "7cf8eefb5a0fca9e4e1b0d1e51c37433124169183e5dbfd2d8034af902311821",
+  "outputSha256": "c0542b3bd45ed2f196b9dbae6c3b13c267505e84b7dc73eada8e6684958b4548",
+  "processing": "scripts/prepare-spacecraft-models.mjs: Draco decoded; PNG fallbacks of WebP textures removed; meshes sharing a material joined; meshopt-compressed geometry. Materials and textures otherwise as published. The configuration is NASA's model, not the spacecraft's live attitude."
+}
